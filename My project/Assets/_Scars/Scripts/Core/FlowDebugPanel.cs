@@ -62,16 +62,9 @@ namespace Scars.Core
             switch (phase.kind)
             {
                 case PhaseKind.Investigation:
-                    var timer = flow.Timer;
-                    if (timer != null)
-                    {
-                        int s = timer.DisplaySeconds;
-                        GUILayout.Label($"남은 시간: {s / 60}:{s % 60:00} ({timer.Stage}{(timer.IsPaused ? ", 멈춤" : "")})");
-                        if (!timer.IsStarted && GUILayout.Button("조사 시작 (타이머)")) timer.Start();
-                    }
-                    if (GUILayout.Button("서재 문으로 나가기")) manager.CompletePhase();
+                    // 타이머 시작·서재 문은 서재 탐색 화면(StudyExploreView)이 맡는다
+                    GUILayout.Label(flow.IsTimedOut ? "시간 초과" : "서재 조사 중 (회중시계 · 서재 문은 화면에서)");
                     break;
-
                 case PhaseKind.Hypothesis:
                     GUILayout.Label(flow.IsForcedHypothesis ? "시간 초과: 가설 조립 창에서 제출 (닫기 불가)" : "가설 조립 창에서 제출 (Tab으로 다시 열기)");
                     break;
