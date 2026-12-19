@@ -1,0 +1,100 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Scars.UI.Kit
+{
+    // 카드(단서·도구)를 끌어서 놓는 토큰. 끄는 동안 반투명 복사본이 마우스를 따라간다
+    public class CardDragToken : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        public string CardId;
+        RectTransform _ghost;
+        Canvas _canvas;
+
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            _canvas = GetComponentInParent<Canvas>();
+            if (_canvas == null) return;
+            _canvas = _canvas.rootCanvas;
+            var copy = Instantiate(gameObject, _canvas.transform);
+            Destroy(copy.GetComponent<CardDragToken>());
+            foreach (var graphic in copy.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
+            var group = copy.AddComponent<CanvasGroup>();
+            group.alpha = 0.8f;
+            group.blocksRaycasts = false;
+            _ghost = (RectTransform)copy.transform;
+            _ghost.anchorMin = _ghost.anchorMax = new Vector2(0.5f, 0.5f);
+            _ghost.sizeDelta = ((RectTransform)transform).rect.size;
+            Move(eventData);
+        }
+
+        public void OnDrag(PointerEventData eventData) { Move(eventData); }
+
+        public void OnEndDrag(PointerEventData eventData)
+        {
+            if (_ghost != null) Destroy(_ghost.gameObject);
+            _ghost = null;
+        }
+
+        void OnDisable()
+        {
+            if (_ghost != null) Destroy(_ghost.gameObject);
+            _ghost = null;
+        }
+
+        void Move(PointerEventData eventData)
+        {
+            if (_ghost == null || _canvas == null) return;
+            var parent = (RectTransform)_canvas.transform;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, eventData.position,
+                    _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera, out var local))
+                _ghost.localPosition = local;
+        }
+    }
+
+    // 카드를 받는 영역 (UI 그래픽에 raycastTarget이 켜져 있어야 한다)
+    public class CardDropTarget : MonoBehaviour, IDropHandler
+    {
+        public Action<string> Dropped;
+
+        public void OnDrop(PointerEventData eventData)
+        {
+            var token = eventData.pointerDrag != null ? eventData.pointerDrag.GetComponent<CardDragToken>() : null;
+            if (token != null && !string.IsNullOrEmpty(token.CardId)) Dropped?.Invoke(token.CardId);
+        }
+    }
+
+    // 마우스로 잡고 돌리는 다이얼 (UI02 ScarsSafeDialDrag와 같은 방식). 돌린 각도를 누적한다
+    public class DialDrag : MonoBehaviour, IBeginDragHandler, IDragHandler
+    {
+        public Action<float> Turned;
+        public float TotalDegrees { get; private set; }
+        float _lastAngle;
+
+        public void ResetTotal()
+        {
+            TotalDegrees = 0f;
+            transform.localRotation = Quaternion.identity;
+        }
+
+        public void OnBeginDrag(PointerEventData eventData) { _lastAngle = AngleOf(eventData); }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            float angle = AngleOf(eventData);
+            float delta = Mathf.DeltaAngle(_lastAngle, angle);
+            _lastAngle = angle;
+            transform.Rotate(0f, 0f, delta);
+            TotalDegrees += Mathf.Abs(delta);
+            Turned?.Invoke(TotalDegrees);
+        }
+
+        float AngleOf(PointerEventData eventData)
+        {
+            Vector2 center = RectTransformUtility.WorldToScreenPoint(eventData.pressEventCamera, transform.position);
+            Vector2 v = eventData.position - center;
+            return Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg;
+        }
+    }
+}

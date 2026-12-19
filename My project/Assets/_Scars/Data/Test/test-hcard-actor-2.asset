@@ -19,5 +19,5 @@ MonoBehaviour:
   unlock:
     requiredFlags: []
     requiredClueIds:
-    - clue-wire
+    - clue-will
   image: {fileID: 0}

@@ -12,7 +12,7 @@ namespace Scars.UI.Study
 {
     // 서재 탐색 화면 (UI01 디자인): 승인된 서재 배경 한 장 + 투명 조사 영역 6개 + 상단 HUD + 하단 키 안내 + 회중시계
     // 탐색 중에는 그림을 넓게 보여 주고, 호버와 Space(누르는 동안)로만 조사 대상을 표시한다
-    // 클릭 → 획득 단계(InspectionSession.Collect) → 관찰 카드. 심층 검식은 관찰 카드의 버튼으로 연다 (DeepInspectRequested)
+    // 클릭 → 획득 단계(InspectionSession.Collect) → 관찰 카드. 심층 검식은 관찰 카드의 [자세히 조사]로 정밀 감식 화면을 연다
     // 씬에는 이 컴포넌트 하나만 둔다. UI는 Awake에서 코드로 만든다 (다른 Canvas보다 아래: sortingOrder -10)
     public class StudyExploreView : MonoBehaviour
     {
@@ -21,9 +21,6 @@ namespace Scars.UI.Study
         [SerializeField] List<StudySpotLayout> spots = new List<StudySpotLayout>();
         [Tooltip("서재 문 (클릭하면 조사를 마치고 나간다). 열쇠구멍 단서보다 아래에 깔린다")]
         [SerializeField] StudySpotLayout door = new StudySpotLayout(null, 6f, 52f, 11f, 80f);
-
-        // 관찰 카드에서 [자세히 조사]를 눌렀을 때 (정밀 감식 화면이 받는다)
-        public static event Action<InspectableData> DeepInspectRequested;
 
         readonly List<StudySpot> _spots = new List<StudySpot>();
         readonly InspectionSession _session = new InspectionSession();
@@ -42,6 +39,7 @@ namespace Scars.UI.Study
         InspectableData _observed;
 
         CodeScreen _exitConfirm;
+        PrecisionInspectionView _inspection;
 
         static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
 
@@ -115,6 +113,7 @@ namespace Scars.UI.Study
             PocketWatchView.Create(_hud.transform, overlay);
             BuildObservation(root);
             BuildExitConfirm(root);
+            _inspection = PrecisionInspectionView.Create(transform);
         }
 
         static void Place(RectTransform rt, StudySpotLayout layout)
@@ -213,7 +212,7 @@ namespace Scars.UI.Study
             _obStatus.text = first ? "새로운 현장 관찰을 수첩에 기록했다."
                 : _session.IsUpgraded ? "감식을 마친 대상이다."
                 : _session.IsBaseCardKept ? "판단을 마친 대상이다." : "이미 관찰한 대상이다.";
-            bool deep = _session.CanDeepInspect() && DeepInspectRequested != null;
+            bool deep = _session.CanDeepInspect();
             _obDeep.gameObject.SetActive(deep);
             _observation.Show();
         }
@@ -222,7 +221,7 @@ namespace Scars.UI.Study
         {
             var target = _observed;
             _observation.Hide();
-            if (target != null) DeepInspectRequested?.Invoke(target);
+            if (target != null) _inspection.Open(target);
         }
 
         void LeaveStudy()

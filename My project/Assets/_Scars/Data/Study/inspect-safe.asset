@@ -15,6 +15,11 @@ MonoBehaviour:
   id: inspect-safe
   grantClueId: clue-safe
   requiredItemId: 
-  steps: []
+  steps:
+  - dial
   judgment: {fileID: 0}
-  upgradeClueId: 
+  upgradeClueId: clue-safe-oil
+  instruction: "\uB2E4\uC774\uC5BC\uC744 \uB9C8\uC6B0\uC2A4\uB85C \uC7A1\uACE0 \uB3CC\uB824 \uB9C8\uCC30 \uD754\uC801\uC744 \uD655\uC778\uD55C\uB2E4."
+  stepLabels:
+  - "\uB2E4\uC774\uC5BC \uB3CC\uB9AC\uAE30"
+  resultOverlay: {fileID: 0}
