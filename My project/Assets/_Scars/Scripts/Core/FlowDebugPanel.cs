@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 namespace Scars.Core
 {
     // 테스트용 화면: 진짜 UI가 생기기 전까지 GameFlow를 화면에서 직접 돌려 본다 (IMGUI)
-    // GameManager와 같은 오브젝트에 두면 씬이 바뀌어도 따라온다. 진짜 View가 생기면 지운다
+    // GameManager와 같은 오브젝트에 두면 씬이 바뀌어도 따라온다
+    // 진짜 화면(서재 탐색·수첩·가설·대화·엔딩)이 생겨 평소에는 숨긴다. F1로 켜고 끈다 (단계 건너뛰기 점검용)
     public class FlowDebugPanel : MonoBehaviour
     {
         const float ReferenceHeight = 1080f;
@@ -13,9 +14,16 @@ namespace Scars.Core
         const float Height = 400f;
 
         Vector2 _scroll;
+        bool _visible;
+
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.F1)) _visible = !_visible;
+        }
 
         void OnGUI()
         {
+            if (!_visible) return;
             var manager = GameManager.Instance;
             if (manager == null || manager.Flow == null) return;
             var flow = manager.Flow;

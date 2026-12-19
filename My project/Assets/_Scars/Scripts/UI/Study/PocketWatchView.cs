@@ -17,6 +17,10 @@ namespace Scars.UI.Study
         Image _edge;
         Image _vignette;
         TimerStage _shownStage = (TimerStage)(-1);
+        CanvasGroup _timeout;
+        bool _wasTimedOut;
+        float _timedOutAt;
+        const float TimeoutBannerSeconds = 3.5f;
 
         public static PocketWatchView Create(Transform parent, Transform overlayParent)
         {
@@ -43,6 +47,7 @@ namespace Scars.UI.Study
             // 화면 가장자리 효과 (클릭은 막지 않는다)
             view._edge = BuildEdge(overlayParent);
             view._vignette = BuildVignette(overlayParent);
+            view._timeout = BuildTimeoutBanner(overlayParent);
             return view;
         }
 
@@ -50,7 +55,11 @@ namespace Scars.UI.Study
         {
             var manager = GameManager.Instance;
             var timer = manager != null ? manager.Flow.Timer : null;
-            bool show = timer != null && !manager.Flow.IsTimedOut;
+            bool timedOut = manager != null && manager.Flow.IsTimedOut;
+            if (timedOut && !_wasTimedOut) _timedOutAt = Time.unscaledTime;
+            _wasTimedOut = timedOut;
+            UpdateTimeoutBanner(timedOut);
+            bool show = timer != null && !timedOut;
             if (_body.activeSelf != show) _body.SetActive(show);
             if (!show)
             {
@@ -81,6 +90,32 @@ namespace Scars.UI.Study
                 vignette = Mathf.Sin(t * 2.4f) > 0.2f ? 0.55f : 0.25f;
             }
             SetEffects(edge, vignette);
+        }
+
+        // 시간 초과 순간: 가운데 위에 잠깐 떴다가 사라진다
+        void UpdateTimeoutBanner(bool timedOut)
+        {
+            if (_timeout == null) return;
+            float age = Time.unscaledTime - _timedOutAt;
+            float alpha = !timedOut || age > TimeoutBannerSeconds ? 0f
+                : Mathf.Min(1f, age / 0.3f) * Mathf.Clamp01((TimeoutBannerSeconds - age) / 0.8f);
+            _timeout.alpha = alpha;
+            if (_timeout.gameObject.activeSelf != alpha > 0f) _timeout.gameObject.SetActive(alpha > 0f);
+        }
+
+        static CanvasGroup BuildTimeoutBanner(Transform parent)
+        {
+            var band = UIKit.Image("TimeoutBanner", parent, ScarsArt.HudBar, new Color(1f, 1f, 1f, 0.95f));
+            UIKit.Anchor(band, 0.25f, 0.72f, 0.75f, 0.84f);
+            var title = UIKit.Text("Title", band.transform, "시간이 다 됐다", 38, ScarsPalette.Danger, TextAnchor.MiddleCenter, true);
+            UIKit.Anchor(title, 0f, 0.42f, 1f, 0.95f);
+            var sub = UIKit.Text("Sub", band.transform, "지금까지 모은 단서로 가설을 세워야 한다", 20, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
+            UIKit.Anchor(sub, 0f, 0.08f, 1f, 0.45f);
+            var group = band.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            band.gameObject.SetActive(false);
+            return group;
         }
 
         void SetEffects(float edge, float vignette)
