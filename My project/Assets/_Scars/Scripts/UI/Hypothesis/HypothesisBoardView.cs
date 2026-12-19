@@ -11,7 +11,7 @@ namespace Scars.UI
     // 가설 조립창 (프리팹 Prefabs/UI/HypothesisBoard). 판정·문장은 HypothesisBoard가 하고, 여기서는 그리기와 입력만 한다
     // 이 오브젝트는 켜 둔 채로 두고 root(창 그림)만 켜고 끈다 — 창이 닫혀 있어도 가설 단계 진입을 알아채야 해서
     // 그림·색·버튼 글자는 skin 에셋, 배치·크기는 프리팹에서 바꾼다
-    public class HypothesisBoardView : MonoBehaviour, IScreen
+    public partial class HypothesisBoardView : MonoBehaviour, IScreen
     {
         [SerializeField] GameObject root;
         [SerializeField] HypothesisBoardSkin skin;
@@ -27,6 +27,8 @@ namespace Scars.UI
         [SerializeField] Button submitButton;
         [SerializeField] Image submitImage;
         [SerializeField] Text submitLabel;
+        [Tooltip("UI04 디자인 배치(왼쪽 증거 카드 목록 · 증거 상세 · 오른쪽 조립판)를 코드로 입힌다. 끄면 프리팹 배치 그대로")]
+        [SerializeField] bool useUI04Layout = true;
 
         readonly List<HypothesisCardView> _cards = new List<HypothesisCardView>();
         HypothesisBoard _board;
@@ -44,6 +46,7 @@ namespace Scars.UI
         {
             foreach (var s in slots) s.Bind(this, skin);
             if (submitButton != null) submitButton.onClick.AddListener(Submit);
+            if (useUI04Layout) ApplyUI04Layout();
             if (root != null) root.SetActive(false);
         }
 
@@ -70,6 +73,7 @@ namespace Scars.UI
         {
             if (_board == null) _board = new HypothesisBoard();
             if (root != null) root.SetActive(true);
+            if (useUI04Layout) RefreshEvidence();
             _dirty = true;
         }
 
@@ -140,6 +144,7 @@ namespace Scars.UI
                 if (_board.Get(card.slot) == card) continue;
                 var view = Instantiate(cardPrefab, hand);
                 view.Bind(card, this, skin, dragLayer != null ? dragLayer : transform);
+                if (useUI04Layout) StyleCard(view);
                 _cards.Add(view);
             }
         }

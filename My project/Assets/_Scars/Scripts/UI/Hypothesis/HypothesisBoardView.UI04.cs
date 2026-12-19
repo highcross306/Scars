@@ -1,0 +1,259 @@
+using System.Collections.Generic;
+using Scars.Data;
+using Scars.UI.Kit;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Scars.UI
+{
+    // 가설 조립창에 UI04 디자인을 입힌다 (모양만. 판정·문장·제출은 저장소 규칙 그대로)
+    // 왼쪽 '증거 카드' 목록(사건 수첩에 기록된 단서) + 오른쪽 위 증거 상세 + 그 아래 슬롯·문장·경고·제출·손패
+    // 프리팹의 오브젝트는 그대로 두고 위치·크기·그림·글꼴만 바꾼다. 좌표는 1920×1080 기준(왼쪽 아래 0,0)
+    public partial class HypothesisBoardView
+    {
+        static readonly Color ShellTint = Color.white;
+        static readonly Color EvidenceBack = new Color32(34, 28, 31, 250);
+        static readonly Color EvidenceItem = new Color32(55, 40, 42, 255);
+        static readonly Color NameBand = new Color32(56, 39, 40, 255);
+        static readonly Color PhotoBack = new Color32(34, 29, 29, 255);
+
+        RectTransform _evidenceList;
+        Text _evidenceTitle;
+        Text _evidenceStatus;
+        Text _evidenceBody;
+        Image _evidenceImage;
+        Button _closeButton;
+        string _evidenceSelected;
+
+        void ApplyUI04Layout()
+        {
+            if (root == null) return;
+            var r = (RectTransform)root.transform;
+
+            // 뒤 배경: 장면을 어둡게 덮는다 (Root의 Image)
+            var dim = root.GetComponent<Image>();
+            if (dim != null)
+            {
+                dim.sprite = null;
+                dim.color = new Color(0.035f, 0.027f, 0.032f, 0.82f);
+            }
+
+            var shell = UIKit.Image("UI04_Shell", r, ScarsArt.PanelDark, ShellTint, true);
+            Place(shell.rectTransform, 85, 78, 1750, 910);
+            shell.transform.SetAsFirstSibling();
+
+            // 제목 (프리팹의 Label을 옮겨 쓴다)
+            var title = r.Find("Label") != null ? r.Find("Label").GetComponent<Text>() : null;
+            if (title == null) title = UIKit.Text("Label", r, "", 35, ScarsPalette.Parchment);
+            title.text = "殘痕    가설 보드  ·  HYPOTHESIS BOARD";
+            title.fontSize = 35;
+            title.color = ScarsPalette.Parchment;
+            title.alignment = TextAnchor.MiddleLeft;
+            title.font = ScarsArt.Bold;
+            Place(title.rectTransform, 123, 862, 1100, 64);
+
+            _closeButton = UIKit.Button("UI04_Close", r, "닫기 (Esc)", CloseFromButton, 20);
+            Place((RectTransform)_closeButton.transform, 1624, 868, 175, 48);
+
+            var line = UIKit.Image("UI04_TopLine", r, (Sprite)null, ScarsPalette.Gold);
+            Place(line.rectTransform, 119, 850, 1680, 2);
+
+            BuildEvidenceColumn(r);
+            BuildEvidenceDetail(r);
+
+            // 조립판 (프리팹 오브젝트 재배치)
+            var slotsRoot = r.Find("Slots") as RectTransform;
+            if (slotsRoot != null)
+            {
+                Place(slotsRoot, 598, 415, 1199, 210);
+                var group = slotsRoot.GetComponent<HorizontalLayoutGroup>();
+                if (group != null) group.spacing = 26f;
+            }
+            foreach (var s in slots) StyleSlot(s);
+
+            if (sentenceText != null)
+            {
+                Place(sentenceText.rectTransform, 598, 345, 1199, 62);
+                sentenceText.color = ScarsPalette.Parchment;
+                sentenceText.alignment = TextAnchor.MiddleCenter;
+            }
+            if (warningText != null)
+            {
+                Place(warningText.rectTransform, 598, 305, 1199, 40);
+                warningText.color = ScarsPalette.Danger;
+                warningText.alignment = TextAnchor.MiddleCenter;
+            }
+            if (submitButton != null)
+            {
+                Place((RectTransform)submitButton.transform, 1017, 240, 360, 60);
+                if (submitImage != null) Slice(submitImage);
+                if (submitLabel != null) submitLabel.color = ScarsPalette.Parchment;
+            }
+            var handRect = hand as RectTransform;
+            if (handRect != null)
+            {
+                Place(handRect, 598, 100, 1199, 130);
+                var group = handRect.GetComponent<HorizontalLayoutGroup>();
+                if (group != null) group.spacing = 10f;
+            }
+
+            var hint = UIKit.Text("UI04_HandHint", r, "카드를 끌어 슬롯에 놓거나 클릭한다 · 우클릭으로 뺀다", 16,
+                ScarsPalette.Gold, TextAnchor.MiddleRight);
+            Place(hint.rectTransform, 1300, 78, 497, 24);
+
+            ApplyFont(r);
+            if (dragLayer != null) dragLayer.SetAsLastSibling();
+        }
+
+        void BuildEvidenceColumn(RectTransform r)
+        {
+            var panel = UIKit.Image("UI04_Evidence", r, (Sprite)null, EvidenceBack, true);
+            Place(panel.rectTransform, 123, 100, 456, 740);
+            var head = UIKit.Text("Title", panel.transform, "증거 카드  ·  EVIDENCE", 25, ScarsPalette.Parchment, TextAnchor.MiddleLeft, true);
+            Place(head.rectTransform, panel.rectTransform, 20, 690, 416, 41);
+            var sub = UIKit.Text("Sub", panel.transform, "사건 수첩에 기록된 단서", 17, ScarsPalette.Gold);
+            Place(sub.rectTransform, panel.rectTransform, 20, 655, 416, 32);
+            _evidenceList = UIKit.Rect("List", panel.transform);
+            Place(_evidenceList, panel.rectTransform, 18, 16, 420, 630);
+            UIKit.VerticalList(_evidenceList, 6f).childAlignment = TextAnchor.UpperLeft;
+        }
+
+        void BuildEvidenceDetail(RectTransform r)
+        {
+            var paper = UIKit.Image("UI04_EvidenceDetail", r, ScarsArt.PanelPaper, new Color32(229, 209, 178, 255), true);
+            Place(paper.rectTransform, 598, 640, 1199, 200);
+            var p = paper.rectTransform;
+            var band = UIKit.Image("Heading", p, (Sprite)null, NameBand);
+            Place(band.rectTransform, p, 12, 140, 1175, 50);
+            _evidenceTitle = UIKit.Text("Title", band.transform, "", 24, ScarsPalette.Parchment, TextAnchor.MiddleLeft, true);
+            UIKit.Stretch(_evidenceTitle.rectTransform, 18f, 2f);
+            _evidenceStatus = UIKit.Text("Status", band.transform, "", 18, ScarsPalette.Gold, TextAnchor.MiddleRight);
+            UIKit.Stretch(_evidenceStatus.rectTransform, 18f, 2f);
+            var photo = UIKit.Image("Photo", p, (Sprite)null, PhotoBack);
+            Place(photo.rectTransform, p, 20, 12, 170, 120);
+            _evidenceImage = UIKit.Image("Image", photo.transform, (Sprite)null, Color.white);
+            _evidenceImage.preserveAspect = true;
+            UIKit.Stretch(_evidenceImage.rectTransform, 4f, 4f);
+            _evidenceBody = UIKit.Text("Body", p, "", 18, ScarsPalette.Ink, TextAnchor.UpperLeft);
+            Place(_evidenceBody.rectTransform, p, 210, 12, 970, 122);
+        }
+
+        // 열 때마다: 수첩에 있는 단서(도구 제외)를 얻은 순서로
+        void RefreshEvidence()
+        {
+            if (_closeButton != null) _closeButton.gameObject.SetActive(CanClose);
+            if (_evidenceList == null) return;
+            UIKit.DestroyChildren(_evidenceList);
+            var flow = Flow;
+            var db = flow != null ? flow.Database : null;
+            var cards = new List<ClueCardData>();
+            if (db != null)
+            {
+                var held = flow.State.Clues.All;
+                for (int i = 0; i < held.Count; i++)
+                {
+                    var card = db.Find<ClueCardData>(held[i]);
+                    if (card != null && card.kind == ClueKind.Clue) cards.Add(card);
+                }
+            }
+            foreach (var card in cards)
+            {
+                var c = card;
+                var button = UIKit.Button("Evidence", _evidenceList, c.title, () => ShowEvidence(c), 18);
+                button.image.color = EvidenceItem;
+                var label = UIKit.LabelOf(button);
+                label.alignment = TextAnchor.MiddleLeft;
+                label.rectTransform.offsetMin = new Vector2(16f, 4f);
+                UIKit.Height(button, 60f);
+            }
+            if (cards.Count == 0)
+            {
+                var none = UIKit.Text("None", _evidenceList, "아직 기록된 단서가 없다.", 18, new Color(1f, 1f, 1f, 0.4f));
+                UIKit.Height(none, 60f);
+            }
+
+            var current = cards.Find(c => c.Id == _evidenceSelected);
+            ShowEvidence(current != null ? current : cards.Count > 0 ? cards[0] : null);
+        }
+
+        void ShowEvidence(ClueCardData card)
+        {
+            _evidenceSelected = card != null ? card.Id : null;
+            _evidenceTitle.text = card != null ? card.title : "선택한 증거 없음";
+            _evidenceStatus.text = card == null ? "" : IsUpgradeCard(card.Id) ? "감식 완료" : "관찰";
+            _evidenceBody.text = card != null ? card.description : "";
+            _evidenceImage.sprite = card != null ? card.image : null;
+            _evidenceImage.enabled = _evidenceImage.sprite != null;
+        }
+
+        bool IsUpgradeCard(string clueId)
+        {
+            var db = Flow != null ? Flow.Database : null;
+            if (db == null) return false;
+            foreach (var inspectable in db.All<InspectableData>())
+                if (inspectable.upgradeClueId == clueId) return true;
+            return false;
+        }
+
+        void CloseFromButton()
+        {
+            var flow = Flow;
+            if (flow != null && CanClose && flow.Screens.Contains(this)) flow.Screens.Close(this);
+        }
+
+        void StyleSlot(HypothesisSlotView slot)
+        {
+            if (slot == null) return;
+            var rt = (RectTransform)slot.transform;
+            rt.sizeDelta = new Vector2(380f, 210f);
+            var image = slot.GetComponent<Image>();
+            if (image != null && skin != null && skin.slotSprite != null) { image.sprite = skin.slotSprite; Slice(image); }
+            foreach (var text in slot.GetComponentsInChildren<Text>(true))
+            {
+                text.color = text.name == "Title" ? ScarsPalette.Burgundy : ScarsPalette.Ink;
+                text.font = text.name == "Title" ? ScarsArt.Bold : ScarsArt.Regular;
+            }
+        }
+
+        // 손패 카드 한 장 (UI04 카드 크기·종이 그림·잉크 글자)
+        void StyleCard(HypothesisCardView view)
+        {
+            ((RectTransform)view.transform).sizeDelta = new Vector2(185f, 120f);
+            foreach (var image in view.GetComponentsInChildren<Image>(true)) Slice(image);
+            foreach (var text in view.GetComponentsInChildren<Text>(true))
+            {
+                text.font = ScarsArt.Regular;
+                text.color = ScarsPalette.Ink;
+            }
+        }
+
+        static void Slice(Image image)
+        {
+            if (image.sprite != null && image.sprite.border != Vector4.zero) image.type = Image.Type.Sliced;
+        }
+
+        // 한글 글꼴 (이미 바꾼 슬롯 제목의 굵은 글꼴은 그대로)
+        static void ApplyFont(Transform parent)
+        {
+            foreach (var text in parent.GetComponentsInChildren<Text>(true))
+                if (text.font != ScarsArt.Bold) text.font = ScarsArt.Regular;
+        }
+
+        // 1920×1080 화면 좌표(왼쪽 아래 기준)를 Root 가운데 기준 배치로
+        static void Place(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(x + w * rt.pivot.x - UIKit.ReferenceWidth / 2f,
+                y + h * rt.pivot.y - UIKit.ReferenceHeight / 2f);
+        }
+
+        // 부모 안의 좌표(부모 왼쪽 아래 기준)
+        static void Place(RectTransform rt, RectTransform parent, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = Vector2.zero;
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(x + w * rt.pivot.x, y + h * rt.pivot.y);
+        }
+    }
+}

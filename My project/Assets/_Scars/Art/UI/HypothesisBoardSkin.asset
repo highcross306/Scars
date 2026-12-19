@@ -12,15 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cda1bdca4e65af442a695c03231f2931, type: 3}
   m_Name: HypothesisBoardSkin
   m_EditorClassIdentifier: 
-  slotSprite: {fileID: 0}
-  slotColor: {r: 0.25, g: 0.25, b: 0.25, a: 1}
-  slotHighlightColor: {r: 0.45, g: 0.65, b: 0.9, a: 1}
-  cardSprite: {fileID: 0}
-  cardColor: {r: 0.9, g: 0.88, b: 0.8, a: 1}
-  confirmSprite: {fileID: 0}
-  confirmColor: {r: 0.85, g: 0.68, b: 0.2, a: 1}
+  slotSprite: {fileID: 21300000, guid: ccaeb17a16044e60a80649c64ed3148d, type: 3}
+  slotColor: {r: 0.78, g: 0.72, b: 0.62, a: 1}
+  slotHighlightColor: {r: 1, g: 0.86, b: 0.55, a: 1}
+  cardSprite: {fileID: 21300000, guid: ccaeb17a16044e60a80649c64ed3148d, type: 3}
+  cardColor: {r: 1, g: 1, b: 1, a: 1}
+  confirmSprite: {fileID: 21300000, guid: 8e139db94fc34b3099895edea8353622, type: 3}
+  confirmColor: {r: 1, g: 0.88, b: 0.6, a: 1}
   confirmText: "\uAC00\uC124 \uD655\uC815"
-  pushSprite: {fileID: 0}
-  pushColor: {r: 0.7, g: 0.15, b: 0.15, a: 1}
+  pushSprite: {fileID: 21300000, guid: 6740bbcc0ede4ababec082ee126ce162, type: 3}
+  pushColor: {r: 1, g: 1, b: 1, a: 1}
   pushText: "\uBC00\uC5B4\uBD99\uC774\uAE30"
   incompleteText: "\uC774\uB300\uB85C \uC81C\uCD9C"
