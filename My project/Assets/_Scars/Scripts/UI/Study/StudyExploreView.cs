@@ -43,6 +43,16 @@ namespace Scars.UI.Study
 
         static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
 
+        // 이 장소의 조사 대상 (사건 수첩의 '미확인 단서' 칸 수)
+        public IEnumerable<InspectableData> Inspectables
+        {
+            get
+            {
+                foreach (var s in spots)
+                    if (s != null && s.inspectable != null) yield return s.inspectable;
+            }
+        }
+
         // 조사할 수 있는 순간: 조사 단계 · 시간 남음 · 대화 없음 · 위에 열린 화면 없음
         public static bool CanInteract
         {

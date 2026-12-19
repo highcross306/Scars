@@ -164,8 +164,32 @@ namespace Scars.UI.Kit
 
         public static void DestroyChildren(Transform parent)
         {
+            // Destroy는 프레임 끝에 지우므로 먼저 꺼서 같은 프레임의 배치에서 빠지게 한다
             for (int i = parent.childCount - 1; i >= 0; i--)
-                UnityEngine.Object.Destroy(parent.GetChild(i).gameObject);
+            {
+                var child = parent.GetChild(i).gameObject;
+                child.SetActive(false);
+                UnityEngine.Object.Destroy(child);
+            }
+        }
+
+        // 씬에 미리 놓인 자리 표시 패널(검은 반투명 + 이름 글자)을 코드 화면의 뿌리로 쓴다
+        // 자리 표시 그림·글자를 지우고, 화면 전체로 늘리고, 다른 Canvas 위에 그려지도록 정렬 순서를 준다
+        public static RectTransform ClaimPlaceholder(GameObject placeholder, int sortingOrder)
+        {
+            var rt = (RectTransform)placeholder.transform;
+            var image = placeholder.GetComponent<Image>();
+            if (image != null) image.enabled = false;
+            var text = placeholder.GetComponent<Text>();
+            if (text != null) text.enabled = false;
+            for (int i = rt.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(rt.GetChild(i).gameObject);
+            Stretch(rt);
+            var canvas = placeholder.GetComponent<Canvas>();
+            if (canvas == null) canvas = placeholder.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = sortingOrder;
+            if (placeholder.GetComponent<GraphicRaycaster>() == null) placeholder.AddComponent<GraphicRaycaster>();
+            return rt;
         }
 
         // 클릭을 막는 반투명 배경 (팝업 뒤)
