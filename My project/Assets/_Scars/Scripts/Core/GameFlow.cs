@@ -21,6 +21,8 @@ namespace Scars.Core
 
         readonly GameDatabase _database;
         bool _inTimeoutDialogue;
+        // 단계의 시작 대화. 대화 단계(의뢰·인물 대면)는 이 대화가 끝나면 다음 단계로 넘어간다
+        DialogueRunner _phaseDialogue;
 
         public GameFlow(GameDatabase database)
         {
@@ -71,6 +73,7 @@ namespace Scars.Core
             IsTimedOut = false;
             EndingId = null;
             _inTimeoutDialogue = false;
+            _phaseDialogue = null;
             return GoTo(firstPhaseId);
         }
 
@@ -84,6 +87,7 @@ namespace Scars.Core
             Timer?.Stop();
             Timer = null;
             Dialogue = null;
+            _phaseDialogue = null;
             IsTimedOut = false;
             _inTimeoutDialogue = false;
             // 열린 화면은 단계가 바뀌면 모두 닫는다 (씬이 바뀌면 화면도 사라지고, 시간 초과 뒤 가설 단계는 빈 화면에서 시작)
@@ -106,7 +110,7 @@ namespace Scars.Core
                 ReachEnding(phase.onEnter.endingId);
                 return true;
             }
-            StartDialogue(phase.startDialogueId);
+            StartDialogue(phase.startDialogueId, true);
             return true;
         }
 
@@ -118,7 +122,9 @@ namespace Scars.Core
         }
 
         // 대화 시작. 제한 시간 중이면 대화하는 동안 멈춘다
-        public bool StartDialogue(string dialogueId)
+        public bool StartDialogue(string dialogueId) { return StartDialogue(dialogueId, false); }
+
+        bool StartDialogue(string dialogueId, bool phaseStart)
         {
             if (IsEnded || _database == null) return false;
             var data = _database.Find<DialogueData>(dialogueId);
@@ -127,6 +133,7 @@ namespace Scars.Core
             var runner = new DialogueRunner();
             runner.EndingReached += ReachEnding;
             Dialogue = runner;
+            if (phaseStart) _phaseDialogue = runner;
             Timer?.Pause(DialoguePause);
             DialogueStarted?.Invoke(runner);
             runner.Start(data, State);
@@ -209,11 +216,20 @@ namespace Scars.Core
 
         void FinishDialogue()
         {
-            var next = Dialogue != null ? Dialogue.NextDialogueId : null;
+            var finished = Dialogue;
+            var next = finished != null ? finished.NextDialogueId : null;
             Dialogue = null;
             Timer?.Resume(DialoguePause);
-            // 다른 대화 묶음으로 이어진다 (타임아웃 대화가 이어지면 마지막 묶음이 끝난 뒤 가설 단계로)
-            if (!IsEnded && !string.IsNullOrEmpty(next) && StartDialogue(next)) return;
+            bool wasPhaseDialogue = finished != null && finished == _phaseDialogue;
+            // 다른 대화 묶음으로 이어진다. 이어진 묶음은 원래 묶음의 역할(단계 시작 대화·타임아웃 대화)을 물려받는다
+            if (!IsEnded && !string.IsNullOrEmpty(next) && StartDialogue(next, wasPhaseDialogue)) return;
+            // 대화 단계는 시작 대화가 끝나면 다음 단계로 (엔딩이 났거나 다음 단계가 없으면 그대로)
+            if (wasPhaseDialogue)
+            {
+                _phaseDialogue = null;
+                if (!IsEnded && CurrentPhase != null && CurrentPhase.kind == PhaseKind.Dialogue) CompletePhase();
+                return;
+            }
             if (!_inTimeoutDialogue || IsEnded) return;
             _inTimeoutDialogue = false;
             GoTo(CurrentPhase.timeoutPhaseId);

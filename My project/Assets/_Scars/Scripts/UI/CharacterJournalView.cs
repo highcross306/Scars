@@ -54,6 +54,7 @@ namespace Scars.UI
             UIKit.Anchor(header, 0.03f, 0.89f, 0.7f, 0.97f);
             var close = UIKit.Button("Close", frame.transform, "닫기 [C]", () => CloseSelf(), 20);
             UIKit.Anchor(close, 0.86f, 0.9f, 0.97f, 0.96f);
+            UIKit.AddIcon(close, ScarsArt.IconClose, 26f);
 
             var left = UIKit.Rect("ListColumn", frame.transform);
             UIKit.Anchor(left, 0.03f, 0.12f, 0.25f, 0.87f);
@@ -117,8 +118,28 @@ namespace Scars.UI
                 var button = UIKit.Button("Entry", _list, p.displayName, () => Select(p), 20);
                 var text = UIKit.LabelOf(button);
                 text.alignment = TextAnchor.MiddleLeft;
-                text.rectTransform.offsetMin = new Vector2(20f, 4f);
-                UIKit.Height(button, 52f);
+                UIKit.Height(button, 72f);
+                // 왼쪽 얼굴 사진 (공식 인물 원본 = 얼굴 클로즈업)
+                var faceSprite = p.face != null ? p.face : p.portrait;
+                if (faceSprite != null)
+                {
+                    var frame = UIKit.Image("FaceFrame", button.transform, (Sprite)null, new Color(0f, 0f, 0f, 0.35f));
+                    var fr = frame.rectTransform;
+                    fr.anchorMin = fr.anchorMax = new Vector2(0f, 0.5f);
+                    fr.pivot = new Vector2(0f, 0.5f);
+                    fr.sizeDelta = new Vector2(54f, 58f);
+                    fr.anchoredPosition = new Vector2(10f, 0f);
+                    frame.gameObject.AddComponent<RectMask2D>();
+                    var face = UIKit.Image("Face", fr, faceSprite, Color.white);
+                    face.preserveAspect = true;
+                    var r = face.rectTransform;
+                    r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f);
+                    r.pivot = new Vector2(0.5f, 1f);
+                    r.sizeDelta = new Vector2(54f, 72f);
+                    r.anchoredPosition = Vector2.zero;
+                    text.rectTransform.offsetMin = new Vector2(76f, 4f);
+                }
+                else text.rectTransform.offsetMin = new Vector2(20f, 4f);
             }
 
             var current = profiles.Find(p => p.Id == _selected);

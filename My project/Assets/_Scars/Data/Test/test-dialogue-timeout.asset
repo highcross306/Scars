@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: test-dialogue-timeout
   startNodeId: n1
+  background: {fileID: 21300000, guid: deeec1c4c66b4f248e95879527efc5ce, type: 3}
   nodes:
   - id: n1
     speakerId: 

@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace Scars.UI.Study
 {
     // 서재 탐색 화면 (UI01 디자인): 승인된 서재 배경 한 장 + 투명 조사 영역 6개 + 상단 HUD + 하단 키 안내 + 회중시계
-    // 탐색 중에는 그림을 넓게 보여 주고, 호버와 Space(누르는 동안)로만 조사 대상을 표시한다
+    // 탐색 중에는 그림을 넓게 보여 주고, 마우스가 가까이 갔을 때와 Space(누르는 동안)만 조사 대상의 고리를 표시한다 (고리 원 안을 누르면 조사)
     // 클릭 → 획득 단계(InspectionSession.Collect) → 관찰 카드. 심층 검식은 관찰 카드의 [자세히 조사]로 정밀 감식 화면을 연다
     // 씬에는 이 컴포넌트 하나만 둔다. UI는 Awake에서 코드로 만든다 (다른 Canvas보다 아래: sortingOrder -10)
     public class StudyExploreView : MonoBehaviour
@@ -63,6 +63,23 @@ namespace Scars.UI.Study
             }
         }
 
+        // 사건 수첩(미해결 질문)에서 정밀 감식으로 바로 갈 수 있는 때: 조사 단계 · 시간 남음 · 대화 없음
+        public static bool CanInspectFromJournal
+        {
+            get
+            {
+                var flow = Flow;
+                return flow != null && flow.CanInvestigate && flow.Dialogue == null;
+            }
+        }
+
+        // 사건 수첩에서: 수첩을 닫은 뒤 그 대상의 정밀 감식 화면을 연다
+        public void OpenInspection(InspectableData target)
+        {
+            if (target == null || !CanInteract) return;
+            _inspection.Open(target);
+        }
+
         void Awake()
         {
             Build();
@@ -110,7 +127,7 @@ namespace Scars.UI.Study
             foreach (var layout in spots)
             {
                 if (layout == null || layout.inspectable == null) continue;
-                var spot = StudySpot.Create(_stage, "Spot_" + layout.inspectable.Id, rt => Place(rt, layout), "조사하기");
+                var spot = StudySpot.CreateCircle(_stage, "Spot_" + layout.inspectable.Id, rt => Place(rt, layout));
                 spot.Bind(layout.inspectable);
                 spot.CanInteract = () => CanInteract;
                 spot.Clicked += OnSpotClicked;
@@ -142,9 +159,13 @@ namespace Scars.UI.Study
             var location = UIKit.Text("Location", top.transform, locationTitle, 26, ScarsPalette.Parchment);
             UIKit.Anchor(location, 0.018f, 0.08f, 0.6f, 0.92f);
             _count = UIKit.Text("Count", top.transform, "발견 0 / 0", 21, ScarsPalette.Gold, TextAnchor.MiddleRight);
-            UIKit.Anchor(_count, 0.62f, 0.07f, 0.81f, 0.93f);
+            UIKit.Anchor(_count, 0.5f, 0.07f, 0.66f, 0.93f);
             var journal = UIKit.Button("JournalButton", top.transform, "수첩 [Tab]", () => Router?.ToggleCaseJournal(), 21);
-            UIKit.Anchor(journal, 0.83f, 0.17f, 0.984f, 0.84f);
+            UIKit.Anchor(journal, 0.674f, 0.17f, 0.824f, 0.84f);
+            UIKit.AddIcon(journal, ScarsArt.IconJournal);
+            var menu = UIKit.Button("MenuButton", top.transform, "메뉴 [ESC]", () => Router?.TogglePauseMenu(), 21);
+            UIKit.Anchor(menu, 0.834f, 0.17f, 0.984f, 0.84f);
+            UIKit.AddIcon(menu, ScarsArt.IconPause);
 
             var bottom = UIKit.Image("Footer", hud, ScarsArt.HudBar, new Color(0.8f, 0.8f, 0.8f, 0.85f));
             UIKit.Anchor(bottom, 0f, 0f, 1f, 0.06f);
@@ -178,6 +199,7 @@ namespace Scars.UI.Study
             UIKit.Anchor(_obDeep, 0.1f, 0.03f, 0.47f, 0.13f);
             var back = UIKit.Button("Back", card.transform, "현장으로 돌아가기", () => _observation.Hide(), 21);
             UIKit.Anchor(back, 0.53f, 0.03f, 0.9f, 0.13f);
+            UIKit.AddIcon(back, ScarsArt.IconBack);
 
             _observation = CodeScreen.Create(layer.gameObject, "clueDetail");
         }

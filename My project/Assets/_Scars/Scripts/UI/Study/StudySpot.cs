@@ -29,19 +29,36 @@ namespace Scars.UI.Study
         }
     }
 
-    // 투명한 클릭 영역. 호버하면 초점 고리와 "조사하기", Space를 누르는 동안 모든 대상의 고리가 보인다 (UI01 방식)
-    // 발견하기 전에는 이름이 보이지 않는다
-    public class StudySpot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+    // 조사 대상 하나. 호버 영역은 두 가지:
+    // · 원(circular, 단서): 마우스가 원 가까이 와야 초점 고리가 보이고, 고리 원 안을 정확히 눌러야 조사한다 (밖을 누르면 아래로 지나간다)
+    // · 사각형(서재 문): 영역 전체가 호버·클릭, 호버하면 안내 글자
+    // Space를 누르는 동안에는 모든 단서의 고리가 보인다. 발견하기 전에는 이름이 보이지 않는다
+    public class StudySpot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, ICanvasRaycastFilter
     {
+        // 고리가 보이기 시작하는 거리 (고리 반지름의 배수)
+        const float ShowRadiusScale = 1.6f;
+
         GameObject _ring;
+        RectTransform _ringRect;
         GameObject _tooltip;
         Text _tooltipText;
         bool _hovering;
+        bool _near;
         bool _hint;
+        bool _circular;
 
         public InspectableData Inspectable { get; private set; }
         public Func<bool> CanInteract;
         public event Action<StudySpot> Clicked;
+
+        // 원 모양 조사 대상 (단서): 안내 글자 없이 고리만
+        public static StudySpot CreateCircle(Transform parent, string name, Action<RectTransform> place)
+        {
+            var spot = Create(parent, name, place, null);
+            spot._circular = true;
+            spot.Refresh();
+            return spot;
+        }
 
         public static StudySpot Create(Transform parent, string name, Action<RectTransform> place, string tooltip)
         {
@@ -54,6 +71,12 @@ namespace Scars.UI.Study
             ring.preserveAspect = true;
             UIKit.Anchor(ring, 0.3f, 0.3f, 0.7f, 0.7f);
             spot._ring = ring.gameObject;
+            spot._ringRect = ring.rectTransform;
+            if (tooltip == null)
+            {
+                spot.Refresh();
+                return spot;
+            }
 
             var tip = UIKit.Image("Tooltip", area.transform, ScarsArt.ButtonNormal, Color.white);
             var tipRect = tip.rectTransform;
@@ -90,19 +113,50 @@ namespace Scars.UI.Study
         {
             if (eventData.button != PointerEventData.InputButton.Left) return;
             if (CanInteract != null && !CanInteract()) return;
+            if (_circular && !InCircle(eventData.position, RingRadius)) return;
             Clicked?.Invoke(this);
+        }
+
+        // 원 모양이면 고리 원 안에서만 클릭을 받는다 (그 밖은 아래 그림·서재 문으로 지나간다)
+        public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
+        {
+            return !_circular || InCircle(screenPoint, RingRadius);
         }
 
         void Update()
         {
+            if (_circular)
+            {
+                bool near = InCircle(Input.mousePosition, RingRadius * ShowRadiusScale);
+                if (near != _near) { _near = near; Refresh(); }
+            }
             // 대화·팝업이 뜨면 호버 표시를 끈다
-            if (_hovering || _hint) Refresh();
+            if (_hovering || _hint || _near) Refresh();
+        }
+
+        // 고리 그림의 반지름 (화면에 그려진 크기, 이 영역의 로컬 단위)
+        float RingRadius
+        {
+            get
+            {
+                if (_ringRect == null) return 0f;
+                var r = _ringRect.rect;
+                return Mathf.Min(r.width, r.height) * 0.5f;
+            }
+        }
+
+        bool InCircle(Vector2 screenPoint, float radius)
+        {
+            if (_ringRect == null) return false;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_ringRect, screenPoint, null, out var local)) return false;
+            return (local - _ringRect.rect.center).sqrMagnitude <= radius * radius;
         }
 
         void Refresh()
         {
             bool active = CanInteract == null || CanInteract();
-            if (_ring != null) _ring.SetActive(active && (_hint || _hovering));
+            bool focus = _circular ? _near : _hovering;
+            if (_ring != null) _ring.SetActive(active && (_hint || focus));
             if (_tooltip != null) _tooltip.SetActive(active && _hovering);
         }
     }
