@@ -217,5 +217,101 @@ namespace Scars.Tests
             Assert.IsFalse(s.Judge("x"));
             Assert.IsFalse(Start(MakeTarget(), null).Collect());
         }
+
+        // FINAL: 손 기록 대조는 피아노 줄 기본 카드와 업그레이드 카드 둘 다로 할 수 있다
+        [Test]
+        public void UseItem_AcceptsAlternativeItem()
+        {
+            var state = new GameState();
+            var target = MakeTarget(item: "wire");
+            target.alternativeItemIds = new[] { "wire-deep" };
+            var s = Start(target, state);
+            state.Clues.Add("base");
+            state.Clues.Add("wire");
+            state.Clues.Upgrade("wire", "wire-deep");
+
+            Assert.IsTrue(s.UseItem("wire-deep"));
+            Assert.IsTrue(state.Clues.Has("up"));
+        }
+
+        [Test]
+        public void UseItem_RejectsAlternativeNotHeld()
+        {
+            var state = new GameState();
+            var target = MakeTarget(item: "wire");
+            target.alternativeItemIds = new[] { "wire-deep" };
+            var s = Start(target, state);
+            state.Clues.Add("base");
+
+            Assert.IsFalse(s.UseItem("wire-deep"));
+            Assert.IsFalse(s.UseItem("other"));
+        }
+
+        InspectableData MakeOutcomeTarget()
+        {
+            var target = MakeTarget(judgment: MakeJudgment("a", "a", "b", "plain"), upgrade: null);
+            target.judgmentOutcomes = new[]
+            {
+                new JudgmentOutcome { answer = "a", clueId = "will-a" },
+                new JudgmentOutcome { answer = "b", clueId = "will-b" },
+            };
+            return target;
+        }
+
+        // FINAL: 유언장은 판별 답에 따라 서로 배타인 두 카드 중 하나가 된다
+        [Test]
+        public void Judge_Outcomes_UpgradeToChosenCard()
+        {
+            var state = new GameState();
+            var s = Start(MakeOutcomeTarget(), state);
+            state.Clues.Add("base");
+
+            Assert.IsTrue(s.Judge("b"));
+            Assert.IsTrue(state.Clues.Has("will-b"));
+            Assert.IsFalse(state.Clues.Has("will-a"));
+            Assert.IsFalse(state.Clues.Has("base"));
+            Assert.IsTrue(s.IsUpgraded);
+            Assert.AreEqual("will-b", s.UpgradedClueId);
+            Assert.IsFalse(s.Judge("a"));
+        }
+
+        [Test]
+        public void Judge_Outcomes_UnmappedOptionKeepsBase()
+        {
+            var state = new GameState();
+            var s = Start(MakeOutcomeTarget(), state);
+            state.Clues.Add("base");
+
+            Assert.IsFalse(s.Judge("plain"));
+            Assert.IsTrue(s.IsBaseCardKept);
+            Assert.IsTrue(state.Clues.Has("base"));
+            Assert.IsFalse(s.CanDeepInspect());
+        }
+
+        [Test]
+        public void Judge_Outcomes_InvalidAnswerIsIgnored()
+        {
+            var state = new GameState();
+            var s = Start(MakeOutcomeTarget(), state);
+            state.Clues.Add("base");
+
+            Assert.IsFalse(s.Judge("zzz"));
+            Assert.IsFalse(s.Judge(""));
+            Assert.IsFalse(s.IsBaseCardKept);
+            Assert.IsTrue(s.CanDeepInspect());
+        }
+
+        [Test]
+        public void InspectableData_UpgradeHelpers()
+        {
+            var target = MakeOutcomeTarget();
+            var state = new GameState();
+            Assert.IsTrue(target.HasUpgrade);
+            Assert.IsTrue(target.IsUpgradeClue("will-a"));
+            Assert.IsFalse(target.IsUpgradeClue("base"));
+            Assert.IsNull(target.HeldUpgradeClueId(state.Clues));
+            state.Clues.Add("will-a");
+            Assert.AreEqual("will-a", target.HeldUpgradeClueId(state.Clues));
+        }
     }
 }

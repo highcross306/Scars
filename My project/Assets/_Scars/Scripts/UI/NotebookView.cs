@@ -184,7 +184,7 @@ namespace Scars.UI
             foreach (var inspectable in explore.Inspectables)
             {
                 if (string.IsNullOrEmpty(inspectable.grantClueId)) continue;
-                if (!flow.State.Clues.Has(inspectable.grantClueId) && !flow.State.Clues.Has(inspectable.upgradeClueId)) missing++;
+                if (!flow.State.Clues.Has(inspectable.grantClueId) && inspectable.HeldUpgradeClueId(flow.State.Clues) == null) missing++;
             }
             return missing;
         }
@@ -224,7 +224,7 @@ namespace Scars.UI
                 _findings.text = "정밀 감식 완료.";
                 _questions.text = "—";
             }
-            else if (source != null && !string.IsNullOrEmpty(source.upgradeClueId))
+            else if (source != null && source.HasUpgrade)
             {
                 _findings.text = "아직 정밀 감식 전.";
                 _questions.text = "겉으로 보이는 것이 전부일까? 더 살펴볼 여지가 있다.";
@@ -243,7 +243,7 @@ namespace Scars.UI
             if (db == null) return null;
             foreach (var inspectable in db.All<InspectableData>())
             {
-                if (inspectable.upgradeClueId == clueId) { isUpgrade = true; return inspectable; }
+                if (inspectable.IsUpgradeClue(clueId)) { isUpgrade = true; return inspectable; }
                 if (inspectable.grantClueId == clueId) return inspectable;
             }
             return null;

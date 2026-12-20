@@ -195,7 +195,7 @@ namespace Scars.UI.Study
             var flow = Flow;
             if (_target == null || flow == null) return;
             var db = flow.Database;
-            var card = _session.IsUpgraded ? db.Find<ClueCardData>(_target.upgradeClueId) : db.Find<ClueCardData>(_target.grantClueId);
+            var card = _session.IsUpgraded ? db.Find<ClueCardData>(_session.UpgradedClueId) : db.Find<ClueCardData>(_target.grantClueId);
             var baseCard = db.Find<ClueCardData>(_target.grantClueId);
 
             _title.text = "정밀 감식  |  " + (baseCard != null ? baseCard.title : _target.Id);

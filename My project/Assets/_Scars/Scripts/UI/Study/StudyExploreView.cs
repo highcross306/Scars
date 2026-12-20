@@ -245,8 +245,8 @@ namespace Scars.UI.Study
         {
             var db = Flow?.Database;
             if (db == null) return null;
-            if (!string.IsNullOrEmpty(inspectable.upgradeClueId) && state.Clues.Has(inspectable.upgradeClueId))
-                return db.Find<ClueCardData>(inspectable.upgradeClueId);
+            var upgraded = inspectable.HeldUpgradeClueId(state.Clues);
+            if (upgraded != null) return db.Find<ClueCardData>(upgraded);
             return db.Find<ClueCardData>(inspectable.grantClueId);
         }
 
@@ -257,7 +257,7 @@ namespace Scars.UI.Study
             foreach (var spot in _spots)
             {
                 var i = spot.Inspectable;
-                if (state.Clues.Has(i.grantClueId) || state.Clues.Has(i.upgradeClueId)) found++;
+                if (state.Clues.Has(i.grantClueId) || i.HeldUpgradeClueId(state.Clues) != null) found++;
             }
             _count.text = $"발견 {found} / {_spots.Count}";
         }

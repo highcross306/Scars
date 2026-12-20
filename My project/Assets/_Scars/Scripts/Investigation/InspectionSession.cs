@@ -29,10 +29,13 @@ namespace Scars.Investigation
         // 획득 단계: 기본 카드를 새로 얻었으면 true
         public bool Collect() { return IsReady && _state.Clues.Add(_target.grantClueId); }
 
-        public bool HasDeepInspection => IsReady && !string.IsNullOrEmpty(_target.upgradeClueId);
+        public bool HasDeepInspection => IsReady && _target.HasUpgrade;
 
         // 업그레이드 카드를 획득한 상태
-        public bool IsUpgraded => HasDeepInspection && _state.Clues.Has(_target.upgradeClueId);
+        public bool IsUpgraded => HasDeepInspection && _target.HeldUpgradeClueId(_state.Clues) != null;
+
+        // 가진 업그레이드 카드 (판별 결과가 여럿인 대상은 고른 쪽). 없으면 null
+        public string UpgradedClueId => IsReady ? _target.HeldUpgradeClueId(_state.Clues) : null;
 
         // 판별에서 겉보기 해석을 골라 기본 카드 유지로 확정된 상태 (판별은 한 번)
         public bool IsBaseCardKept => HasDeepInspection && _state.HasFlag(KeptBaseFlag);
@@ -48,11 +51,11 @@ namespace Scars.Investigation
 
         public bool ItemReady => !NeedsItem || _itemUsed;
 
-        // 맞는 도구를 가지고 있으면 true
+        // 맞는 도구를 가지고 있으면 true. 같은 실물의 다른 기록 상태(alternativeItemIds)도 받는다
         public bool UseItem(string itemId)
         {
             if (!CanDeepInspect() || !NeedsItem || _itemUsed) return false;
-            if (itemId != _target.requiredItemId || !_state.Clues.Has(itemId)) return false;
+            if (!_target.AcceptsItem(itemId) || !_state.Clues.Has(itemId)) return false;
             _itemUsed = true;
             FinishIfNoJudgment();
             return true;
@@ -79,6 +82,7 @@ namespace Scars.Investigation
         public bool Judge(string answer)
         {
             if (!CanDeepInspect() || !ItemReady || !StepsDone || _target.judgment == null) return false;
+            if (_target.HasJudgmentOutcomes) return JudgeOutcome(answer);
             _quiz.ClearAnswer(0);
             if (!_quiz.SetAnswer(0, answer)) return false;
             if (_quiz.Submit() == _quiz.SlotCount)
@@ -87,6 +91,29 @@ namespace Scars.Investigation
                 return true;
             }
             _state.SetFlag(KeptBaseFlag);
+            return false;
+        }
+
+        // 판별 답마다 결과 카드가 다른 대상: 표에 있는 답이면 그 카드로 업그레이드(true), 보기에 있지만 표에 없는 답이면 기본 카드 유지(false)
+        bool JudgeOutcome(string answer)
+        {
+            if (string.IsNullOrEmpty(answer)) return false;
+            var options = _target.judgment.Options;
+            if (options != null && options.Count > 0 && !Contains(options, answer)) return false;
+            var clueId = _target.OutcomeFor(answer);
+            if (clueId != null)
+            {
+                Finish(clueId);
+                return true;
+            }
+            _state.SetFlag(KeptBaseFlag);
+            return false;
+        }
+
+        static bool Contains(System.Collections.Generic.IReadOnlyList<string> list, string value)
+        {
+            for (int i = 0; i < list.Count; i++)
+                if (list[i] == value) return true;
             return false;
         }
 
@@ -99,12 +126,14 @@ namespace Scars.Investigation
             if (_target.judgment == null && ItemReady && StepsDone) Finish();
         }
 
-        void Finish()
+        void Finish() { Finish(_target.upgradeClueId); }
+
+        void Finish(string toId)
         {
             if (!string.IsNullOrEmpty(_target.grantClueId) && _state.Clues.Has(_target.grantClueId))
-                _state.Clues.Upgrade(_target.grantClueId, _target.upgradeClueId);
+                _state.Clues.Upgrade(_target.grantClueId, toId);
             else
-                _state.Clues.Add(_target.upgradeClueId);
+                _state.Clues.Add(toId);
         }
     }
 }

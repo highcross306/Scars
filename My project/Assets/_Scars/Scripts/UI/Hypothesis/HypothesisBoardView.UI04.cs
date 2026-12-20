@@ -191,7 +191,7 @@ namespace Scars.UI
             var db = Flow != null ? Flow.Database : null;
             if (db == null) return false;
             foreach (var inspectable in db.All<InspectableData>())
-                if (inspectable.upgradeClueId == clueId) return true;
+                if (inspectable.IsUpgradeClue(clueId)) return true;
             return false;
         }
 
