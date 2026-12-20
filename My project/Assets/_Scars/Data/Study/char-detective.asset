@@ -15,7 +15,7 @@ MonoBehaviour:
   id: char-detective
   displayName: "\uD0D0\uC815"
   role: "\uD50C\uB808\uC774\uC5B4"
-  portrait: {fileID: 21300000, guid: 31e56e669711401fab81eaaeeeea6a5a, type: 3}
+  portrait: {fileID: 21300000, guid: 1bab72c56b9b43ffa7c234f8b5e0435c, type: 3}
   identity: 
   impression: 
   memos: []
