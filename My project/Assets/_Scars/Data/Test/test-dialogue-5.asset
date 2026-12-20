@@ -29,7 +29,7 @@ MonoBehaviour:
         requiredFlags: []
         requiredClueIds: []
       presentClueIds:
-      - test-clue-1
+      - clue-vial
       effect:
         giveClueIds: []
         setFlags: []

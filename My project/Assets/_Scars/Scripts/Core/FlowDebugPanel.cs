@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 namespace Scars.Core
 {
     // 테스트용 화면: 진짜 UI가 생기기 전까지 GameFlow를 화면에서 직접 돌려 본다 (IMGUI)
-    // GameManager와 같은 오브젝트에 두면 씬이 바뀌어도 따라온다. 진짜 View가 생기면 지운다
+    // GameManager와 같은 오브젝트에 두면 씬이 바뀌어도 따라온다
+    // 진짜 화면(서재 탐색·수첩·가설·대화·엔딩)이 생겨 평소에는 숨긴다. F1로 켜고 끈다 (단계 건너뛰기 점검용)
     public class FlowDebugPanel : MonoBehaviour
     {
         const float ReferenceHeight = 1080f;
@@ -13,9 +14,16 @@ namespace Scars.Core
         const float Height = 400f;
 
         Vector2 _scroll;
+        bool _visible;
+
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.F1)) _visible = !_visible;
+        }
 
         void OnGUI()
         {
+            if (!_visible) return;
             var manager = GameManager.Instance;
             if (manager == null || manager.Flow == null) return;
             var flow = manager.Flow;
@@ -62,16 +70,9 @@ namespace Scars.Core
             switch (phase.kind)
             {
                 case PhaseKind.Investigation:
-                    var timer = flow.Timer;
-                    if (timer != null)
-                    {
-                        int s = timer.DisplaySeconds;
-                        GUILayout.Label($"남은 시간: {s / 60}:{s % 60:00} ({timer.Stage}{(timer.IsPaused ? ", 멈춤" : "")})");
-                        if (!timer.IsStarted && GUILayout.Button("조사 시작 (타이머)")) timer.Start();
-                    }
-                    if (GUILayout.Button("서재 문으로 나가기")) manager.CompletePhase();
+                    // 타이머 시작·서재 문은 서재 탐색 화면(StudyExploreView)이 맡는다
+                    GUILayout.Label(flow.IsTimedOut ? "시간 초과" : "서재 조사 중 (회중시계 · 서재 문은 화면에서)");
                     break;
-
                 case PhaseKind.Hypothesis:
                     GUILayout.Label(flow.IsForcedHypothesis ? "시간 초과: 가설 조립 창에서 제출 (닫기 불가)" : "가설 조립 창에서 제출 (Tab으로 다시 열기)");
                     break;

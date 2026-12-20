@@ -1,11 +1,164 @@
+using Scars.Core;
+using Scars.Data;
+using Scars.UI.Kit;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Scars.UI
 {
+    // 엔딩 화면. 어느 씬에서 엔딩에 들어가도 보이도록 씬과 함께 사라지지 않는 오브젝트 하나로 둔다 (게임 시작 때 저절로 생긴다)
+    // GameFlow.EndingReached → 어둡게 바뀌고 엔딩 제목 → 에필로그를 한 문단씩 (클릭·Space·Enter) → [처음부터 다시] [타이틀로]
+    // 제목·에필로그는 EndingData. 데이터가 없으면 엔딩 id만 보인다
     public class EndingView : MonoBehaviour
     {
-        public void Open() { }
+        const int SortingOrder = 60;
+        const string TitleScene = "Title";
+        const float FadeSeconds = 1.2f;
 
-        public void Close() { }
+        static EndingView _instance;
+
+        GameFlow _flow;
+        Canvas _canvas;
+        CanvasGroup _group;
+        Text _heading;
+        Text _title;
+        Text _body;
+        Text _hint;
+        GameObject _buttons;
+        EndingData _ending;
+        int _paragraph;
+        float _shownAt;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Bootstrap()
+        {
+            if (_instance != null) return;
+            var go = new GameObject("EndingView");
+            DontDestroyOnLoad(go);
+            go.AddComponent<EndingView>();
+        }
+
+        void Awake()
+        {
+            // 씬에 예전 자리 표시로 놓인 것이 켜지면 하나만 남긴다
+            if (_instance != null && _instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+            _instance = this;
+            Build();
+            Close();
+        }
+
+        void OnDestroy()
+        {
+            if (_instance == this) _instance = null;
+            if (_flow != null) _flow.EndingReached -= OnEndingReached;
+        }
+
+        // GameManager는 씬마다 늦게 생길 수 있어서 매 프레임 붙어 있는지 본다
+        void Update()
+        {
+            var flow = GameManager.Instance != null ? GameManager.Instance.Flow : null;
+            if (flow != _flow)
+            {
+                if (_flow != null) _flow.EndingReached -= OnEndingReached;
+                _flow = flow;
+                if (_flow != null) _flow.EndingReached += OnEndingReached;
+            }
+            if (_flow != null && !_flow.IsEnded && _canvas.enabled) Close();
+            if (!_canvas.enabled) return;
+
+            _group.alpha = Mathf.Clamp01((Time.unscaledTime - _shownAt) / FadeSeconds);
+            if (_group.alpha >= 1f && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))) Next();
+        }
+
+        void Build()
+        {
+            _canvas = UIKit.Canvas("EndingCanvas", transform, SortingOrder);
+            _group = _canvas.gameObject.AddComponent<CanvasGroup>();
+            var root = (RectTransform)_canvas.transform;
+
+            var back = UIKit.Image("Back", root, (Sprite)null, new Color(0.02f, 0.015f, 0.02f, 1f), true);
+            UIKit.Stretch(back.rectTransform);
+            // 아무 곳이나 클릭 = 다음 문단
+            var advance = back.gameObject.AddComponent<Button>();
+            advance.transition = Selectable.Transition.None;
+            advance.onClick.AddListener(Next);
+
+            _heading = UIKit.Text("Heading", root, "ENDING", 22, ScarsPalette.Gold, TextAnchor.MiddleCenter, true);
+            UIKit.Anchor(_heading, 0.2f, 0.8f, 0.8f, 0.86f);
+            _title = UIKit.Text("Title", root, "", 52, ScarsPalette.Parchment, TextAnchor.MiddleCenter, true);
+            UIKit.Anchor(_title, 0.1f, 0.66f, 0.9f, 0.8f);
+            var line = UIKit.Image("Line", root, (Sprite)null, ScarsPalette.Gold);
+            UIKit.Anchor(line, 0.4f, 0.645f, 0.6f, 0.647f);
+            _body = UIKit.Text("Body", root, "", 26, ScarsPalette.Parchment, TextAnchor.UpperCenter);
+            UIKit.Anchor(_body, 0.18f, 0.25f, 0.82f, 0.61f);
+            _hint = UIKit.Text("Hint", root, "클릭 · Space  계속", 18, new Color(1f, 1f, 1f, 0.45f), TextAnchor.MiddleCenter);
+            UIKit.Anchor(_hint, 0.3f, 0.1f, 0.7f, 0.15f);
+
+            var buttons = UIKit.Rect("Buttons", root);
+            UIKit.Anchor(buttons, 0.34f, 0.1f, 0.66f, 0.18f);
+            _buttons = buttons.gameObject;
+            var again = UIKit.Button("Again", buttons, "처음부터 다시", Restart, 22);
+            UIKit.Anchor(again, 0f, 0f, 0.48f, 1f);
+            var title = UIKit.Button("ToTitle", buttons, "타이틀로", ToTitle, 22);
+            UIKit.Anchor(title, 0.52f, 0f, 1f, 1f);
+        }
+
+        void OnEndingReached(string endingId)
+        {
+            _ending = _flow != null && _flow.Database != null ? _flow.Database.Find<EndingData>(endingId) : null;
+            _title.text = _ending != null && !string.IsNullOrEmpty(_ending.title) ? _ending.title : endingId;
+            _paragraph = 0;
+            _shownAt = Time.unscaledTime;
+            _group.alpha = 0f;
+            _canvas.enabled = true;
+            _canvas.gameObject.SetActive(true);
+            ShowParagraph();
+        }
+
+        void Next()
+        {
+            if (_group.alpha < 1f || _buttons.activeSelf) return;
+            _paragraph++;
+            ShowParagraph();
+        }
+
+        // 문단을 하나씩 쌓아 보인다. 다 보이면 버튼
+        void ShowParagraph()
+        {
+            var lines = _ending != null ? _ending.epilogue : null;
+            int count = lines != null ? lines.Length : 0;
+            int shown = Mathf.Min(_paragraph + 1, count);
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < shown; i++) sb.Append(lines[i]).Append("\n\n");
+            _body.text = sb.ToString().TrimEnd();
+            bool done = _paragraph + 1 >= count;
+            _buttons.SetActive(done);
+            _hint.gameObject.SetActive(!done);
+        }
+
+        void Close()
+        {
+            _canvas.enabled = false;
+            _canvas.gameObject.SetActive(false);
+        }
+
+        void Restart()
+        {
+            Close();
+            if (_flow != null) _flow.Screens.Clear();
+            if (GameManager.Instance != null) GameManager.Instance.NewGame();
+        }
+
+        void ToTitle()
+        {
+            Close();
+            if (_flow != null) _flow.Screens.Clear();
+            SceneManager.LoadScene(TitleScene);
+        }
     }
 }

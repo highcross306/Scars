@@ -1,0 +1,268 @@
+using System;
+using System.Collections.Generic;
+using Scars.Controls;
+using Scars.Core;
+using Scars.Data;
+using Scars.Investigation;
+using Scars.UI.Kit;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Scars.UI.Study
+{
+    // 서재 탐색 화면 (UI01 디자인): 승인된 서재 배경 한 장 + 투명 조사 영역 6개 + 상단 HUD + 하단 키 안내 + 회중시계
+    // 탐색 중에는 그림을 넓게 보여 주고, 호버와 Space(누르는 동안)로만 조사 대상을 표시한다
+    // 클릭 → 획득 단계(InspectionSession.Collect) → 관찰 카드. 심층 검식은 관찰 카드의 [자세히 조사]로 정밀 감식 화면을 연다
+    // 씬에는 이 컴포넌트 하나만 둔다. UI는 Awake에서 코드로 만든다 (다른 Canvas보다 아래: sortingOrder -10)
+    public class StudyExploreView : MonoBehaviour
+    {
+        [SerializeField] string locationTitle = "SCENE 02  |  에드워드 경의 서재";
+        [Tooltip("조사 대상 배치. 좌표는 승인 배경 BG_Study_Approved_Current 기준 % (UI01 ClueAnchors.csv)")]
+        [SerializeField] List<StudySpotLayout> spots = new List<StudySpotLayout>();
+        [Tooltip("서재 문 (클릭하면 조사를 마치고 나간다). 열쇠구멍 단서보다 아래에 깔린다")]
+        [SerializeField] StudySpotLayout door = new StudySpotLayout(null, 6f, 52f, 11f, 80f);
+
+        readonly List<StudySpot> _spots = new List<StudySpot>();
+        readonly InspectionSession _session = new InspectionSession();
+        Canvas _canvas;
+        RectTransform _stage;
+        Text _count;
+        GameObject _hud;
+        StudySpot _doorSpot;
+
+        CodeScreen _observation;
+        Text _obTitle;
+        Text _obBody;
+        Text _obStatus;
+        Image _obImage;
+        Button _obDeep;
+        InspectableData _observed;
+
+        CodeScreen _exitConfirm;
+        PrecisionInspectionView _inspection;
+
+        static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
+
+        // 이 장소의 조사 대상 (사건 수첩의 '미확인 단서' 칸 수)
+        public IEnumerable<InspectableData> Inspectables
+        {
+            get
+            {
+                foreach (var s in spots)
+                    if (s != null && s.inspectable != null) yield return s.inspectable;
+            }
+        }
+
+        // 조사할 수 있는 순간: 조사 단계 · 시간 남음 · 대화 없음 · 위에 열린 화면 없음
+        public static bool CanInteract
+        {
+            get
+            {
+                var flow = Flow;
+                return flow != null && flow.CanInvestigate && flow.Dialogue == null && flow.Screens.IsEmpty;
+            }
+        }
+
+        void Awake()
+        {
+            Build();
+        }
+
+        void Update()
+        {
+            var flow = Flow;
+            bool investigating = flow != null && flow.CurrentPhase != null && flow.CurrentPhase.kind == PhaseKind.Investigation;
+            if (_hud.activeSelf != investigating) _hud.SetActive(investigating);
+            foreach (var spot in _spots) spot.gameObject.SetActive(investigating && !flow.IsTimedOut);
+            _doorSpot.gameObject.SetActive(investigating && !flow.IsTimedOut);
+            if (!investigating) return;
+
+            // 마우스로 서재를 조작할 수 있게 되는 순간 7분이 흐르기 시작한다 (확정 10-06)
+            var timer = flow.Timer;
+            if (timer != null && !timer.IsStarted && CanInteract) timer.Start();
+
+            bool hint = CanInteract && Input.GetKey(KeyCode.Space);
+            foreach (var spot in _spots) spot.SetHint(hint);
+            RefreshCount();
+        }
+
+        void Build()
+        {
+            _canvas = UIKit.Canvas("StudyExploreCanvas", transform, -10);
+            var root = (RectTransform)_canvas.transform;
+
+            var backdrop = UIKit.Image("Backdrop", root, (Sprite)null, Color.black);
+            UIKit.Stretch(backdrop.rectTransform);
+            // 그림 비율(1672×941 ≈ 16:9)을 지키며 화면에 맞춘다
+            _stage = UIKit.Rect("Stage", root);
+            UIKit.Stretch(_stage);
+            var fitter = _stage.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            var bgSprite = ScarsArt.Sprite(ScarsArt.StudyBackground);
+            fitter.aspectRatio = bgSprite != null ? bgSprite.rect.width / bgSprite.rect.height : 16f / 9f;
+            var background = UIKit.Image("Background", _stage, bgSprite, Color.white);
+            UIKit.Stretch(background.rectTransform);
+
+            _doorSpot = StudySpot.Create(_stage, "Door", rt => Place(rt, door), "서재 나가기");
+            _doorSpot.CanInteract = () => CanInteract;
+            _doorSpot.Clicked += _ => _exitConfirm.Show();
+
+            foreach (var layout in spots)
+            {
+                if (layout == null || layout.inspectable == null) continue;
+                var spot = StudySpot.Create(_stage, "Spot_" + layout.inspectable.Id, rt => Place(rt, layout), "조사하기");
+                spot.Bind(layout.inspectable);
+                spot.CanInteract = () => CanInteract;
+                spot.Clicked += OnSpotClicked;
+                _spots.Add(spot);
+            }
+
+            BuildHud(root);
+            var overlay = UIKit.Rect("Overlay", root);
+            UIKit.Stretch(overlay);
+            PocketWatchView.Create(_hud.transform, overlay);
+            BuildObservation(root);
+            BuildExitConfirm(root);
+            _inspection = PrecisionInspectionView.Create(transform);
+        }
+
+        static void Place(RectTransform rt, StudySpotLayout layout)
+        {
+            UIKit.AnchorPercent(rt, layout.centerX, layout.centerY, layout.width, layout.height);
+        }
+
+        void BuildHud(RectTransform root)
+        {
+            var hud = UIKit.Rect("HUD", root);
+            UIKit.Stretch(hud);
+            _hud = hud.gameObject;
+
+            var top = UIKit.Image("Header", hud, ScarsArt.HudBar, new Color(0.8f, 0.8f, 0.8f, 0.85f));
+            UIKit.Anchor(top, 0f, 0.913f, 1f, 1f);
+            var location = UIKit.Text("Location", top.transform, locationTitle, 26, ScarsPalette.Parchment);
+            UIKit.Anchor(location, 0.018f, 0.08f, 0.6f, 0.92f);
+            _count = UIKit.Text("Count", top.transform, "발견 0 / 0", 21, ScarsPalette.Gold, TextAnchor.MiddleRight);
+            UIKit.Anchor(_count, 0.62f, 0.07f, 0.81f, 0.93f);
+            var journal = UIKit.Button("JournalButton", top.transform, "수첩 [Tab]", () => Router?.ToggleCaseJournal(), 21);
+            UIKit.Anchor(journal, 0.83f, 0.17f, 0.984f, 0.84f);
+
+            var bottom = UIKit.Image("Footer", hud, ScarsArt.HudBar, new Color(0.8f, 0.8f, 0.8f, 0.85f));
+            UIKit.Anchor(bottom, 0f, 0f, 1f, 0.06f);
+            var keys = UIKit.Text("Keys", bottom.transform,
+                "SPACE  잠시 단서 표시      TAB  사건 수첩      C  인물 일지      우클릭  닫기      ESC  메뉴",
+                19, ScarsPalette.Parchment);
+            UIKit.Anchor(keys, 0.02f, 0.05f, 0.98f, 0.95f);
+        }
+
+        // 관찰 카드 (단서 상세): 열려 있는 동안 조사 시간이 멈춘다
+        void BuildObservation(RectTransform root)
+        {
+            var layer = UIKit.Rect("ObservationCard", root);
+            UIKit.Stretch(layer);
+            var dim = UIKit.Dimmer(layer, 0.45f);
+            dim.gameObject.AddComponent<Button>().onClick.AddListener(() => _observation.Hide());
+
+            var card = UIKit.Image("Card", layer, ScarsArt.PanelDark, new Color(1f, 1f, 1f, 0.97f), true);
+            UIKit.Anchor(card, 0.25f, 0.2f, 0.75f, 0.8f);
+            _obImage = UIKit.Image("Art", card.transform, (Sprite)null, Color.white);
+            _obImage.preserveAspect = true;
+            UIKit.Anchor(_obImage, 0.06f, 0.42f, 0.94f, 0.82f);
+            _obTitle = UIKit.Text("Title", card.transform, "", 32, ScarsPalette.Gold, TextAnchor.MiddleCenter, true);
+            UIKit.Anchor(_obTitle, 0.06f, 0.84f, 0.94f, 0.96f);
+            _obBody = UIKit.Text("Body", card.transform, "", 22, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
+            UIKit.Anchor(_obBody, 0.07f, 0.2f, 0.93f, 0.41f);
+            _obStatus = UIKit.Text("Status", card.transform, "", 17, ScarsPalette.Gold, TextAnchor.MiddleCenter);
+            UIKit.Anchor(_obStatus, 0.07f, 0.14f, 0.93f, 0.21f);
+
+            _obDeep = UIKit.Button("DeepInspect", card.transform, "자세히 조사", OnDeepInspect, 21);
+            UIKit.Anchor(_obDeep, 0.1f, 0.03f, 0.47f, 0.13f);
+            var back = UIKit.Button("Back", card.transform, "현장으로 돌아가기", () => _observation.Hide(), 21);
+            UIKit.Anchor(back, 0.53f, 0.03f, 0.9f, 0.13f);
+
+            _observation = CodeScreen.Create(layer.gameObject, "clueDetail");
+        }
+
+        void BuildExitConfirm(RectTransform root)
+        {
+            var layer = UIKit.Rect("ExitConfirm", root);
+            UIKit.Stretch(layer);
+            UIKit.Dimmer(layer, 0.55f);
+            var card = UIKit.Image("Card", layer, ScarsArt.PanelDark, Color.white, true);
+            UIKit.Anchor(card, 0.33f, 0.36f, 0.67f, 0.64f);
+            var text = UIKit.Text("Question", card.transform,
+                "조사를 마치고 서재를 나가시겠습니까?\n<size=18>나가면 다시 들어와 단서를 모을 수 없습니다.</size>",
+                25, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
+            UIKit.Anchor(text, 0.06f, 0.38f, 0.94f, 0.92f);
+            var yes = UIKit.Button("Leave", card.transform, "나가기", LeaveStudy, 21, true);
+            UIKit.Anchor(yes, 0.08f, 0.08f, 0.46f, 0.3f);
+            var no = UIKit.Button("Stay", card.transform, "계속 조사", () => _exitConfirm.Hide(), 21);
+            UIKit.Anchor(no, 0.54f, 0.08f, 0.92f, 0.3f);
+            _exitConfirm = CodeScreen.Create(layer.gameObject, null);
+        }
+
+        void OnSpotClicked(StudySpot spot)
+        {
+            var flow = Flow;
+            if (flow == null || spot.Inspectable == null) return;
+            _session.Begin(spot.Inspectable, flow.State);
+            bool first = _session.Collect();
+            ShowObservation(spot.Inspectable, first);
+        }
+
+        void ShowObservation(InspectableData inspectable, bool first)
+        {
+            var flow = Flow;
+            _observed = inspectable;
+            _session.Begin(inspectable, flow.State);
+            var card = CurrentCard(inspectable, flow.State);
+            _obTitle.text = card != null ? card.title : inspectable.Id;
+            _obBody.text = card != null ? card.description : "";
+            _obImage.sprite = card != null ? card.image : null;
+            _obImage.enabled = _obImage.sprite != null;
+            _obStatus.text = first ? "새로운 현장 관찰을 수첩에 기록했다."
+                : _session.IsUpgraded ? "감식을 마친 대상이다."
+                : _session.IsBaseCardKept ? "판단을 마친 대상이다." : "이미 관찰한 대상이다.";
+            bool deep = _session.CanDeepInspect();
+            _obDeep.gameObject.SetActive(deep);
+            _observation.Show();
+        }
+
+        void OnDeepInspect()
+        {
+            var target = _observed;
+            _observation.Hide();
+            if (target != null) _inspection.Open(target);
+        }
+
+        void LeaveStudy()
+        {
+            _exitConfirm.Hide();
+            if (GameManager.Instance != null) GameManager.Instance.CompletePhase();
+        }
+
+        // 지금 가진 카드: 업그레이드 카드가 있으면 그것, 아니면 기본 카드
+        static ClueCardData CurrentCard(InspectableData inspectable, GameState state)
+        {
+            var db = Flow?.Database;
+            if (db == null) return null;
+            if (!string.IsNullOrEmpty(inspectable.upgradeClueId) && state.Clues.Has(inspectable.upgradeClueId))
+                return db.Find<ClueCardData>(inspectable.upgradeClueId);
+            return db.Find<ClueCardData>(inspectable.grantClueId);
+        }
+
+        void RefreshCount()
+        {
+            var state = Flow.State;
+            int found = 0;
+            foreach (var spot in _spots)
+            {
+                var i = spot.Inspectable;
+                if (state.Clues.Has(i.grantClueId) || state.Clues.Has(i.upgradeClueId)) found++;
+            }
+            _count.text = $"발견 {found} / {_spots.Count}";
+        }
+
+        static InputRouter _router;
+        static InputRouter Router => _router != null ? _router : _router = FindObjectOfType<InputRouter>();
+    }
+}

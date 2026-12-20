@@ -1792,7 +1792,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1264589582
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2112,7 +2112,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1426535530
 Transform:
   m_ObjectHideFlags: 0
@@ -2584,7 +2584,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1602778041
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3391,7 +3391,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1976451009
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3641,6 +3641,88 @@ Transform:
   - {fileID: 1820704968}
   m_Father: {fileID: 1426535530}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &702145001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 702145002}
+  - component: {fileID: 702145003}
+  m_Layer: 5
+  m_Name: StudyExplore
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &702145002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 702145001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &702145003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 702145001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c80dd544c8749929e060154b9604a9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  locationTitle: "SCENE 02  |  \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC758 \uC11C\uC7AC"
+  spots:
+  - inspectable: {fileID: 11400000, guid: 1ba57277ec79497fab68c058f41600d8, type: 2}
+    centerX: 18.2
+    centerY: 87.0
+    width: 15.0
+    height: 19.0
+  - inspectable: {fileID: 11400000, guid: a2339dcffaf64df4bcabdc32aecd0021, type: 2}
+    centerX: 5.9
+    centerY: 49.0
+    width: 10.5
+    height: 18.0
+  - inspectable: {fileID: 11400000, guid: d0e65692005d42d18cc9ec077e294565, type: 2}
+    centerX: 54.0
+    centerY: 76.7
+    width: 23.0
+    height: 24.0
+  - inspectable: {fileID: 11400000, guid: 6e9a0e48607a4877963666b571ea1477, type: 2}
+    centerX: 40.5
+    centerY: 36.8
+    width: 14.0
+    height: 38.0
+  - inspectable: {fileID: 11400000, guid: ccef88c08c694415bd278b0802fd844e, type: 2}
+    centerX: 60.2
+    centerY: 59.9
+    width: 13.5
+    height: 16.0
+  - inspectable: {fileID: 11400000, guid: c26a6e3f59ec45688a1878647363a72e, type: 2}
+    centerX: 84.0
+    centerY: 74.1
+    width: 23.0
+    height: 24.0
+  door:
+    inspectable: {fileID: 0}
+    centerX: 6
+    centerY: 52
+    width: 11
+    height: 80
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -3650,3 +3732,4 @@ SceneRoots:
   - {fileID: 1236940612}
   - {fileID: 1426535530}
   - {fileID: 1784884389}
+  - {fileID: 702145002}

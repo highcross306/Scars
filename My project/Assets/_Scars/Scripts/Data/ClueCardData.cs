@@ -11,5 +11,7 @@ namespace Scars.Data
         public ClueKind kind;
         public string title;
         [TextArea] public string description;
+        [Tooltip("사건 수첩·단서 상세에 보이는 원화. 비우면 글자만")]
+        public Sprite image;
     }
 }

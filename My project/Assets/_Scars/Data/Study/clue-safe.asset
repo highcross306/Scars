@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 721594a51c059af459faf0889076ca6c, type: 3}
+  m_Name: clue-safe
+  m_EditorClassIdentifier:
+  id: clue-safe
+  kind: 0
+  title: "\uAE08\uACE0 \uB2E4\uC774\uC5BC"
+  description: "\uAE08\uACE0 \uB2E4\uC774\uC5BC \uC8FC\uBCC0\uC5D0 \uAC80\uC740 \uC790\uAD6D\uC774 \uB0A8\uC544 \uC788\uB2E4. \uB204\uAD6C\uC758 \uD754\uC801\uC778\uC9C0\uB294 \uD310\uB2E8\uD560 \uC218 \uC5C6\uB2E4."
+  image: {fileID: 21300000, guid: 5be65cb47370466cb10bc7e76e3922a9, type: 3}

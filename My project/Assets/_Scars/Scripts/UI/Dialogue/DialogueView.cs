@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Scars.Core;
 using Scars.Data;
 using Scars.Dialogue;
+using Scars.UI.Kit;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -11,7 +12,7 @@ namespace Scars.UI
     // 대화창 (프리팹 Prefabs/UI/DialogueView). 진행 규칙은 DialogueRunner가 하고, 여기서는 그리기와 입력만 한다
     // 이 오브젝트는 켜 둔 채로 두고 root만 켜고 끈다. 대화 중 조사 시간 멈춤은 GameFlow가 한다 (IScreen 아님)
     // 그림·색·고정 글자는 skin 에셋, 배치·크기는 프리팹, 인물 이름·초상화는 CharacterProfileData에서 바꾼다
-    public class DialogueView : MonoBehaviour
+    public partial class DialogueView : MonoBehaviour
     {
         [SerializeField] GameObject root;
         [SerializeField] DialogueSkin skin;
@@ -41,6 +42,9 @@ namespace Scars.UI
         [SerializeField] LabelButton cancelButton;
         [SerializeField] Text evidenceMessage;
 
+        [Tooltip("공식 UI 그림·한글 글꼴로 꾸미고 초상화를 대사 상자 뒤로 내린다. 끄면 프리팹 그대로")]
+        [SerializeField] bool useKitStyle = true;
+
         readonly List<LabelButton> _choices = new List<LabelButton>();
         readonly Dictionary<string, LabelButton> _evidence = new Dictionary<string, LabelButton>();
         readonly HashSet<string> _selected = new HashSet<string>();
@@ -65,6 +69,7 @@ namespace Scars.UI
                 if (skin.nameSprite != null) nameBackground.sprite = skin.nameSprite;
                 nameBackground.color = skin.nameColor;
             }
+            if (useKitStyle) ApplyKitStyle();
             if (root != null) root.SetActive(false);
         }
 
@@ -161,6 +166,7 @@ namespace Scars.UI
                 var button = Instantiate(choicePrefab, choiceList);
                 button.Bind(choices[i].text, skin.choiceSprite, evidence ? skin.evidenceChoiceColor : skin.choiceColor,
                     evidence ? (System.Action)OpenEvidence : () => Choose(index));
+                if (useKitStyle) StyleButton(button, ScarsPalette.Parchment);
                 _choices.Add(button);
             }
         }
@@ -192,6 +198,7 @@ namespace Scars.UI
                 var button = Instantiate(evidencePrefab, evidenceList);
                 button.Bind(card != null && !string.IsNullOrEmpty(card.title) ? card.title : clueId, skin.evidenceSprite, skin.evidenceColor,
                     () => ToggleEvidence(clueId));
+                if (useKitStyle) StyleButton(button, ScarsPalette.Ink);
                 _evidence[clueId] = button;
             }
         }

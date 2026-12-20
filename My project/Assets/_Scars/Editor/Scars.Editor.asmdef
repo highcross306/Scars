@@ -1,0 +1,18 @@
+{
+    "name": "Scars.Editor",
+    "rootNamespace": "Scars.Editor",
+    "references": [
+        "Scars"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

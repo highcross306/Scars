@@ -18,7 +18,8 @@ MonoBehaviour:
   sceneName: Study
   startDialogueId: 
   onEnter:
-    giveClueIds: []
+    giveClueIds:
+    - item-reagent
     setFlags: []
     endingId: 
   nextPhaseId: test-phase-4
