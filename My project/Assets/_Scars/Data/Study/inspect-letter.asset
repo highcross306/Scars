@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: inspect-letter
   m_EditorClassIdentifier:
   id: inspect-letter
-  grantClueId: clue-letter
+  grantClueId: clue-letter-roy
   requiredItemId: 
   steps: []
   judgment: {fileID: 0}

@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 721594a51c059af459faf0889076ca6c, type: 3}
-  m_Name: clue-hand-matched
+  m_Name: clue-hand-record-matched
   m_EditorClassIdentifier:
-  id: clue-hand-matched
+  id: clue-hand-record-matched
   kind: 0
   title: "\uC624\uB978\uC190 \uC0C1\uCC98 \u00B7 \uD53C\uC544\uB178 \uC904 \uB300\uC870"
   description: "\uAD00\uCC30: \uC5C4\uC9C0\uC640 \uAC80\uC9C0\uC5D0 \uAE38\uACE0 \uAC00\uB294 \uC0C1\uCC98\uAC00 \uB0A8\uC544 \uC788\uB2E4.\n\uAC10\uC2DD: \uD53C\uC544\uB178 \uC904\uC758 \uAD75\uAE30\uAC00 \uC0C1\uCC98 \uD3ED\uACFC \uB300\uC751\uD55C\uB2E4.\n\u203B \uC774\uAC83\uB9CC\uC73C\uB85C \uC790\uD574\uB098 \uBC94\uC778\uC744 \uD655\uC815\uD560 \uC218 \uC5C6\uB2E4."

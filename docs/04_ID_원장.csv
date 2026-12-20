@@ -1,0 +1,58 @@
+﻿type,logicalKey,description,actualUnityId,assetGuid,status,note
+CharacterProfileData,LESTRADE,레스트레이드,char-lestrade,8d09b6c5b1e84ef6bc852058092862ce,MAPPED_EXISTS,
+CharacterProfileData,ARTHUR,아서,char-arthur,105e510c584f4b52b956c7f93f27229c,MAPPED_EXISTS,
+CharacterProfileData,ROY,닥터 로이,char-roy,cdb8410c455845a7a22686f7b2084ef3,MAPPED_EXISTS,
+CharacterProfileData,PLAYER,탐정,char-detective,0979d46f4c534057b615f7688976ec31,MAPPED_EXISTS,
+CharacterProfileData,EDWARD,에드워드,char-edward,0903f393325948d09c972fab316bea95,MAPPED_EXISTS,
+ClueCardData,vial_base,깨진 약병,clue-vial,49d1714a1fbd45698b974e901d366579,MAPPED_EXISTS,
+ClueCardData,vial_deep,피해자 지문 파편,clue-vial-fingerprint,b58b12a5f2b64e9a94d32fcf62e71396,MAPPED_EXISTS,"repo에서 이름 변경(GUID 유지), 카드 문구는 아직 예전 것"
+ClueCardData,wire_base,매듭진 피아노 줄,clue-pianowire,18cbc641378246838c4c7e925c5d460e,MAPPED_EXISTS,"repo에서 이름 변경(GUID 유지), 카드 문구는 아직 예전 것"
+ClueCardData,wire_deep,역방향 마찰흔,clue-pianowire-friction,,MAPPED_TO_CREATE,
+ClueCardData,hand_base,오른손 감식 기록,clue-hand-record,07d50345360a4558b432ea0675e59d90,MAPPED_EXISTS,"repo에서 이름 변경(GUID 유지), 카드 문구는 아직 예전 것"
+ClueCardData,hand_deep,줄과 일치하는 상처 기록,clue-hand-record-matched,6f1ab0ea02e74bd69a30ff1868c40a35,MAPPED_EXISTS,"repo에서 이름 변경(GUID 유지), 카드 문구는 아직 예전 것"
+ClueCardData,safe_base,금고 윤활유,clue-safe,e1bfb961863346b2b6563972677fabd9,MAPPED_EXISTS,
+ClueCardData,safe_deep,금고 미수 정황,clue-safe-attempt,fb5bab2c661f447b870b4b05569945ce,MAPPED_EXISTS,"repo에서 이름 변경(GUID 유지), 카드 문구는 아직 예전 것"
+ClueCardData,will_base,타다 남은 양피지,clue-will,895dfd2c60234e8ebe0e9038cdf9e1f9,MAPPED_EXISTS,
+ClueCardData,will_a,급박하게 훼손된 유언장,clue-will-damaged,,MAPPED_TO_CREATE,
+ClueCardData,will_b,살해 동기를 위장한 배치,clue-will-staged,,MAPPED_TO_CREATE,
+ClueCardData,letter,닥터 로이 비밀 편지,clue-letter-roy,a6a08039f7e24ffb8a534e9751ea5120,MAPPED_EXISTS,"repo에서 이름 변경(GUID 유지), 카드 문구는 아직 예전 것"
+ClueCardData,reagent,감식용 시약,item-reagent,fbbbe6a53fc84ea5aaa3d8ac6c1a9325,MAPPED_EXISTS,
+HypothesisCardData,ARTHUR,아서,hcard-actor-arthur,,MAPPED_TO_CREATE,
+HypothesisCardData,EDWARD,에드워드,hcard-actor-edward,,MAPPED_TO_CREATE,
+HypothesisCardData,EXTERNAL,외부 조작,hcard-means-external,,MAPPED_TO_CREATE,
+HypothesisCardData,INTERNAL,내부 조작,hcard-means-internal,,MAPPED_TO_CREATE,
+HypothesisCardData,INHERITANCE,유산,hcard-motive-inheritance,,MAPPED_TO_CREATE,
+HypothesisCardData,FRAME,누명 설계,hcard-motive-frame,,MAPPED_TO_CREATE,
+HypothesisRuleData,H01,A,hrule-h01,,MAPPED_TO_CREATE,resultKey h01
+HypothesisRuleData,H02,C,hrule-h02,,MAPPED_TO_CREATE,resultKey h02
+HypothesisRuleData,H03,C,hrule-h03,,MAPPED_TO_CREATE,resultKey h03
+HypothesisRuleData,H04,C,hrule-h04,,MAPPED_TO_CREATE,resultKey h04
+HypothesisRuleData,H05,C,hrule-h05,,MAPPED_TO_CREATE,resultKey h05
+HypothesisRuleData,H06,C,hrule-h06,,MAPPED_TO_CREATE,resultKey h06
+HypothesisRuleData,H07,C,hrule-h07,,MAPPED_TO_CREATE,resultKey h07
+HypothesisRuleData,H08,B,hrule-h08,,MAPPED_TO_CREATE,resultKey h08
+EndingData,E1,엔딩 1,ending-1-revenge,,MAPPED_TO_CREATE,
+EndingData,E2,엔딩 2,ending-2-labyrinth,,MAPPED_TO_CREATE,
+EndingData,E3,엔딩 3,ending-3-deal,,MAPPED_TO_CREATE,
+EndingData,E4,엔딩 4,ending-4-defeat,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P1_BRIEF,"탐정 사무소는 텍스트 의뢰, 조작 공간 아님",dlg-p1-brief,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P2_ARTHUR,복도에서 아서와 대면,dlg-p2-arthur,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P2_ROY,닥터 로이 면담과 지문 검출 시약,dlg-p2-roy,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P3_BOTTLE,지문 판별 2선택지,dlg-p3-bottle,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P3_WIRE,피아노 줄 방향 맞추기 - 대사보다 조사 UI,dlg-p3-wire,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P3_SAFE,금고 윤활유 판별,dlg-p3-safe,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P3_WILL,유언장 판별 - 증거 결론이 두 가지인 고유 기믹,dlg-p3-will,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P3_LETTER,의사의 편지와 공개/은닉 선택,dlg-p3-letter,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P3_TIMEOUT,07:00 만료 사건,dlg-p3-timeout,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P3_TIMER_WARNING,서재 진입 직전 경감 최후통첩,dlg-p3-timer-warning,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P5_GATE,복도 대면 및 가설 분기,dlg-p5-gate,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P5_END1,엔딩 1 오판 경로,dlg-p5-end1,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P5_END2,엔딩 2 모순/불완전 가설 경로,dlg-p5-end2,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P5_TRUTH_GATE,진실 가설 후 E3/E4 갈림,dlg-p5-truth-gate,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P5_END3,엔딩3 독대 및 거래 포기 복귀,dlg-p5-end3,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P5_END4,진실 공개: 윤활유→자해→편지→로이 증언,dlg-p5-end4,,MAPPED_TO_CREATE,
+PhaseData,PHASE_1,Phase 1,phase-1-office,,MAPPED_TO_CREATE,
+PhaseData,PHASE_2,Phase 2,phase-2-corridor,,MAPPED_TO_CREATE,
+PhaseData,PHASE_3,Phase 3,phase-3-study,,MAPPED_TO_CREATE,
+PhaseData,PHASE_4,Phase 4,phase-4-hypothesis,,MAPPED_TO_CREATE,
+PhaseData,PHASE_5,Phase 5,phase-5-confrontation,,MAPPED_TO_CREATE,

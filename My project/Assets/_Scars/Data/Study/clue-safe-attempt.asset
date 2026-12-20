@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 721594a51c059af459faf0889076ca6c, type: 3}
-  m_Name: clue-safe-oil
+  m_Name: clue-safe-attempt
   m_EditorClassIdentifier:
-  id: clue-safe-oil
+  id: clue-safe-attempt
   kind: 0
   title: "\uAE08\uACE0 \uB2E4\uC774\uC5BC \u00B7 \uC724\uD65C\uC720 \uD754\uC801"
   description: "\uAD00\uCC30: \uAE08\uACE0 \uB2E4\uC774\uC5BC\uACFC \uC8FC\uBCC0 \uAE08\uC18D \uD45C\uBA74.\n\uAC10\uC2DD: \uAC80\uC740 \uC724\uD65C\uC720\uC640 \uAE01\uD78C \uD754\uC801\uC774 \uD655\uC778\uB410\uB2E4.\n\u203B \uB204\uAC00 \uC870\uC791\uD588\uB294\uC9C0\uB294 \uC544\uC9C1 \uC54C \uC218 \uC5C6\uB2E4."

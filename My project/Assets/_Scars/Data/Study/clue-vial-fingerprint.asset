@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 721594a51c059af459faf0889076ca6c, type: 3}
-  m_Name: clue-vial-print
+  m_Name: clue-vial-fingerprint
   m_EditorClassIdentifier:
-  id: clue-vial-print
+  id: clue-vial-fingerprint
   kind: 0
   title: "\uAE68\uC9C4 \uC57D\uBCD1 \u00B7 \uC9C0\uBB38 \uAC80\uCD9C"
   description: "\uAD00\uCC30: \uAE68\uC9C4 \uC57D\uBCD1\uC758 \uC720\uB9AC \uD30C\uD3B8.\n\uAC10\uC2DD: \uC2DC\uC57D\uC73C\uB85C \uC7A0\uC7AC \uC9C0\uBB38 \uBB34\uB2AC\uB97C \uAC80\uCD9C\uD588\uB2E4.\n\u203B \uC18C\uC720\uC790 \uBC0F \uBC94\uD589 \uC0AC\uC2E4\uC740 \uC544\uC9C1 \uD655\uC815\uB418\uC9C0 \uC54A\uC558\uB2E4."

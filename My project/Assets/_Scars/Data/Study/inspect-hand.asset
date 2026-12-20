@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: inspect-hand
   m_EditorClassIdentifier:
   id: inspect-hand
-  grantClueId: clue-hand
-  requiredItemId: clue-wire
+  grantClueId: clue-hand-record
+  requiredItemId: clue-pianowire
+  alternativeItemIds:
+  - clue-pianowire-friction
   steps: []
   judgment: {fileID: 0}
-  upgradeClueId: clue-hand-matched
+  upgradeClueId: clue-hand-record-matched
   instruction: "\uC5F4\uC1E0\uAD6C\uBA4D\uC758 \uC2E4(\uD53C\uC544\uB178 \uC904) \uCE74\uB4DC\uB97C \uC624\uB978\uC190 \uC0C1\uCC98 \uC704\uB85C \uB04C\uC5B4 \uB193\uC544 \uB300\uC870\uD55C\uB2E4."
   stepLabels: []
   resultOverlay: {fileID: 21300000, guid: a29a9566d7904b3192b8dbf2d6baaec9, type: 3}
