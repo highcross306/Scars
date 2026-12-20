@@ -3,7 +3,6 @@ using Scars.Controls;
 using Scars.Core;
 using Scars.UI.Kit;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Scars.UI
@@ -13,7 +12,6 @@ namespace Scars.UI
     public class PauseMenuView : MonoBehaviour, IScreen
     {
         const int SortingOrder = 40;
-        const string TitleScene = "Title";
 
         public bool CanClose => true;
 
@@ -46,7 +44,7 @@ namespace Scars.UI
             var card = UIKit.Image("Menu", root, ScarsArt.PanelDark, Color.white, true);
             UIKit.Anchor(card, 0.36f, 0.12f, 0.64f, 0.88f);
             _menu = card.gameObject;
-            var title = UIKit.Text("Title", card.transform, "殘痕  ·  일시 정지", 34, ScarsPalette.Gold, TextAnchor.MiddleCenter, true);
+            var title = UIKit.Text("Title", card.transform, "일시 정지", 34, ScarsPalette.Gold, TextAnchor.MiddleCenter, true);
             UIKit.Anchor(title, 0.05f, 0.83f, 0.95f, 0.95f);
             var sub = UIKit.Text("Sub", card.transform, "조사 시간은 멈춰 있다", 18, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
             UIKit.Anchor(sub, 0.05f, 0.76f, 0.95f, 0.83f);
@@ -60,9 +58,8 @@ namespace Scars.UI
             var sound = Entry(list, "", ToggleSound);
             UIKit.AddIcon(sound, ScarsArt.IconAudio);
             _soundLabel = UIKit.LabelOf(sound);
-            Entry(list, "처음부터 다시", () => Ask("처음부터 다시 시작할까?\n지금까지의 조사는 사라진다.", Restart));
-            Entry(list, "타이틀로", () => Ask("타이틀 화면으로 돌아갈까?\n지금까지의 조사는 사라진다.", ToTitle));
-            Entry(list, "게임 종료", () => Ask("게임을 끝낼까?", GameExit.Quit), true);
+            Entry(list, "처음부터 다시", () => Ask("처음부터 다시 시작하겠습니까?\n지금까지의 조사는 사라진다.", Restart));
+            Entry(list, "게임 종료", () => Ask("게임을 종료하겠습니까?", GameExit.Quit), true);
 
             var confirm = UIKit.Image("Confirm", root, ScarsArt.PanelDark, Color.white, true);
             UIKit.Anchor(confirm, 0.34f, 0.36f, 0.66f, 0.64f);
@@ -121,13 +118,6 @@ namespace Scars.UI
             var flow = Flow;
             if (flow != null) flow.Screens.Clear();
             if (GameManager.Instance != null) GameManager.Instance.NewGame();
-        }
-
-        void ToTitle()
-        {
-            var flow = Flow;
-            if (flow != null) flow.Screens.Clear();
-            SceneManager.LoadScene(TitleScene);
         }
 
         static InputRouter _router;

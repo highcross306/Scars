@@ -24,6 +24,7 @@ namespace Scars.UI.Study
         Text _title;
         Image _art;
         Image _overlay;
+        GameObject _artTemporary;
         Text _record;
         Text _instruction;
         Text _status;
@@ -85,6 +86,7 @@ namespace Scars.UI.Study
             _art = UIKit.Image("Art", artFrame.transform, (Sprite)null, Color.white);
             _art.preserveAspect = true;
             UIKit.Stretch(_art.rectTransform, 6f, 6f);
+            _artTemporary = UIKit.TemporaryLabel(_art);
             _overlay = UIKit.Image("ResultOverlay", artFrame.transform, (Sprite)null, new Color(1f, 1f, 1f, 0.85f));
             _overlay.preserveAspect = true;
             UIKit.Anchor(_overlay, 0.28f, 0.2f, 0.72f, 0.8f);
@@ -288,8 +290,11 @@ namespace Scars.UI.Study
             var baseCard = db.Find<ClueCardData>(_target.grantClueId);
 
             _title.text = "정밀 감식  |  " + (baseCard != null ? baseCard.title : !string.IsNullOrEmpty(_target.title) ? _target.title : _target.Id);
-            _art.sprite = card != null && card.image != null ? card.image : baseCard != null ? baseCard.image : null;
+            // 카드 그림 → 기본 카드 그림 → 대상의 그림 (기본 카드가 없는 책상 서랍은 처음부터 편지 임시 그림)
+            var artCard = card != null && card.image != null ? card : baseCard != null && baseCard.image != null ? baseCard : null;
+            _art.sprite = artCard != null ? artCard.image : _target.image;
             _art.enabled = _art.sprite != null;
+            _artTemporary.SetActive(_art.enabled && (artCard != null ? artCard.imageIsTemporary : _target.imageIsTemporary));
             _overlay.sprite = _target.resultOverlay;
             _overlay.enabled = _session.IsUpgraded && _target.resultOverlay != null;
             _record.text = card != null ? card.description : _target.observation ?? "";

@@ -2,18 +2,16 @@ using Scars.Core;
 using Scars.Data;
 using Scars.UI.Kit;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Scars.UI
 {
     // 엔딩 화면. 어느 씬에서 엔딩에 들어가도 보이도록 씬과 함께 사라지지 않는 오브젝트 하나로 둔다 (게임 시작 때 저절로 생긴다)
-    // GameFlow.EndingReached → 어둡게 바뀌고 엔딩 제목 → 에필로그를 한 문단씩 (클릭·Space·Enter) → [처음부터 다시] [타이틀로]
+    // GameFlow.EndingReached → 어둡게 바뀌고 엔딩 제목 → 에필로그를 한 문단씩 (클릭·Space·Enter) → [처음부터 다시] [게임 종료]
     // 제목·에필로그는 EndingData. 데이터가 없으면 엔딩 id만 보인다
     public class EndingView : MonoBehaviour
     {
         const int SortingOrder = 60;
-        const string TitleScene = "Title";
         const float FadeSeconds = 1.2f;
 
         static EndingView _instance;
@@ -104,8 +102,8 @@ namespace Scars.UI
             _buttons = buttons.gameObject;
             var again = UIKit.Button("Again", buttons, "처음부터 다시", Restart, 22);
             UIKit.Anchor(again, 0f, 0f, 0.48f, 1f);
-            var title = UIKit.Button("ToTitle", buttons, "타이틀로", ToTitle, 22);
-            UIKit.Anchor(title, 0.52f, 0f, 1f, 1f);
+            var quit = UIKit.Button("Quit", buttons, "게임 종료", GameExit.Quit, 22);
+            UIKit.Anchor(quit, 0.52f, 0f, 1f, 1f);
         }
 
         void OnEndingReached(string endingId)
@@ -152,13 +150,6 @@ namespace Scars.UI
             Close();
             if (_flow != null) _flow.Screens.Clear();
             if (GameManager.Instance != null) GameManager.Instance.NewGame();
-        }
-
-        void ToTitle()
-        {
-            Close();
-            if (_flow != null) _flow.Screens.Clear();
-            SceneManager.LoadScene(TitleScene);
         }
     }
 }

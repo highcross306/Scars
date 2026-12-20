@@ -62,6 +62,24 @@ namespace Scars.UI.Kit
             return Image(name, parent, ScarsArt.Sprite(spritePath), color, raycast);
         }
 
+        // 그림 위 가운데에 작게 붙는 "임시 이미지" 표시 (반투명 검은 띠 + 글자). 처음에는 꺼져 있다
+        public static GameObject TemporaryLabel(Image art)
+        {
+            var back = Image("TemporaryLabel", art.transform, (Sprite)null, new Color(0f, 0f, 0f, 0.6f));
+            back.raycastTarget = false;
+            var rt = back.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 1f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(120f, 24f);
+            rt.anchoredPosition = new Vector2(0f, -4f);
+            var text = Text("Text", back.transform, "임시 이미지", 16, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
+            text.raycastTarget = false;
+            Stretch(text.rectTransform);
+            back.gameObject.SetActive(false);
+            return back.gameObject;
+        }
+
         public static Text Text(string name, Transform parent, string value, int size, Color color,
             TextAnchor alignment = TextAnchor.MiddleLeft, bool bold = false)
         {

@@ -16,6 +16,8 @@ MonoBehaviour:
   displayName: "\uC544\uC11C"
   role: "\uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC758 \uC870\uCE74"
   portrait: {fileID: 21300000, guid: 5440f5171a544c67bc07ccbc9b0a0d32, type: 3}
+  portraitScale: 1
+  portraitOffset: {x: 0, y: 0}
   face: {fileID: 21300000, guid: 5440f5171a544c67bc07ccbc9b0a0d32, type: 3}
   identity: 
   impression: 

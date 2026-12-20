@@ -26,6 +26,7 @@ namespace Scars.UI
         Text _evidenceNo;
         Text _title;
         Image _art;
+        GameObject _artTemporary;
         Text _facts;
         Text _findings;
         Text _questions;
@@ -88,6 +89,7 @@ namespace Scars.UI
             UIKit.Anchor(artFrame, 0.05f, 0.08f, 0.46f, 0.76f);
             _art = UIKit.Image("Art", artFrame.transform, (Sprite)null, Color.white);
             _art.preserveAspect = true;
+            _artTemporary = UIKit.TemporaryLabel(_art);
             UIKit.Stretch(_art.rectTransform, 10f, 10f);
 
             _facts = Section(d, "발견된 사실", 0.52f, 0.76f);
@@ -234,6 +236,7 @@ namespace Scars.UI
             _title.text = card.title;
             _art.sprite = card.image;
             _art.enabled = card.image != null;
+            _artTemporary.SetActive(_art.enabled && card.imageIsTemporary);
             _facts.text = string.IsNullOrEmpty(card.description) ? "—" : card.description;
 
             var source = SourceOf(db, card.Id, out bool isUpgrade);

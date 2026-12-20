@@ -41,18 +41,30 @@ namespace Scars.UI
             _fitter = _image.gameObject.AddComponent<AspectRatioFitter>();
             _fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             Show(null);
+            ScreenFader.ReadyChecks.Add(IsShowingCurrent);
+        }
+
+        // 화면 전환: 지금 대사의 배경을 깔아 둔 뒤에야 밝아진다
+        bool IsShowingCurrent() { return CurrentSprite() == _shown; }
+
+        static Sprite CurrentSprite()
+        {
+            var flow = GameManager.Instance != null ? GameManager.Instance.Flow : null;
+            var runner = flow != null ? flow.Dialogue : null;
+            return runner != null ? runner.CurrentBackground : null;
         }
 
         void OnDestroy()
         {
             if (_instance == this) _instance = null;
+            ScreenFader.ReadyChecks.Remove(IsShowingCurrent);
         }
 
         void LateUpdate()
         {
-            var flow = GameManager.Instance != null ? GameManager.Instance.Flow : null;
-            var runner = flow != null ? flow.Dialogue : null;
-            var sprite = runner != null ? runner.CurrentBackground : null;
+            // 장소가 바뀌며 어두워지는 동안에는 그 장소의 배경을 그대로 둔다
+            if (ScreenFader.Freezing) return;
+            var sprite = CurrentSprite();
             if (sprite != _shown) Show(sprite);
         }
 

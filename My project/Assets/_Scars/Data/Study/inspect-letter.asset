@@ -16,6 +16,8 @@ MonoBehaviour:
   grantClueId: 
   title: "\uCC45\uC0C1 \uC11C\uB78D"
   observation: "\uB2EB\uD78C \uCC45\uC0C1 \uC11C\uB78D\uC774 \uBCF4\uC778\uB2E4. \uB0B4\uBD80 \uAD6C\uC870\uB294 \uC5F4\uC5B4\uBCF4\uAE30 \uC804\uAE4C\uC9C0 \uC54C \uC218 \uC5C6\uB2E4."
+  image: {fileID: 21300000, guid: df87898197cc474fb1ffa5f409e08bf6, type: 3}
+  imageIsTemporary: 1
   requiredItemId: 
   alternativeItemIds: []
   steps:

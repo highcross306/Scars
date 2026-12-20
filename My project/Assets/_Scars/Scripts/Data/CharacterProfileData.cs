@@ -13,6 +13,10 @@ namespace Scars.Data
         public string role;
         [Tooltip("대화창 초상화. 비우면 이름만 나온다")]
         public Sprite portrait;
+        [Tooltip("대화창 초상화 크기 배율. 그림마다 인물이 그려진 크기가 달라서, 머리 크기가 아서와 비슷해지도록 맞춘다 (1 = 아서)")]
+        public float portraitScale = 1f;
+        [Tooltip("대화창 초상화 위치 보정(px). 머리 위치가 아서와 비슷해지도록 맞춘다. 아랫부분은 대사 상자 뒤에 가려져야 한다")]
+        public Vector2 portraitOffset;
         [Tooltip("얼굴 클로즈업 (인물 일지 목록의 작은 사진). 비우면 초상화를 쓴다")]
         public Sprite face;
         [TextArea] public string identity;

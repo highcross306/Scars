@@ -35,6 +35,7 @@ namespace Scars.UI.Study
         Text _obBody;
         Text _obStatus;
         Image _obImage;
+        GameObject _obTemporary;
         Button _obDeep;
         InspectableData _observed;
 
@@ -188,6 +189,7 @@ namespace Scars.UI.Study
             _obImage = UIKit.Image("Art", card.transform, (Sprite)null, Color.white);
             _obImage.preserveAspect = true;
             UIKit.Anchor(_obImage, 0.06f, 0.42f, 0.94f, 0.82f);
+            _obTemporary = UIKit.TemporaryLabel(_obImage);
             _obTitle = UIKit.Text("Title", card.transform, "", 32, ScarsPalette.Gold, TextAnchor.MiddleCenter, true);
             UIKit.Anchor(_obTitle, 0.06f, 0.84f, 0.94f, 0.96f);
             _obBody = UIKit.Text("Body", card.transform, "", 22, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
@@ -241,8 +243,11 @@ namespace Scars.UI.Study
             bool hasTitle = !string.IsNullOrEmpty(inspectable.title);
             _obTitle.text = card != null ? card.title : hasTitle ? inspectable.title : inspectable.Id;
             _obBody.text = card != null ? card.description : inspectable.observation ?? "";
-            _obImage.sprite = card != null ? card.image : null;
+            // 카드 그림이 없으면 대상의 그림 (예: 책상 서랍 → 편지 임시 그림)
+            bool cardArt = card != null && card.image != null;
+            _obImage.sprite = cardArt ? card.image : inspectable.image;
             _obImage.enabled = _obImage.sprite != null;
+            _obTemporary.SetActive(_obImage.enabled && (cardArt ? card.imageIsTemporary : inspectable.imageIsTemporary));
             _obStatus.text = first ? "새로운 현장 관찰을 수첩에 기록했다."
                 : _session.IsUpgraded ? "감식을 마친 대상이다."
                 : _session.IsBaseCardKept ? "판단을 마친 대상이다."

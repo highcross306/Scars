@@ -13,6 +13,8 @@ namespace Scars.UI
 
         Action _onClick;
 
+        public Text Label => label;
+
         void Awake()
         {
             GetComponent<Button>().onClick.AddListener(() => _onClick?.Invoke());

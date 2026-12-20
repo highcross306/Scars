@@ -129,14 +129,10 @@ namespace Scars.UI
                     fr.pivot = new Vector2(0f, 0.5f);
                     fr.sizeDelta = new Vector2(54f, 58f);
                     fr.anchoredPosition = new Vector2(10f, 0f);
-                    frame.gameObject.AddComponent<RectMask2D>();
-                    var face = UIKit.Image("Face", fr, faceSprite, Color.white);
-                    face.preserveAspect = true;
-                    var r = face.rectTransform;
-                    r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f);
-                    r.pivot = new Vector2(0.5f, 1f);
-                    r.sizeDelta = new Vector2(54f, 72f);
-                    r.anchoredPosition = Vector2.zero;
+                    // 얼굴 부분(그림 위쪽)만 잘라 낸 그림을 쓴다. RectMask2D로 가리면 처음 열 때 에디터가
+                    // 잘라 내기용 셰이더를 컴파일하는 동안 화면이 청록색으로 번쩍여서 마스크를 쓰지 않는다
+                    var face = UIKit.Image("Face", fr, FaceCrop(faceSprite, fr.sizeDelta), Color.white);
+                    UIKit.Stretch(face.rectTransform);
                     text.rectTransform.offsetMin = new Vector2(76f, 4f);
                 }
                 else text.rectTransform.offsetMin = new Vector2(20f, 4f);
@@ -150,6 +146,21 @@ namespace Scars.UI
                 _detail.SetActive(false);
                 _empty.gameObject.SetActive(true);
             }
+        }
+
+        // 그림 위쪽을 칸 비율(가로 꽉 채움)로 잘라 낸 그림. 인물마다 한 번만 만든다
+        static readonly Dictionary<Sprite, Sprite> FaceCrops = new Dictionary<Sprite, Sprite>();
+
+        static Sprite FaceCrop(Sprite source, Vector2 box)
+        {
+            if (FaceCrops.TryGetValue(source, out var cached) && cached != null) return cached;
+            var r = source.rect;
+            float h = Mathf.Min(r.height, r.width * box.y / box.x);
+            var crop = new Rect(r.x, r.yMax - h, r.width, h);
+            var sprite = Sprite.Create(source.texture, crop, new Vector2(0.5f, 0.5f), source.pixelsPerUnit);
+            sprite.name = source.name + "_Face";
+            FaceCrops[source] = sprite;
+            return sprite;
         }
 
         void Select(CharacterProfileData profile)

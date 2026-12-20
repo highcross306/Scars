@@ -13,5 +13,7 @@ namespace Scars.Data
         [TextArea] public string description;
         [Tooltip("사건 수첩·단서 상세에 보이는 원화. 비우면 글자만")]
         public Sprite image;
+        [Tooltip("그림이 아직 임시 그림이면 켠다. 그림 위에 '임시 이미지'가 작게 붙는다")]
+        public bool imageIsTemporary;
     }
 }

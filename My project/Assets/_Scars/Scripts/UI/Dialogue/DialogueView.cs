@@ -50,6 +50,9 @@ namespace Scars.UI
         readonly HashSet<string> _selected = new HashSet<string>();
         DialogueRunner _runner;
         bool _dirty;
+        // 지금 화면에 그려 둔 대사 (화면 전환이 밝아져도 되는지 확인할 때 쓴다)
+        DialogueNode _shownNode;
+        System.Func<bool> _readyCheck;
 
         static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
 
@@ -71,6 +74,16 @@ namespace Scars.UI
             }
             if (useKitStyle) ApplyKitStyle();
             if (root != null) root.SetActive(false);
+            _readyCheck = IsShowingCurrent;
+            ScreenFader.ReadyChecks.Add(_readyCheck);
+        }
+
+        // 화면 전환: 진행 중인 대화가 있으면 그 대사를 그려 둔 뒤에야 밝아진다
+        bool IsShowingCurrent()
+        {
+            var flow = Flow;
+            if (flow == null || flow.Dialogue == null || flow.Dialogue.Current == null) return true;
+            return !_dirty && _runner == flow.Dialogue && _shownNode == flow.Dialogue.Current;
         }
 
         // 씬이 바뀌는 단계의 시작 대화는 이 씬이 로드되기 전에 시작된다 → 처음에 지금 대화를 읽는다
@@ -83,6 +96,7 @@ namespace Scars.UI
 
         void OnDestroy()
         {
+            ScreenFader.ReadyChecks.Remove(_readyCheck);
             if (Flow != null) Flow.DialogueStarted -= OnDialogueStarted;
         }
 
@@ -97,6 +111,8 @@ namespace Scars.UI
         void Update()
         {
             if (_runner == null || root == null || !root.activeSelf) return;
+            // 화면 전환 중에는 대사를 넘기지 않는다 (마지막 대사를 그대로 둔 채 어두워진다)
+            if (ScreenFader.IsFading) return;
             // 단계가 바뀌어 대화가 정리됐으면 닫는다
             if (Flow == null || Flow.Dialogue != _runner)
             {
@@ -111,6 +127,8 @@ namespace Scars.UI
         void LateUpdate()
         {
             if (!_dirty) return;
+            // 장소가 바뀌며 어두워지는 동안에는 그 장소의 마지막 대사를 그대로 둔다 (다음 대사는 새 장소에서)
+            if (ScreenFader.Freezing) return;
             _dirty = false;
             Redraw();
         }
@@ -133,11 +151,20 @@ namespace Scars.UI
             var node = _runner != null ? _runner.Current : null;
             if (node == null)
             {
+                // 대화는 끝났지만 진행(GameFlow.Tick)이 아직 정리하지 않았다: 다음 프레임에 장소가 바뀔 수 있으니
+                // 마지막 대사를 한 프레임 더 둔다 (바로 닫으면 어두워지기 전에 대사 상자가 사라진다)
+                if (_runner != null && Flow != null && Flow.Dialogue == _runner)
+                {
+                    _dirty = true;
+                    return;
+                }
                 _runner = null;
+                _shownNode = null;
                 if (root != null) root.SetActive(false);
                 return;
             }
             if (root != null) root.SetActive(true);
+            _shownNode = node;
 
             var speaker = string.IsNullOrEmpty(node.speakerId) || Flow.Database == null ? null : Flow.Database.Find<CharacterProfileData>(node.speakerId);
             bool narration = string.IsNullOrEmpty(node.speakerId);
@@ -147,8 +174,10 @@ namespace Scars.UI
             {
                 portrait.sprite = speaker != null ? speaker.portrait : null;
                 portrait.enabled = portrait.sprite != null;
+                PlacePortrait(speaker);
             }
             if (lineText != null) lineText.text = node.text;
+            FitLine();
             if (nextMarker != null) nextMarker.text = _runner.HasChoices ? "" : skin.nextMarker;
             RedrawChoices();
         }
@@ -167,6 +196,7 @@ namespace Scars.UI
                 button.Bind(choices[i].text, skin.choiceSprite, evidence ? skin.evidenceChoiceColor : skin.choiceColor,
                     evidence ? (System.Action)OpenEvidence : () => Choose(index));
                 if (useKitStyle) StyleButton(button, ScarsPalette.Parchment);
+                FitChoice(button);
                 _choices.Add(button);
             }
         }

@@ -13,6 +13,10 @@ namespace Scars.Data
         [Tooltip("기본 카드가 없는 대상의 이름·관찰 글 (예: 책상 서랍). 기본 카드가 있으면 카드 글을 쓴다")]
         public string title;
         [TextArea] public string observation;
+        [Tooltip("카드 그림이 없을 때(기본 카드가 없는 대상) 관찰·정밀 감식 화면에 보일 그림. 비우면 빈 칸")]
+        public Sprite image;
+        [Tooltip("위 그림이 임시 그림이면 켠다. 그림 위에 '임시 이미지'가 작게 붙는다")]
+        public bool imageIsTemporary;
 
         [Header("인터랙션 및 심층 검식 (업그레이드 카드를 비우면 없음)")]
         [Tooltip("필요한 도구 카드")]

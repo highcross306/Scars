@@ -22,6 +22,7 @@ namespace Scars.UI
         Text _evidenceStatus;
         Text _evidenceBody;
         Image _evidenceImage;
+        GameObject _evidenceTemporary;
         Button _closeButton;
         string _evidenceSelected;
 
@@ -159,6 +160,7 @@ namespace Scars.UI
             _evidenceImage = UIKit.Image("Image", photo.transform, (Sprite)null, Color.white);
             _evidenceImage.preserveAspect = true;
             UIKit.Stretch(_evidenceImage.rectTransform, 4f, 4f);
+            _evidenceTemporary = UIKit.TemporaryLabel(_evidenceImage);
             _evidenceBody = UIKit.Text("Body", p, "", 18, ScarsPalette.Ink, TextAnchor.UpperLeft);
             Place(_evidenceBody.rectTransform, p, 210, 12, 970, 122);
         }
@@ -209,6 +211,7 @@ namespace Scars.UI
             _evidenceBody.text = card != null ? card.description : "";
             _evidenceImage.sprite = card != null ? card.image : null;
             _evidenceImage.enabled = _evidenceImage.sprite != null;
+            _evidenceTemporary.SetActive(_evidenceImage.enabled && card.imageIsTemporary);
         }
 
         bool IsUpgradeCard(string clueId)

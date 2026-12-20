@@ -56,7 +56,7 @@ namespace Scars.Core
         {
             if (string.IsNullOrEmpty(phase.sceneName)) return;
             if (SceneManager.GetActiveScene().name == phase.sceneName) return;
-            SceneManager.LoadScene(phase.sceneName);
+            ScreenFader.LoadScene(phase.sceneName);   // 검게 어두워졌다가 밝아지는 전환
         }
     }
 }
