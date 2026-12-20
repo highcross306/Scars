@@ -104,6 +104,22 @@ namespace Scars.UI.Kit
             return button;
         }
 
+        // 버튼 글자 왼쪽에 공식 아이콘을 붙이고 글자를 그만큼 오른쪽으로 민다
+        public static Image AddIcon(Button button, string spritePath, float size = 30f)
+        {
+            if (button == null) return null;
+            var icon = Image("Icon", button.transform, spritePath, Color.white);
+            icon.preserveAspect = true;
+            var rt = icon.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+            rt.pivot = new Vector2(0f, 0.5f);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.anchoredPosition = new Vector2(14f, 0f);
+            var label = LabelOf(button);
+            if (label != null) label.rectTransform.offsetMin = new Vector2(14f + size + 4f, label.rectTransform.offsetMin.y);
+            return icon;
+        }
+
         public static Text LabelOf(Button button)
         {
             return button != null ? button.GetComponentInChildren<Text>(true) : null;

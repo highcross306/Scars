@@ -51,6 +51,62 @@ namespace Scars.Tests
             return runner;
         }
 
+        Sprite MakeSprite()
+        {
+            var tex = new Texture2D(2, 2);
+            _created.Add(tex);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, 2, 2), Vector2.zero);
+            _created.Add(sprite);
+            return sprite;
+        }
+
+        // ── 대화 배경 ──
+
+        [Test]
+        public void Background_UsesDialogueBackground()
+        {
+            var bg = MakeSprite();
+            var d = MakeDialogue("a", Node("a", "b"), Node("b"));
+            d.background = bg;
+            var r = Run(d, new GameState());
+
+            Assert.AreSame(bg, r.CurrentBackground);
+            r.Advance();
+            Assert.AreSame(bg, r.CurrentBackground);
+        }
+
+        [Test]
+        public void Background_NodeChangesIt_FromThatLineOn()
+        {
+            var first = MakeSprite();
+            var second = MakeSprite();
+            var b = Node("b", "c");
+            b.background = second;
+            var d = MakeDialogue("a", Node("a", "b"), b, Node("c"));
+            d.background = first;
+            var r = Run(d, new GameState());
+
+            Assert.AreSame(first, r.CurrentBackground);
+            r.Advance();
+            Assert.AreSame(second, r.CurrentBackground);
+            r.Advance();
+            Assert.AreSame(second, r.CurrentBackground);
+        }
+
+        [Test]
+        public void Background_NoneOrFinished_Null()
+        {
+            var d = MakeDialogue("a", Node("a"));
+            var r = Run(d, new GameState());
+            Assert.IsNull(r.CurrentBackground);
+
+            d.background = MakeSprite();
+            r = Run(d, new GameState());
+            r.Advance();
+            Assert.IsTrue(r.IsFinished);
+            Assert.IsNull(r.CurrentBackground);
+        }
+
         [Test]
         public void Start_EntersStartNode()
         {

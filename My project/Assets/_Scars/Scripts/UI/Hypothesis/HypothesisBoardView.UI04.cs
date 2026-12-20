@@ -52,8 +52,9 @@ namespace Scars.UI
             title.font = ScarsArt.Bold;
             Place(title.rectTransform, 123, 862, 1100, 64);
 
-            _closeButton = UIKit.Button("UI04_Close", r, "닫기 (Esc)", CloseFromButton, 20);
+            _closeButton = UIKit.Button("UI04_Close", r, "닫기", CloseFromButton, 20);
             Place((RectTransform)_closeButton.transform, 1624, 868, 175, 48);
+            UIKit.AddIcon(_closeButton, ScarsArt.IconClose, 26f);
 
             var line = UIKit.Image("UI04_TopLine", r, (Sprite)null, ScarsPalette.Gold);
             Place(line.rectTransform, 119, 850, 1680, 2);

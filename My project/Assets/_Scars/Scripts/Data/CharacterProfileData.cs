@@ -13,6 +13,8 @@ namespace Scars.Data
         public string role;
         [Tooltip("대화창 초상화. 비우면 이름만 나온다")]
         public Sprite portrait;
+        [Tooltip("얼굴 클로즈업 (인물 일지 목록의 작은 사진). 비우면 초상화를 쓴다")]
+        public Sprite face;
         [TextArea] public string identity;
         [TextArea] public string impression;
         public List<ProfileMemo> memos = new List<ProfileMemo>();

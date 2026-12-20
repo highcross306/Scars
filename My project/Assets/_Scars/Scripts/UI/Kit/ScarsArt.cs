@@ -7,9 +7,8 @@ namespace Scars.UI.Kit
     // 그림은 Assets/_Scars/Resources/Official/…, UI 패키지에서 가져온 보조 그림은 Resources/UIPackage/…
     public static class ScarsArt
     {
-        // 서재·복도 배경
+        // 서재 배경 (대화 배경은 DialogueData.background에 그림을 직접 넣는다)
         public const string StudyBackground = "Official/Backgrounds/BG_Study_Approved_Current";
-        public const string CorridorBackground = "Official/Backgrounds/BG_Corridor";
 
         // 패널·버튼 (9-slice 테두리는 .meta에 들어 있다)
         public const string PanelDark = "Official/UI/UI_Panel_Dark";
@@ -26,6 +25,7 @@ namespace Scars.UI.Kit
         public const string TimerWarning = "Official/UI/UI_Timer_Warning";
         public const string TimerDanger = "Official/UI/UI_Timer_Danger";
 
+        // 버튼 아이콘 (UIKit.AddIcon)
         public const string IconJournal = "Official/UI/ICO_Journal";
         public const string IconClose = "Official/UI/ICO_Close";
         public const string IconBack = "Official/UI/ICO_Back";

@@ -168,6 +168,68 @@ namespace Scars.Tests
         }
 
         [Test]
+        public void DialoguePhase_StartDialogueFinished_GoesToNext()
+        {
+            Talk("d1");
+            Talk("d2");
+            Phase("p1", next: "p2", dialogue: "d1");
+            Phase("p2", dialogue: "d2");
+            var flow = Flow();
+            flow.NewGame("p1");
+
+            flow.Dialogue.Advance();
+            flow.Tick(0.1f);
+
+            Assert.AreEqual("p2", flow.CurrentPhase.Id);
+            Assert.IsNotNull(flow.Dialogue);
+        }
+
+        [Test]
+        public void DialoguePhase_OtherDialogueFinished_StaysInPhase()
+        {
+            Phase("p1", next: "p2");
+            Phase("p2");
+            Talk("side");
+            var flow = Flow();
+            flow.NewGame("p1");
+
+            flow.StartDialogue("side");
+            flow.Dialogue.Advance();
+            flow.Tick(0.1f);
+
+            Assert.AreEqual("p1", flow.CurrentPhase.Id);
+        }
+
+        [Test]
+        public void InterrogationPhase_DialogueFinished_StaysInPhase()
+        {
+            Talk("d5");
+            Phase("p5", PhaseKind.Interrogation, next: "p6", dialogue: "d5");
+            Phase("p6");
+            var flow = Flow();
+            flow.NewGame("p5");
+
+            flow.Dialogue.Advance();
+            flow.Tick(0.1f);
+
+            Assert.AreEqual("p5", flow.CurrentPhase.Id);
+        }
+
+        [Test]
+        public void DialoguePhase_DialogueEnding_DoesNotGoNext()
+        {
+            Talk("d1", ending: "e1");
+            Phase("p1", next: "p2", dialogue: "d1");
+            Phase("p2");
+            var flow = Flow();
+            flow.NewGame("p1");
+            flow.Tick(0.1f);
+
+            Assert.AreEqual("e1", flow.EndingId);
+            Assert.AreEqual("p1", flow.CurrentPhase.Id);
+        }
+
+        [Test]
         public void DialogueEnding_ReachesEnding_ThenGoToBlocked()
         {
             Talk("d1", ending: "e2");

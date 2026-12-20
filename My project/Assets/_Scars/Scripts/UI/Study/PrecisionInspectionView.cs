@@ -121,6 +121,7 @@ namespace Scars.UI.Study
 
             var close = UIKit.Button("Close", frame.transform, "현장으로 돌아가기", () => _screen.Hide(), 21);
             UIKit.Anchor(close, 0.74f, 0.025f, 0.98f, 0.1f);
+            UIKit.AddIcon(close, ScarsArt.IconBack);
 
             _screen = CodeScreen.Create(layer.gameObject, null);
         }

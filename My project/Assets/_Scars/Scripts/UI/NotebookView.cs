@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Scars.Controls;
 using Scars.Core;
 using Scars.Data;
+using Scars.Investigation;
 using Scars.UI.Kit;
 using Scars.UI.Study;
 using UnityEngine;
@@ -28,6 +29,9 @@ namespace Scars.UI
         Text _facts;
         Text _findings;
         Text _questions;
+        Button _questionsButton;
+        InspectableData _deepTarget;
+        readonly InspectionSession _session = new InspectionSession();
         GameObject _detail;
         Text _empty;
         string _selected;
@@ -52,10 +56,11 @@ namespace Scars.UI
             var frame = UIKit.Image("Frame", root, ScarsArt.PanelDark, Color.white, true);
             UIKit.Anchor(frame, 0.05f, 0.05f, 0.95f, 0.95f);
 
-            var header = UIKit.Text("Header", frame.transform, "殘痕  |  사건 수첩", 34, ScarsPalette.Gold, TextAnchor.MiddleLeft, true);
+            var header = UIKit.Text("Header", frame.transform, "사건 수첩", 34, ScarsPalette.Gold, TextAnchor.MiddleLeft, true);
             UIKit.Anchor(header, 0.03f, 0.89f, 0.7f, 0.97f);
             var close = UIKit.Button("Close", frame.transform, "닫기 [Tab]", () => CloseSelf(), 20);
             UIKit.Anchor(close, 0.86f, 0.9f, 0.97f, 0.96f);
+            UIKit.AddIcon(close, ScarsArt.IconClose, 26f);
 
             // 왼쪽: 증거 색인
             var left = UIKit.Rect("IndexColumn", frame.transform);
@@ -88,6 +93,19 @@ namespace Scars.UI
             _facts = Section(d, "발견된 사실", 0.52f, 0.76f);
             _findings = Section(d, "감식 결과", 0.52f, 0.47f);
             _questions = Section(d, "미해결 질문", 0.52f, 0.25f);
+            // 정밀 감식을 아직 안 한 단서는 미해결 질문을 눌러 바로 정밀 감식 화면으로 간다
+            _questions.raycastTarget = true;
+            _questionsButton = _questions.gameObject.AddComponent<Button>();
+            _questionsButton.targetGraphic = _questions;
+            var nav = _questionsButton.navigation;
+            nav.mode = Navigation.Mode.None;
+            _questionsButton.navigation = nav;
+            var colors = _questionsButton.colors;
+            colors.highlightedColor = new Color(1.25f, 1.1f, 0.9f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.7f, 0.6f, 1f);
+            colors.disabledColor = Color.white;   // 누를 수 없을 때도 글자는 그대로
+            _questionsButton.colors = colors;
+            _questionsButton.onClick.AddListener(StartDeepInspection);
 
             _empty = UIKit.Text("Empty", paper.transform, "아직 기록한 증거가 없다.", 26, ScarsPalette.InkFaint, TextAnchor.MiddleCenter);
             UIKit.Stretch(_empty.rectTransform, 40f, 40f);
@@ -146,9 +164,9 @@ namespace Scars.UI
             int missing = MissingHere(flow);
             for (int i = 0; i < missing; i++)
             {
-                var slot = UIKit.Text("Unknown", _index, $"{clues.Count + i + 1:00}  미확인 단서", 20,
-                    new Color(1f, 1f, 1f, 0.35f));
-                UIKit.Height(slot, 44f);
+                var slot = IndexButton($"{clues.Count + i + 1:00}  미확인 단서", null);
+                slot.interactable = false;
+                UIKit.LabelOf(slot).color = new Color(1f, 1f, 1f, 0.35f);
             }
 
             if (items.Count > 0)
@@ -165,13 +183,18 @@ namespace Scars.UI
             else ShowEmpty();
         }
 
-        void IndexButton(string label, System.Action onClick)
+        // 버튼 그림 네 귀퉁이의 마름모 문양과 겹치지 않도록 글자는 왼쪽에서 띄운다
+        const float IndexTextInset = 46f;
+
+        Button IndexButton(string label, System.Action onClick)
         {
             var button = UIKit.Button("Entry", _index, label, onClick, 20);
             var text = UIKit.LabelOf(button);
             text.alignment = TextAnchor.MiddleLeft;
-            text.rectTransform.offsetMin = new Vector2(20f, 4f);
+            text.rectTransform.offsetMin = new Vector2(IndexTextInset, 4f);
+            text.rectTransform.offsetMax = new Vector2(-IndexTextInset * 0.6f, -4f);
             UIKit.Height(button, 52f);
+            return button;
         }
 
         // 이 장소(서재)에서 아직 못 찾은 조사 대상 수. 다른 장소에서는 0
@@ -214,6 +237,7 @@ namespace Scars.UI
             _facts.text = string.IsNullOrEmpty(card.description) ? "—" : card.description;
 
             var source = SourceOf(db, card.Id, out bool isUpgrade);
+            _deepTarget = null;
             if (card.kind == ClueKind.Item)
             {
                 _findings.text = "조사 도구. 정밀 감식 화면에서 끌어다 쓴다.";
@@ -226,14 +250,43 @@ namespace Scars.UI
             }
             else if (source != null && !string.IsNullOrEmpty(source.upgradeClueId))
             {
-                _findings.text = "아직 정밀 감식 전.";
-                _questions.text = "겉으로 보이는 것이 전부일까? 더 살펴볼 여지가 있다.";
+                _session.Begin(source, flow.State);
+                if (_session.IsBaseCardKept)
+                {
+                    _findings.text = "판단을 마쳤다.";
+                    _questions.text = "—";
+                }
+                else
+                {
+                    _findings.text = "아직 정밀 감식 전.";
+                    bool canGo = _session.CanDeepInspect() && Explore != null && StudyExploreView.CanInspectFromJournal;
+                    if (canGo) _deepTarget = source;
+                    _questions.text = "겉으로 보이는 것이 전부일까? 더 살펴볼 여지가 있다."
+                        + (canGo ? "\n<b>▶ 눌러서 정밀 감식하기</b>" : "");
+                }
             }
             else
             {
                 _findings.text = "추가 감식 없음.";
                 _questions.text = "—";
             }
+        }
+
+        void LateUpdate()
+        {
+            if (_questionsButton != null) _questionsButton.interactable = _deepTarget != null;
+        }
+
+        static StudyExploreView Explore => FindObjectOfType<StudyExploreView>();
+
+        // 미해결 질문 클릭: 수첩을 닫고 그 단서의 정밀 감식 화면을 연다
+        void StartDeepInspection()
+        {
+            var target = _deepTarget;
+            var explore = Explore;
+            if (target == null || explore == null || !StudyExploreView.CanInspectFromJournal) return;
+            CloseSelf();
+            explore.OpenInspection(target);
         }
 
         // 이 카드를 주는 조사 대상 (기본 카드든 업그레이드 카드든)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Scars.Core;
+using UnityEngine;
 
 namespace Scars.Dialogue
 {
@@ -26,9 +27,19 @@ namespace Scars.Dialogue
         // 증거 제시 선택지: Choose로는 못 고르고 Present(카드)로만 진행한다
         public static bool IsEvidenceChoice(DialogueChoice choice) { return choice != null && NeedsClues(choice); }
 
+        // 진행 중인 대화 묶음 (배경 그림 등)
+        public DialogueData Data { get; private set; }
+
+        // 지금 대사의 배경: 대화의 그림으로 시작하고, 배경을 따로 정한 대사를 지나면 그 뒤로는 그 그림. 대화가 끝났으면 null
+        public Sprite CurrentBackground => Current != null ? _background : null;
+
+        Sprite _background;
+
         public void Start(DialogueData dialogue, GameState state)
         {
             _state = state;
+            Data = dialogue;
+            _background = dialogue != null ? dialogue.background : null;
             Current = null;
             _nodes.Clear();
             if (dialogue == null || state == null) return;
@@ -148,6 +159,7 @@ namespace Scars.Dialogue
         {
             Current = null;
             if (!string.IsNullOrEmpty(nodeId) && _nodes.TryGetValue(nodeId, out var found)) Current = found;
+            if (Current != null && Current.background != null) _background = Current.background;
             if (Current != null) ApplyAndCheckEnding(Current.onEnter);
         }
 
