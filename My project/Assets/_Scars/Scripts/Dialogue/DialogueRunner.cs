@@ -18,6 +18,9 @@ namespace Scars.Dialogue
 
         public DialogueNode Current { get; private set; }
 
+        // effect.nextDialogueId로 끝났으면 그 대화 묶음 id. GameFlow가 이어서 시작한다
+        public string NextDialogueId { get; private set; }
+
         public bool IsFinished => Current == null;
 
         // 지금 대사에 보이는 선택지가 있다 (있으면 Advance 대신 고른다)
@@ -30,6 +33,7 @@ namespace Scars.Dialogue
         {
             _state = state;
             Current = null;
+            NextDialogueId = null;
             _nodes.Clear();
             if (dialogue == null || state == null) return;
             if (dialogue.nodes != null)
@@ -155,9 +159,15 @@ namespace Scars.Dialogue
         {
             if (effect == null) return false;
             effect.Apply(_state);
-            if (!effect.HasEnding) return false;
+            if (effect.HasEnding)
+            {
+                Current = null;
+                EndingReached?.Invoke(effect.endingId);
+                return true;
+            }
+            if (!effect.HasNextDialogue) return false;
             Current = null;
-            EndingReached?.Invoke(effect.endingId);
+            NextDialogueId = effect.nextDialogueId;
             return true;
         }
     }

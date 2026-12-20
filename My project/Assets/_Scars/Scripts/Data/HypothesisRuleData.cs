@@ -1,3 +1,4 @@
+using Scars.Core;
 using Scars.Hypothesis;
 using UnityEngine;
 
@@ -17,5 +18,7 @@ namespace Scars.Data
         [TextArea] public string sentence;
         [Tooltip("모순일 때 보여줄 경고")]
         [TextArea] public string warning;
+        [Tooltip("정합 가설이 성립하는 증거 조건. 확정 때 만족하지 않으면 증거 부족 모순(E2)으로 처리한다. 비우면 조건 없음")]
+        public Condition evidence = new Condition();
     }
 }

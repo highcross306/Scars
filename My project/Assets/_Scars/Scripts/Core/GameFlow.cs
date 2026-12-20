@@ -15,6 +15,8 @@ namespace Scars.Core
         public const string HypothesisFlagPrefix = "hypothesis:";
         // 시간 초과가 났을 때 남는 플래그
         public const string TimeoutFlag = "investigation-timeout";
+        // 정합 조합이지만 증거 조건(HypothesisRuleData.evidence)이 모자라 모순으로 확정됐을 때 (hypothesis:EvidenceShort)
+        public const string EvidenceShortKey = "EvidenceShort";
         const string DialoguePause = "dialogue";
 
         readonly GameDatabase _database;
@@ -62,7 +64,7 @@ namespace Scars.Core
         // 상태를 새로 만들고 첫 단계로 간다
         public bool NewGame(string firstPhaseId)
         {
-            State = new GameState();
+            State = new GameState(_database != null ? _database.letterClueId : null);
             CurrentPhase = null;
             Dialogue = null;
             Timer = null;
@@ -87,6 +89,7 @@ namespace Scars.Core
             // 열린 화면은 단계가 바뀌면 모두 닫는다 (씬이 바뀌면 화면도 사라지고, 시간 초과 뒤 가설 단계는 빈 화면에서 시작)
             Screens.Clear();
             CurrentPhase = phase;
+            SyncInvestigation();
 
             if (phase.HasTimeLimit)
             {
@@ -144,15 +147,38 @@ namespace Scars.Core
 
         // 가설 확정 (정합이든 모순 밀어붙이기든). 결과를 플래그로 남기고 다음 단계(심문)로 간다
         // 빈 칸 제출은 강제 가설 단계에서만 받는다
+        // 정합 조합이라도 규칙의 증거 조건을 못 채웠으면 모순 + EvidenceShort로 확정하고 결과 이름(resultKey)은 남기지 않는다 (FINAL v1.0: E2)
         public bool ConfirmHypothesis(HypothesisResult result)
         {
             if (result == null || IsEnded || CurrentPhase == null) return false;
             if (result.Incomplete && !IsForcedHypothesis) return false;
-            State.SetFlag(HypothesisFlagPrefix + result.Kind);
-            if (result.Incomplete) State.SetFlag(HypothesisFlagPrefix + "Incomplete");
-            if (!string.IsNullOrEmpty(result.ResultKey)) State.SetFlag(HypothesisFlagPrefix + result.ResultKey);
+            if (IsEvidenceShort(result))
+            {
+                State.SetFlag(HypothesisFlagPrefix + HypothesisKind.Contradiction);
+                State.SetFlag(HypothesisFlagPrefix + EvidenceShortKey);
+            }
+            else
+            {
+                State.SetFlag(HypothesisFlagPrefix + result.Kind);
+                if (result.Incomplete) State.SetFlag(HypothesisFlagPrefix + "Incomplete");
+                if (!string.IsNullOrEmpty(result.ResultKey)) State.SetFlag(HypothesisFlagPrefix + result.ResultKey);
+            }
             GoTo(CurrentPhase.nextPhaseId);
             return true;
+        }
+
+        // 정합 조합인데 지금 가진 증거로는 성립하지 않는다
+        public bool IsEvidenceShort(HypothesisResult result)
+        {
+            return result != null && result.Kind == HypothesisKind.Consistent && result.Rule != null
+                && result.Rule.evidence != null && !result.Rule.evidence.IsMet(State);
+        }
+
+        // 편지 상태 바꾸기 (화면의 숨김·공개 버튼 등). 대화에서는 GameEffect.letterEvent로 바꾼다
+        public bool ChangeLetter(LetterEvent letterEvent)
+        {
+            if (IsEnded) return false;
+            return State.ApplyLetter(letterEvent);
         }
 
         // 엔딩 진입. 이후 진행은 멈춘다 (한 번만)
@@ -161,13 +187,17 @@ namespace Scars.Core
             if (IsEnded || string.IsNullOrEmpty(endingId)) return;
             EndingId = endingId;
             Timer?.Stop();
+            SyncInvestigation();
             EndingReached?.Invoke(endingId);
         }
+
+        void SyncInvestigation() { State.InvestigationOpen = CanInvestigate; }
 
         void OnTimerExpired()
         {
             IsTimedOut = true;
             State.SetFlag(TimeoutFlag);
+            SyncInvestigation();
             TimedOut?.Invoke();
             if (IsEnded) return;
             // 타임아웃 대화가 없으면 바로 가설 단계로
@@ -179,8 +209,11 @@ namespace Scars.Core
 
         void FinishDialogue()
         {
+            var next = Dialogue != null ? Dialogue.NextDialogueId : null;
             Dialogue = null;
             Timer?.Resume(DialoguePause);
+            // 다른 대화 묶음으로 이어진다 (타임아웃 대화가 이어지면 마지막 묶음이 끝난 뒤 가설 단계로)
+            if (!IsEnded && !string.IsNullOrEmpty(next) && StartDialogue(next)) return;
             if (!_inTimeoutDialogue || IsEnded) return;
             _inTimeoutDialogue = false;
             GoTo(CurrentPhase.timeoutPhaseId);

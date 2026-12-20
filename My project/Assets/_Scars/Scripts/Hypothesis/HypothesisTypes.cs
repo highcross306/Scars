@@ -7,6 +7,8 @@ namespace Scars.Hypothesis
 
     public class HypothesisResult
     {
+        // 판정에 쓴 규칙. 규칙에 없는 조합이나 빈 칸 제출이면 null
+        public Scars.Data.HypothesisRuleData Rule;
         public HypothesisKind Kind;
         public string ResultKey;
         public string Sentence;

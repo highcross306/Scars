@@ -135,5 +135,24 @@ namespace Scars.Tests
             CollectionAssert.AreEqual(new[] { "a" }, added);
             CollectionAssert.AreEqual(new[] { "a>a+" }, upgraded);
         }
+
+        [Test]
+        public void Remove_TakesCardAwayForGood()
+        {
+            var inv = new ClueInventory();
+            inv.Add("a");
+            inv.Add("b");
+            string removed = null;
+            inv.Removed += id => removed = id;
+
+            Assert.IsTrue(inv.Remove("a"));
+            Assert.AreEqual("a", removed);
+            Assert.IsFalse(inv.Has("a"));
+            Assert.AreEqual(1, inv.Count);
+            Assert.AreEqual("b", inv.All[0]);
+            Assert.IsFalse(inv.Add("a"));
+            Assert.IsFalse(inv.Remove("a"));
+            Assert.IsFalse(inv.Remove(null));
+        }
     }
 }

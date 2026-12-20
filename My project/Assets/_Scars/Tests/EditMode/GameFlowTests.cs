@@ -563,5 +563,127 @@ namespace Scars.Tests
             Assert.IsTrue(flow.Timer.IsStopped);
             Assert.IsFalse(flow.Timer.IsExpired);
         }
+
+        // ── FINAL v1.0: 증거 게이트·편지·대화 묶음 잇기 ──
+
+        HypothesisResult Consistent(string key, Condition evidence)
+        {
+            var rule = Make<HypothesisRuleData>("rule-" + key);
+            rule.kind = HypothesisKind.Consistent;
+            rule.resultKey = key;
+            rule.evidence = evidence;
+            return new HypothesisResult { Kind = HypothesisKind.Consistent, ResultKey = key, Rule = rule };
+        }
+
+        [Test]
+        public void ConfirmHypothesis_EvidenceShort_BecomesContradiction()
+        {
+            Phase("hypo", PhaseKind.Hypothesis, next: "interro");
+            Phase("interro", PhaseKind.Interrogation);
+            var flow = Flow();
+            flow.NewGame("hypo");
+            var result = Consistent("h08", new Condition { requiredClueIds = new[] { "vial-deep" } });
+
+            Assert.IsTrue(flow.IsEvidenceShort(result));
+            Assert.IsTrue(flow.ConfirmHypothesis(result));
+
+            Assert.IsTrue(flow.State.HasFlag("hypothesis:Contradiction"));
+            Assert.IsTrue(flow.State.HasFlag("hypothesis:EvidenceShort"));
+            Assert.IsFalse(flow.State.HasFlag("hypothesis:Consistent"));
+            Assert.IsFalse(flow.State.HasFlag("hypothesis:h08"));
+            Assert.AreEqual("interro", flow.CurrentPhase.Id);
+        }
+
+        [Test]
+        public void ConfirmHypothesis_EvidenceMet_KeepsResult()
+        {
+            Phase("hypo", PhaseKind.Hypothesis, next: "interro");
+            Phase("interro", PhaseKind.Interrogation);
+            var flow = Flow();
+            flow.NewGame("hypo");
+            flow.State.Clues.Add("vial-deep");
+            var result = Consistent("h08", new Condition { requiredClueIds = new[] { "vial-deep" } });
+
+            Assert.IsFalse(flow.IsEvidenceShort(result));
+            flow.ConfirmHypothesis(result);
+
+            Assert.IsTrue(flow.State.HasFlag("hypothesis:Consistent"));
+            Assert.IsTrue(flow.State.HasFlag("hypothesis:h08"));
+            Assert.IsFalse(flow.State.HasFlag("hypothesis:EvidenceShort"));
+        }
+
+        [Test]
+        public void InvestigationOpen_FollowsPhaseAndTimeout()
+        {
+            Phase("p1", next: "study");
+            TimedPhase("study", 10f);
+            Phase("hypo", PhaseKind.Hypothesis);
+            var flow = Flow();
+            flow.NewGame("p1");
+            Assert.IsFalse(flow.State.InvestigationOpen);
+
+            flow.CompletePhase();
+            Assert.IsTrue(flow.State.InvestigationOpen);
+
+            flow.Timer.Start();
+            flow.Tick(11f);
+            Assert.IsFalse(flow.State.InvestigationOpen);
+        }
+
+        [Test]
+        public void Letter_NewGameUsesDatabaseLetterId()
+        {
+            _db.letterClueId = "letter";
+            TimedPhase("study", 10f);
+            var flow = Flow();
+            flow.NewGame("study");
+
+            flow.State.Clues.Add("letter");
+            Assert.AreEqual(LetterState.Found, flow.State.Letter);
+            Assert.IsTrue(flow.ChangeLetter(LetterEvent.Hide));
+            Assert.AreEqual(LetterState.Hidden, flow.State.Letter);
+
+            flow.NewGame("study");
+            Assert.AreEqual(LetterState.NotFound, flow.State.Letter);
+        }
+
+        [Test]
+        public void NextDialogue_StartsNextBundle()
+        {
+            var first = Talk("d1");
+            first.nodes[0].onEnter.nextDialogueId = "d2";
+            Talk("d2");
+            Phase("p1", PhaseKind.Interrogation, dialogue: "d1");
+            var flow = Flow();
+            var started = new List<string>();
+            flow.DialogueStarted += r => started.Add(r == null ? null : "x");
+
+            flow.NewGame("p1");
+            flow.Tick(0f);
+
+            Assert.AreEqual(2, started.Count);
+        }
+
+        [Test]
+        public void NextDialogue_FromTimeoutDialogue_ThenHypothesis()
+        {
+            var first = Talk("t1");
+            first.nodes[0].onEnter.nextDialogueId = "t2";
+            var second = Make<DialogueData>("t2");
+            second.startNodeId = "n";
+            second.nodes.Add(new DialogueNode { id = "n" });
+            TimedPhase("study", 10f, timeoutDialogue: "t1");
+            Phase("hypo", PhaseKind.Hypothesis);
+            var flow = Flow();
+            flow.NewGame("study");
+            flow.Timer.Start();
+            flow.Tick(11f);
+
+            Assert.AreEqual("study", flow.CurrentPhase.Id);
+            Assert.IsNotNull(flow.Dialogue, "t2가 진행 중");
+            flow.Dialogue.Advance();
+            flow.Tick(0f);
+            Assert.AreEqual("hypo", flow.CurrentPhase.Id);
+        }
     }
 }

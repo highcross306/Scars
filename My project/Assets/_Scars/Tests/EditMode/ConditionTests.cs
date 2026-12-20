@@ -74,5 +74,73 @@ namespace Scars.Tests
             Assert.IsFalse(Make(flags: new[] { "f" }).IsMet(null));
             Assert.IsFalse(Make(clues: new[] { "c" }).IsMet(null));
         }
+
+        [Test]
+        public void AnyOfClueIds_NeedsOne()
+        {
+            var c = new Condition { anyOfClueIds = new[] { "will", "will-damaged", "" } };
+            var state = new GameState();
+            Assert.IsFalse(c.IsMet(state));
+            state.Clues.Add("will-damaged");
+            Assert.IsTrue(c.IsMet(state));
+        }
+
+        [Test]
+        public void AnyOfClueIds_OnlyBlanks_Ignored()
+        {
+            Assert.IsTrue(new Condition { anyOfClueIds = new[] { "" } }.IsMet(new GameState()));
+        }
+
+        [Test]
+        public void ForbiddenClueIdsAndFlags_Block()
+        {
+            var c = new Condition { forbiddenClueIds = new[] { "wire-deep" }, forbiddenFlags = new[] { "f" } };
+            var state = new GameState();
+            Assert.IsTrue(c.IsMet(state));
+            Assert.IsTrue(c.IsMet(null));
+            state.Clues.Add("wire-deep");
+            Assert.IsFalse(c.IsMet(state));
+            var other = new GameState();
+            other.SetFlag("f");
+            Assert.IsFalse(c.IsMet(other));
+        }
+
+        [Test]
+        public void LetterStates_MatchAny()
+        {
+            var c = new Condition { letterStates = new[] { LetterState.Hidden, LetterState.Public } };
+            var state = new GameState("letter");
+            Assert.IsFalse(c.IsMet(state));
+            Assert.IsFalse(c.IsMet(null));
+            state.Clues.Add("letter");
+            state.InvestigationOpen = true;
+            state.ApplyLetter(LetterEvent.Hide);
+            Assert.IsTrue(c.IsMet(state));
+        }
+
+        // FINAL v1.0 A 가설: wire_base AND (will_base OR will_a) AND NOT wire_deep
+        [Test]
+        public void HypothesisA_EvidenceGate()
+        {
+            var a = new Condition
+            {
+                requiredClueIds = new[] { "clue-pianowire" },
+                anyOfClueIds = new[] { "clue-will", "clue-will-damaged" },
+                forbiddenClueIds = new[] { "clue-pianowire-friction" },
+            };
+            var state = new GameState();
+            state.Clues.Add("clue-pianowire");
+            Assert.IsFalse(a.IsMet(state));
+            state.Clues.Add("clue-will");
+            Assert.IsTrue(a.IsMet(state));
+            state.Clues.Upgrade("clue-will", "clue-will-staged");
+            Assert.IsFalse(a.IsMet(state), "will_b는 A 증거가 아니다");
+
+            var deep = new GameState();
+            deep.Clues.Add("clue-pianowire");
+            deep.Clues.Add("clue-will-damaged");
+            deep.Clues.Upgrade("clue-pianowire", "clue-pianowire-friction");
+            Assert.IsFalse(a.IsMet(deep));
+        }
     }
 }

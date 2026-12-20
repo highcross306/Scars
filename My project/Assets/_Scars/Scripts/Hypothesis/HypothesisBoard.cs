@@ -95,6 +95,7 @@ namespace Scars.Hypothesis
                 return new HypothesisResult { Kind = HypothesisKind.Contradiction, Sentence = BuildSentence() };
             return new HypothesisResult
             {
+                Rule = rule,
                 Kind = rule.kind,
                 ResultKey = rule.resultKey,
                 Sentence = string.IsNullOrEmpty(rule.sentence) ? BuildSentence() : rule.sentence,

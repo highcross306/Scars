@@ -358,5 +358,50 @@ namespace Scars.Tests
             Assert.IsFalse(DialogueRunner.IsEvidenceChoice(Choice("a", present: new[] { "" })));
             Assert.IsFalse(DialogueRunner.IsEvidenceChoice(null));
         }
+
+        [Test]
+        public void NextDialogue_EndsAndRemembersBundle()
+        {
+            var choice = Choice("after");
+            choice.effect.nextDialogueId = "ms";
+            var runner = new DialogueRunner();
+            runner.Start(MakeDialogue("a", Node("a", null, choice), Node("after")), new GameState());
+
+            Assert.IsTrue(runner.Choose(0));
+            Assert.IsTrue(runner.IsFinished);
+            Assert.AreEqual("ms", runner.NextDialogueId);
+        }
+
+        [Test]
+        public void NextDialogue_EndingWins()
+        {
+            var choice = Choice("after", ending: "e3");
+            choice.effect.nextDialogueId = "ms";
+            var runner = new DialogueRunner();
+            string ending = null;
+            runner.EndingReached += e => ending = e;
+            runner.Start(MakeDialogue("a", Node("a", null, choice)), new GameState());
+
+            runner.Choose(0);
+            Assert.AreEqual("e3", ending);
+            Assert.IsNull(runner.NextDialogueId);
+        }
+
+        [Test]
+        public void Effect_LetterEvent_Applied()
+        {
+            var state = new GameState("letter");
+            state.Clues.Add("letter");
+            state.InvestigationOpen = true;
+            state.ApplyLetter(LetterEvent.Hide);
+            var choice = Choice("b");
+            choice.effect.letterEvent = LetterEvent.Accept;
+            var runner = new DialogueRunner();
+            runner.Start(MakeDialogue("a", Node("a", null, choice), Node("b")), state);
+
+            runner.Choose(0);
+            Assert.AreEqual(LetterState.Destroyed, state.Letter);
+            Assert.IsFalse(state.Clues.Has("letter"));
+        }
     }
 }
