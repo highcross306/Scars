@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a78fb9649a8659479230acf1ac47161, type: 3}
+  m_Name: phase-3-study
+  m_EditorClassIdentifier:
+  id: phase-3-study
+  title: "\uD604\uC7A5 \uC870\uC0AC"
+  kind: 1
+  sceneName: Study
+  startDialogueId: dlg-p3-timer-warning
+  onEnter:
+    giveClueIds: []
+    setFlags: []
+    letterEvent: 0
+    endingId: 
+    nextDialogueId: 
+  nextPhaseId: phase-4-hypothesis
+  timeLimitSeconds: 420
+  timeoutDialogueId: dlg-p3-timeout
+  timeoutPhaseId: phase-4-hypothesis

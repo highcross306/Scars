@@ -768,5 +768,30 @@ namespace Scars.Tests
             flow.Tick(0f);
             Assert.AreEqual("p2", flow.CurrentPhase.Id);
         }
+
+
+        // 판별 반응 대사처럼 대화 묶음 중간에서 시작한다. 조사 단계는 그대로
+        [Test]
+        public void StartDialogueAt_StartsAtNode_PausesTimer()
+        {
+            var dialogue = Make<DialogueData>("react");
+            dialogue.startNodeId = "a";
+            dialogue.nodes.Add(new DialogueNode { id = "a" });
+            dialogue.nodes.Add(new DialogueNode { id = "b" });
+            TimedPhase("study", 10f);
+            var flow = Flow();
+            flow.NewGame("study");
+            flow.Timer.Start();
+
+            Assert.IsTrue(flow.StartDialogueAt("react", "b"));
+            Assert.AreEqual("b", flow.Dialogue.Current.id);
+            Assert.IsTrue(flow.Timer.IsPaused);
+            flow.Dialogue.Advance();
+            flow.Tick(0f);
+            Assert.IsNull(flow.Dialogue);
+            Assert.IsFalse(flow.Timer.IsPaused);
+            Assert.AreEqual("study", flow.CurrentPhase.Id);
+            Assert.IsFalse(flow.StartDialogueAt("none", "b"));
+        }
     }
 }

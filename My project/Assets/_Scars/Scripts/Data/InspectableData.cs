@@ -10,6 +10,9 @@ namespace Scars.Data
     {
         [Tooltip("획득 단계에서 받는 기본 카드(겉보기 해석). 비우면 기본 카드 없이 심층 검식만 (예: 숨겨진 장치)")]
         public string grantClueId;
+        [Tooltip("기본 카드가 없는 대상의 이름·관찰 글 (예: 책상 서랍). 기본 카드가 있으면 카드 글을 쓴다")]
+        public string title;
+        [TextArea] public string observation;
 
         [Header("인터랙션 및 심층 검식 (업그레이드 카드를 비우면 없음)")]
         [Tooltip("필요한 도구 카드")]
@@ -25,11 +28,19 @@ namespace Scars.Data
         [Tooltip("판별 답마다 다른 업그레이드 카드 (서로 배타, 예: 유언장 두 해석). 채우면 upgradeClueId 대신 쓴다. 표에 없는 답은 기본 카드 유지. judgment가 있어야 한다")]
         public JudgmentOutcome[] judgmentOutcomes = new JudgmentOutcome[0];
 
+        [Header("반응 대사")]
+        [Tooltip("판별 답·심층 검식 완료 뒤 띄울 대화 묶음 (예: dlg-p3-bottle)")]
+        public string reactionDialogueId;
+        [Tooltip("판별 없이 심층 검식을 마쳤을 때 시작할 대사 (예: 편지 본문과 공개·은닉 선택). 비우면 없음")]
+        public string completeNodeId;
+
         [Header("정밀 감식 화면")]
         [Tooltip("확대 화면에서 할 일 안내 (예: 시약 카드를 약병 위로 끌어 놓기)")]
         [TextArea] public string instruction;
-        [Tooltip("조작 순서 단계마다 버튼 글자 (steps와 같은 순서). 단계 id가 dial로 시작하면 다이얼 회전으로 대신한다")]
+        [Tooltip("조작 순서 단계마다 버튼 글자 (steps와 같은 순서). 단계 id가 dial로 시작하면 다이얼 회전, drag로 시작하면 방 안쪽으로 끌어 당기기로 대신한다")]
         public string[] stepLabels = new string[0];
+        [Tooltip("drag 단계에서 반대 방향(방 바깥쪽)으로 당겼을 때 나오는 경고. 다시 시도할 수 있다")]
+        [TextArea] public string stepFailMessage;
         [Tooltip("업그레이드 카드를 얻은 뒤 원화 위에 겹쳐 보이는 감식 결과 (지문, 대조선 등). 비우면 없음")]
         public Sprite resultOverlay;
 
@@ -77,6 +88,15 @@ namespace Scars.Data
             return null;
         }
 
+        // 판별 답에 따른 반응 대사. 없으면 null
+        public string ReactionNodeFor(string answer)
+        {
+            if (string.IsNullOrEmpty(answer) || judgmentOutcomes == null) return null;
+            foreach (var o in judgmentOutcomes)
+                if (o != null && o.answer == answer && !string.IsNullOrEmpty(o.reactionNodeId)) return o.reactionNodeId;
+            return null;
+        }
+
         // 판별 답에 해당하는 결과 카드. 없으면 null
         public string OutcomeFor(string answer)
         {
@@ -87,11 +107,12 @@ namespace Scars.Data
         }
     }
 
-    // 판별 답 하나 → 그 답을 골랐을 때 받는 카드
+    // 판별 답 하나 → 그 답을 골랐을 때 받는 카드 (비우면 기본 카드 유지)와 반응 대사
     [Serializable]
     public class JudgmentOutcome
     {
         public string answer;
         public string clueId;
+        public string reactionNodeId;
     }
 }

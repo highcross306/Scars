@@ -237,13 +237,16 @@ namespace Scars.UI.Study
             _observed = inspectable;
             _session.Begin(inspectable, flow.State);
             var card = CurrentCard(inspectable, flow.State);
-            _obTitle.text = card != null ? card.title : inspectable.Id;
-            _obBody.text = card != null ? card.description : "";
+            // 기본 카드가 없는 대상(책상 서랍 등)은 심층 검식 전까지 대상의 이름·관찰 글을 보여 준다
+            bool hasTitle = !string.IsNullOrEmpty(inspectable.title);
+            _obTitle.text = card != null ? card.title : hasTitle ? inspectable.title : inspectable.Id;
+            _obBody.text = card != null ? card.description : inspectable.observation ?? "";
             _obImage.sprite = card != null ? card.image : null;
             _obImage.enabled = _obImage.sprite != null;
             _obStatus.text = first ? "새로운 현장 관찰을 수첩에 기록했다."
                 : _session.IsUpgraded ? "감식을 마친 대상이다."
-                : _session.IsBaseCardKept ? "판단을 마친 대상이다." : "이미 관찰한 대상이다.";
+                : _session.IsBaseCardKept ? "판단을 마친 대상이다."
+                : card == null ? "" : "이미 관찰한 대상이다.";
             bool deep = _session.CanDeepInspect();
             _obDeep.gameObject.SetActive(deep);
             _observation.Show();

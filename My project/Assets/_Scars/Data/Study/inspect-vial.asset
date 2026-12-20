@@ -14,10 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: inspect-vial
   grantClueId: clue-vial
+  title: 
+  observation: 
   requiredItemId: item-reagent
+  alternativeItemIds: []
   steps: []
-  judgment: {fileID: 0}
-  upgradeClueId: clue-vial-fingerprint
+  judgment: {fileID: 11400000, guid: 9385ef8866f445e4865a2e68bcccaf75, type: 2}
+  upgradeClueId: 
+  judgmentOutcomes:
+  - answer: "\uD655\uC778\uB41C \uC9C0\uBB38\uC740 \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC758 \uAC83\uC774\uB2E4. \uD604\uC7AC \uAD00\uCC30\uD55C \uD30C\uD3B8\uC5D0\uC11C \uD0C0\uC778\uC758 \uC9C0\uBB38\uC740 \uAC80\uCD9C\uB418\uC9C0 \uC54A\uC558\uB2E4."
+    clueId: clue-vial-fingerprint
+    reactionNodeId: p3b_correct
+  - answer: "\uAC15\uC81C\uB85C \uB3C5\uC744 \uBA39\uC774\uACE0 \uC9D1\uC5B4\uB358\uC9C4 \uC870\uCE74 \uC544\uC11C\uC758 \uC9C0\uBB38\uC774\uB2E4."
+    clueId: 
+    reactionNodeId: p3b_wrong
+  reactionDialogueId: dlg-p3-bottle
+  completeNodeId: 
   instruction: "\uAC10\uC2DD \uC2DC\uC57D \uCE74\uB4DC\uB97C \uC57D\uBCD1 \uC704\uB85C \uB04C\uC5B4 \uB193\uC544 \uC2DC\uC57D\uC744 \uBC14\uB978\uB2E4."
   stepLabels: []
+  stepFailMessage: 
   resultOverlay: {fileID: 21300000, guid: 7b9e1ad94077440bb84f4a89044b8c8b, type: 3}

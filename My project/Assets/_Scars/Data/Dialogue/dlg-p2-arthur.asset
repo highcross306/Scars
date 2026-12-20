@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 115c740bfd2590e45925670b4f6c2d50, type: 3}
+  m_Name: dlg-p2-arthur
+  m_EditorClassIdentifier:
+  id: dlg-p2-arthur
+  startNodeId: p2a_01
+  background: {fileID: 21300000, guid: 6c644461e4ce4b2894a8e7f7484a4578, type: 3}
+  nodes:
+  - id: p2a_01
+    speakerId: char-arthur
+    text: "\uC804 \uC548 \uC8FD\uC600\uC2B5\uB2C8\uB2E4! \uB9F9\uC138\uCF54 \uC0BC\uCD0C\uC744 \uC8FD\uC774\uC9C0 \uC54A\uC558\uB2E4\uACE0\uC694! \uBBFF\uC5B4\uC8FC\uC138\uC694, \uD0D0\uC815\uB2D8!"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: 
+    branches: []
+    choices:
+    - text: "\uC190\uD1B1 \uBC11\uC5D0 \uB080 \uADF8 \uAC80\uC740 \uAE30\uB984\uB54C\uB294 \uB300\uCCB4 \uBB50\uC9C0? \uD604\uC7A5\uC5D0\uC11C \uBB34\uC5B8\uAC00 \uB9CC\uC9C4 \uD754\uC801 \uC544\uB2CC\uAC00?"
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds: []
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p2a_02
+    - text: "\uCF54\uD2B8 \uB2E8\uCD94\uB294 \uC65C \uB72F\uACA8 \uB098\uAC14\uACE0, \uC0BC\uCD0C\uACFC\uB294 \uBB34\uC2A8 \uB2E4\uD23C\uC774 \uC788\uC5C8\uB098?"
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds: []
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p2a_04
+    passThrough: 0
+  - id: p2a_02
+    speakerId: char-arthur
+    text: "\uC774, \uC774\uAC74\u2026 \uB9C8\uCC28 \uBC14\uD034\uB97C \uC190\uBCF4\uB2E4 \uBB3B\uC740 \uAC83\uBFD0\uC785\uB2C8\uB2E4! \uC11C\uC7AC \uC548\uC5D0\uB294 \uB4E4\uC5B4\uAC00\uC9C0\uB3C4 \uBABB\uD588\uB2E4\uACE0\uC694!"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p2a_03
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p2a_03
+    speakerId: 
+    text: "\uB9C8\uCC28 \uBC14\uD034\uC758 \uAE30\uB984\uC774\uB77C\uACE0 \uB2E8\uC815\uD558\uAE30\uC5D4 \uC774\uC0C1\uD558\uB2E4. \uD604\uC7A5\uC5D0\uC11C \uD655\uC778\uD560 \uD544\uC694\uAC00 \uC788\uACA0\uAD70."
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p2a_to_roy
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p2a_04
+    speakerId: char-arthur
+    text: "\uBE5A\uC7C1\uC774\uB4E4\uC5D0\uAC8C \uBA71\uC0B4\uC744 \uC7A1\uD614\uC744 \uB54C \uB5A8\uC5B4\uC9C4 \uAC81\uB2C8\uB2E4! \uC0BC\uCD0C\uC740 \uC81C\uAC00 \uBC29\uC5D0 \uB4E4\uC5B4\uC624\uB294 \uAC83\uC870\uCC28 \uD5C8\uB77D\uD558\uC9C0 \uC54A\uC73C\uC168\uC5B4\uC694!"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p2a_to_roy
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p2a_to_roy
+    speakerId: 
+    text: 
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: dlg-p2-roy
+    nextId: 
+    branches: []
+    choices: []
+    passThrough: 1

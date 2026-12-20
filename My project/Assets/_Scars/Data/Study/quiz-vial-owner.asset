@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84aa38618679e754a9c65dc10aba9d45, type: 3}
+  m_Name: quiz-vial-owner
+  m_EditorClassIdentifier:
+  id: quiz-vial-owner
+  question: "\uC9C0\uBB38 \uC120\uC774 \uAC80\uCD9C\uB418\uC5C8\uB2E4. \uD45C\uBA74\uC744 \uB300\uC870\uD574 \uC9C0\uBB38\uC758 \uC8FC\uC778\uC744 \uD310\uBCC4\uD558\uC2ED\uC2DC\uC624."
+  solution:
+  - "\uD655\uC778\uB41C \uC9C0\uBB38\uC740 \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC758 \uAC83\uC774\uB2E4. \uD604\uC7AC \uAD00\uCC30\uD55C \uD30C\uD3B8\uC5D0\uC11C \uD0C0\uC778\uC758 \uC9C0\uBB38\uC740 \uAC80\uCD9C\uB418\uC9C0 \uC54A\uC558\uB2E4."
+  options:
+  - "\uAC15\uC81C\uB85C \uB3C5\uC744 \uBA39\uC774\uACE0 \uC9D1\uC5B4\uB358\uC9C4 \uC870\uCE74 \uC544\uC11C\uC758 \uC9C0\uBB38\uC774\uB2E4."
+  - "\uD655\uC778\uB41C \uC9C0\uBB38\uC740 \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC758 \uAC83\uC774\uB2E4. \uD604\uC7AC \uAD00\uCC30\uD55C \uD30C\uD3B8\uC5D0\uC11C \uD0C0\uC778\uC758 \uC9C0\uBB38\uC740 \uAC80\uCD9C\uB418\uC9C0 \uC54A\uC558\uB2E4."

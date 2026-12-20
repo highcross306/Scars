@@ -14,7 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: inspect-will
   grantClueId: clue-will
+  title: 
+  observation: 
   requiredItemId: 
+  alternativeItemIds: []
   steps: []
-  judgment: {fileID: 0}
+  judgment: {fileID: 11400000, guid: 78c9a6de64604ba5a1c218b9a6583f1a, type: 2}
   upgradeClueId: 
+  judgmentOutcomes:
+  - answer: "\uC544\uC11C\uAC00 \uBD09\uC778\uC744 \uB72F\uC5B4 \uAE30\uBD80 \uC870\uD56D\uC744 \uD655\uC778\uD55C \uB4A4, \uACA9\uBD84\uD558\uC5EC \uB09C\uB85C\uC5D0 \uC464\uC154 \uB123\uC740 \uD754\uC801\uC774\uB2E4."
+    clueId: clue-will-damaged
+    reactionNodeId: p3will_a
+  - answer: "\uACBD\uCC30\uC5D0\uAC8C \uC870\uCE74\uC758 \uC0B4\uD574 \uB3D9\uAE30\uB85C \uC77D\uD788\uB3C4\uB85D, \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC774 \uC77C\uBD80\uB7EC \uBD09\uC778\uC744 \uB72F\uC5B4 \uC870\uD56D\uB9CC \uD3BC\uCCD0\uB454 \uB36B\uC774\uB2E4."
+    clueId: clue-will-staged
+    reactionNodeId: p3will_b
+  reactionDialogueId: dlg-p3-will
+  completeNodeId: 
+  instruction: "\uC720\uC5B8\uC7A5 \uC794\uD574\uC758 \uBD09\uB78D\uACFC \uB0A8\uC740 \uC870\uD56D\uC744 \uC0B4\uD3B4 \uC0C1\uD0DC\uB97C \uD574\uC11D\uD55C\uB2E4."
+  stepLabels: []
+  stepFailMessage: 
+  resultOverlay: {fileID: 0}

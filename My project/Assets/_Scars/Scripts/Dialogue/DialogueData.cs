@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Scars.Dialogue
 {
-    // 대화·심문 한 묶음. 대사 안의 {player}는 플레이어 이름으로 바뀐다
+    // 대화·심문 한 묶음. 플레이어 이름은 정하지 않았다 (호칭은 "탐정")
     [CreateAssetMenu(menuName = "Scars/Dialogue")]
     public class DialogueData : DataAsset
     {
@@ -28,7 +28,18 @@ namespace Scars.Dialogue
         public GameEffect onEnter = new GameEffect();
         [Tooltip("선택지가 없을 때 다음 대사")]
         public string nextId;
+        [Tooltip("선택지가 없을 때, 조건을 만족하는 첫 갈래의 대사로 간다 (예: 제출한 가설·편지 상태별 심문). 아무것도 맞지 않으면 nextId")]
+        public List<DialogueBranch> branches = new List<DialogueBranch>();
         public List<DialogueChoice> choices = new List<DialogueChoice>();
+        [Tooltip("보이지 않는 갈림길·전환 노드: 들어오면 onEnter만 반영하고 바로 다음으로 간다 (보이는 선택지가 있으면 멈춘다)")]
+        public bool passThrough;
+    }
+
+    [Serializable]
+    public class DialogueBranch
+    {
+        public Condition condition = new Condition();
+        public string nextId;
     }
 
     [Serializable]

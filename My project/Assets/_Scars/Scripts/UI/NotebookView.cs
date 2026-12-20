@@ -270,6 +270,13 @@ namespace Scars.UI
                 _findings.text = "추가 감식 없음.";
                 _questions.text = "—";
             }
+
+            // 편지: 공식 증거로 등록했는지, 품속에 숨겼는지
+            if (flow != null && card.Id == flow.State.LetterClueId)
+            {
+                if (flow.State.Letter == LetterState.Hidden) _findings.text += "\n<b>품속에 숨겨 두었다. 공식 증거로 등록하지 않았다.</b>";
+                else if (flow.State.Letter == LetterState.Public) _findings.text += "\n공식 증거로 등록했다.";
+            }
         }
 
         void LateUpdate()

@@ -122,9 +122,14 @@ namespace Scars.Core
         }
 
         // 대화 시작. 제한 시간 중이면 대화하는 동안 멈춘다
-        public bool StartDialogue(string dialogueId) { return StartDialogue(dialogueId, false); }
+        public bool StartDialogue(string dialogueId) { return StartDialogue(dialogueId, false, null); }
 
-        bool StartDialogue(string dialogueId, bool phaseStart)
+        // 대화 묶음의 특정 대사부터 (예: 판별 답에 따른 반응 대사)
+        public bool StartDialogueAt(string dialogueId, string startNodeId) { return StartDialogue(dialogueId, false, startNodeId); }
+
+        bool StartDialogue(string dialogueId, bool phaseStart) { return StartDialogue(dialogueId, phaseStart, null); }
+
+        bool StartDialogue(string dialogueId, bool phaseStart, string startNodeId)
         {
             if (IsEnded || _database == null) return false;
             var data = _database.Find<DialogueData>(dialogueId);
@@ -136,7 +141,7 @@ namespace Scars.Core
             if (phaseStart) _phaseDialogue = runner;
             Timer?.Pause(DialoguePause);
             DialogueStarted?.Invoke(runner);
-            runner.Start(data, State);
+            runner.Start(data, State, startNodeId);
             if (Dialogue == runner && runner.IsFinished) FinishDialogue();
             return true;
         }

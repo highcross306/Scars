@@ -14,7 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: inspect-pianowire
   grantClueId: clue-pianowire
+  title: 
+  observation: 
   requiredItemId: 
-  steps: []
+  alternativeItemIds: []
+  steps:
+  - drag-inward
   judgment: {fileID: 0}
-  upgradeClueId: 
+  upgradeClueId: clue-pianowire-friction
+  judgmentOutcomes: []
+  reactionDialogueId: 
+  completeNodeId: 
+  instruction: "\uC904\uC744 \uC7A1\uACE0 \uB04C\uC5B4 \uB2F9\uACA8, \uC5F4\uC1E0\uAD6C\uBA4D \uD648\uC5D0 \uB0A8\uC740 \uB9C8\uCC30 \uAC01\uB3C4\uC640 \uB9DE\uB294 \uBC29\uD5A5\uC744 \uCC3E\uB294\uB2E4."
+  stepLabels:
+  - "\uC904 \uB2F9\uAE30\uAE30"
+  stepFailMessage: "\uC678\uBD80 \uC870\uC791 \uAC01\uB3C4\uC640 \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4"
+  resultOverlay: {fileID: 0}

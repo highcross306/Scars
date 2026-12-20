@@ -66,21 +66,22 @@ namespace Scars.UI
             var slotsRoot = r.Find("Slots") as RectTransform;
             if (slotsRoot != null)
             {
-                Place(slotsRoot, 598, 415, 1199, 210);
+                Place(slotsRoot, 598, 400, 1199, 190);
                 var group = slotsRoot.GetComponent<HorizontalLayoutGroup>();
-                if (group != null) group.spacing = 26f;
+                if (group != null) group.spacing = SlotSpacing;
             }
             foreach (var s in slots) StyleSlot(s);
+            BuildSlotQuestions(r);
 
             if (sentenceText != null)
             {
-                Place(sentenceText.rectTransform, 598, 345, 1199, 62);
+                Place(sentenceText.rectTransform, 598, 340, 1199, 58);
                 sentenceText.color = ScarsPalette.Parchment;
                 sentenceText.alignment = TextAnchor.MiddleCenter;
             }
             if (warningText != null)
             {
-                Place(warningText.rectTransform, 598, 305, 1199, 40);
+                Place(warningText.rectTransform, 598, 302, 1199, 36);
                 warningText.color = ScarsPalette.Danger;
                 warningText.alignment = TextAnchor.MiddleCenter;
             }
@@ -98,12 +99,35 @@ namespace Scars.UI
                 if (group != null) group.spacing = 10f;
             }
 
-            var hint = UIKit.Text("UI04_HandHint", r, "카드를 끌어 슬롯에 놓거나 클릭한다 · 우클릭으로 뺀다", 16,
+            var hint = UIKit.Text("UI04_HandHint", r, "카드를 끌어 슬롯에 놓거나 클릭한다 · 채운 슬롯을 클릭하면 뺀다", 16,
                 ScarsPalette.Gold, TextAnchor.MiddleRight);
             Place(hint.rectTransform, 1300, 78, 497, 24);
 
             ApplyFont(r);
             if (dragLayer != null) dragLayer.SetAsLastSibling();
+        }
+
+        const float SlotWidth = 380f;
+        const float SlotSpacing = 26f;
+
+        // 슬롯마다 위에 붙는 질문 (UI04: 행위자 · 수단 · 동기)
+        static readonly string[] SlotQuestions =
+        {
+            "이 독약은 누구의 의지로 투여되었는가?",
+            "밀실을 닫고 열쇠를 잠근 수법은 무엇인가?",
+            "범행을 통해 얻으려 한 진짜 결과는 무엇인가?",
+        };
+
+        void BuildSlotQuestions(RectTransform r)
+        {
+            // 슬롯 세 개가 조립판(598~1797) 가운데에 모여 있다
+            float total = SlotWidth * 3f + SlotSpacing * 2f;
+            float x = 598f + (1199f - total) / 2f;
+            for (int i = 0; i < SlotQuestions.Length; i++)
+            {
+                var question = UIKit.Text("UI04_SlotQuestion" + i, r, SlotQuestions[i], 17, ScarsPalette.Gold, TextAnchor.LowerCenter);
+                Place(question.rectTransform, x + i * (SlotWidth + SlotSpacing), 594, SlotWidth, 40);
+            }
         }
 
         void BuildEvidenceColumn(RectTransform r)
@@ -206,7 +230,7 @@ namespace Scars.UI
         {
             if (slot == null) return;
             var rt = (RectTransform)slot.transform;
-            rt.sizeDelta = new Vector2(380f, 210f);
+            rt.sizeDelta = new Vector2(SlotWidth, 190f);
             var image = slot.GetComponent<Image>();
             if (image != null && skin != null && skin.slotSprite != null) { image.sprite = skin.slotSprite; Slice(image); }
             foreach (var text in slot.GetComponentsInChildren<Text>(true))

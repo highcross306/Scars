@@ -14,12 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: inspect-hand
   grantClueId: clue-hand-record
+  title: 
+  observation: 
   requiredItemId: clue-pianowire
   alternativeItemIds:
   - clue-pianowire-friction
   steps: []
   judgment: {fileID: 0}
   upgradeClueId: clue-hand-record-matched
+  judgmentOutcomes: []
+  reactionDialogueId: 
+  completeNodeId: 
   instruction: "\uB9E4\uB4ED\uC9C4 \uD53C\uC544\uB178 \uC904 \uCE74\uB4DC(\uC5ED\uBC29\uD5A5 \uB9C8\uCC30\uD754 \uCE74\uB4DC\uB3C4 \uAC00\uB2A5)\uB97C \uC624\uB978\uC190 \uAC10\uC2DD \uAE30\uB85D \uC704\uB85C \uB04C\uC5B4 \uB193\uC544 \uB300\uC870\uD55C\uB2E4."
   stepLabels: []
+  stepFailMessage: 
   resultOverlay: {fileID: 21300000, guid: a29a9566d7904b3192b8dbf2d6baaec9, type: 3}

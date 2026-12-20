@@ -313,5 +313,28 @@ namespace Scars.Tests
             state.Clues.Add("will-a");
             Assert.AreEqual("will-a", target.HeldUpgradeClueId(state.Clues));
         }
+
+
+        // 판별 답마다 반응 대사. 결과 카드가 없는 답(겉보기 해석)도 반응 대사를 가질 수 있다
+        [Test]
+        public void ReactionNodeFor_ByAnswer()
+        {
+            var target = MakeOutcomeTarget();
+            target.judgmentOutcomes = new[]
+            {
+                new JudgmentOutcome { answer = "a", clueId = "will-a", reactionNodeId = "ok" },
+                new JudgmentOutcome { answer = "plain", clueId = "", reactionNodeId = "wrong" },
+            };
+            Assert.AreEqual("ok", target.ReactionNodeFor("a"));
+            Assert.AreEqual("wrong", target.ReactionNodeFor("plain"));
+            Assert.IsNull(target.ReactionNodeFor("b"));
+            Assert.IsNull(target.ReactionNodeFor(""));
+
+            var state = new GameState();
+            state.Clues.Add("base");
+            var s = Start(target, state);
+            Assert.IsFalse(s.Judge("plain"), "결과 카드가 빈 답은 기본 카드 유지");
+            Assert.IsTrue(s.IsBaseCardKept);
+        }
     }
 }

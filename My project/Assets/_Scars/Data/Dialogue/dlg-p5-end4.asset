@@ -1,0 +1,355 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 115c740bfd2590e45925670b4f6c2d50, type: 3}
+  m_Name: dlg-p5-end4
+  m_EditorClassIdentifier:
+  id: dlg-p5-end4
+  startNodeId: p5e4_01
+  background: {fileID: 21300000, guid: deeec1c4c66b4f248e95879527efc5ce, type: 3}
+  nodes:
+  - id: p5e4_01
+    speakerId: char-lestrade
+    text: "\uC790, \uBAA8\uB450 \uBAA8\uC600\uB124. \uC774 \uBC29\uC5D0 \uC0B4\uC778\uC790\uAC00 \uC5C6\uB2E4\uB2C8, \uC790\uC791\uADF9\uC774\uB780 \uB9D0\uC774 \uB300\uCCB4 \uBB34\uC2A8 \uB73B\uC778\uAC00?"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_02
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_02
+    speakerId: char-detective
+    text: "\uB9D0 \uADF8\uB300\uB85C\uC785\uB2C8\uB2E4. \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC740 \uC0B4\uD574\uB2F9\uD55C \uAC83\uC774 \uC544\uB2C8\uB77C, \uC2A4\uC2A4\uB85C \uBAA9\uC228\uC744 \uB04A\uC73C\uBA70 \uC870\uCE74\uB97C \uC0AC\uD615\uB300\uB85C \uBCF4\uB0B4\uAE30 \uC704\uD574 \uBC00\uC2E4\uC744 \uC5F0\uCD9C\uD55C \uAC83\uC785\uB2C8\uB2E4."
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_03
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_03
+    speakerId: char-lestrade
+    text: "\uC790\uC791\uADF9? \uADF8\uB807\uB2E4\uBA74 \uC544\uC11C \uB188\uC758 \uC190\uD1B1 \uBC11 \uC724\uD65C\uC720\uC640 \uBD88\uD0C4 \uC720\uC5B8\uC7A5\uC740 \uC5B4\uB5BB\uAC8C \uC124\uBA85\uD560 \uD150\uAC00!"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: 
+    branches: []
+    choices:
+    - text: "\uC544\uC11C\uC758 \uBBF8\uC218 \uD754\uC801\uC744 \uC5ED\uC774\uC6A9\uD55C \uB36B"
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds:
+      - clue-safe-attempt
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p5e4_05
+    - text: "\uC544\uC11C\uB294 \uC560\uCD08\uC5D0 \uC190\uC7AC\uC8FC\uAC00 \uC5C6\uC5B4 \uAE08\uACE0\uB97C \uC5F4 \uB2A5\uB825\uC870\uCC28 \uC5C6\uC2B5\uB2C8\uB2E4."
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds: []
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p5e4_04
+    passThrough: 0
+  - id: p5e4_04
+    speakerId: char-lestrade
+    text: "\uB2A5\uB825\uC774 \uC5C6\uC5B4\uC11C \uC5B5\uC9C0\uB85C \uC464\uC168\uC744 \uC218\uB3C4 \uC788\uC9C0 \uC54A\uB098! \uD655\uC2E4\uD55C \uBB3C\uC99D\uC744 \uB300\uAC8C!"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: 
+    branches: []
+    choices:
+    - text: "\uC544\uC11C\uC758 \uBBF8\uC218 \uD754\uC801\uC744 \uC5ED\uC774\uC6A9\uD55C \uB36B"
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds:
+      - clue-safe-attempt
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p5e4_05
+    passThrough: 0
+  - id: p5e4_05
+    speakerId: char-detective
+    text: "\uAE08\uACE0\uAC00 \uC815\uC0C1\uC801\uC73C\uB85C \uC5F4\uB9B0 \uD754\uC801\uC740 \uD655\uC778\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC544\uC11C \uAD70\uC758 \uC190\uC5D0 \uB0A8\uC740 \uAE30\uB984\uB54C\uB294 \uBCC4\uAC1C\uC758 \uAE08\uACE0 \uBBF8\uC218 \uC815\uD669\uC73C\uB85C \uC124\uBA85\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC544\uC11C \uAD70, \uC804\uB0A0 \uBC24 \uBB34\uC2A8 \uC77C\uC774 \uC788\uC5C8\uC2B5\uB2C8\uAE4C?"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_06
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_06
+    speakerId: char-arthur
+    text: "\uB9C8, \uB9DE\uC2B5\uB2C8\uB2E4\u2026 \uC5B4\uC82F\uBC24 \uBE5A \uB54C\uBB38\uC5D0 \uAE08\uACE0\uB97C \uD138\uB824\uB2E4 \uC2E4\uD328\uD558\uACE0 \uB3C4\uB9DD\uCCE4\uC2B5\uB2C8\uB2E4\u2026 \uC0B4\uC778\uC740 \uD558\uC9C0 \uC54A\uC558\uC5B4\uC694!"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_07
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_07
+    speakerId: char-lestrade
+    text: "\uADF8\uB807\uB2E4 \uCCD0\uB3C4\u2026 \uC548\uCABD\uC5D0\uC11C \uC7A0\uAE34 \uBB38\uACFC \uC218\uC2B5 \uC804 \uAE30\uB85D\uB41C \uC624\uB978\uC190 \uC0C1\uCC98, \uC57D\uBCD1\uC740 \uC5B4\uB5BB\uAC8C \uC124\uBA85\uD560 \uD150\uAC00?"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: 
+    branches: []
+    choices:
+    - text: "\uD53C\uD574\uC790 \uC9C0\uBB38 \uD30C\uD3B8 + \uC904\uC5D0 \uBCA0\uC778 \uC790\uD574 \uD754\uC801 + \uB2E5\uD130 \uB85C\uC774\uC758 \uBE44\uBC00 \uD3B8\uC9C0"
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds:
+      - clue-vial-fingerprint
+      - clue-hand-record-matched
+      - clue-letter-roy
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p5e4_09
+    - text: "\uD604\uC7A5\uC758 \uBAA8\uC21C\uB4E4\uC740 \uADF8\uC800 \uC6B0\uC5F0\uD788 \uACB9\uCE5C \uC0AC\uACE0\uC77C \uBFD0\uC785\uB2C8\uB2E4."
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds: []
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p5e4_08
+    passThrough: 0
+  - id: p5e4_08
+    speakerId: char-lestrade
+    text: "\uC6B0\uC5F0? \uB9F9\uB3C5\uC744 \uB9C8\uC2DC\uACE0 \uBB38\uC774 \uC7A0\uAE34 \uCC44 \uC8FD\uC5C8\uB294\uB370 \uADF8\uAC8C \uB2E4 \uC6B0\uC5F0\uC774\uB77C\uACE0? \uD655\uC2E4\uD55C \uC99D\uAC70\uB97C \uB300\uAC8C!"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: 
+    branches: []
+    choices:
+    - text: "\uD53C\uD574\uC790 \uC9C0\uBB38 \uD30C\uD3B8 + \uC904\uC5D0 \uBCA0\uC778 \uC790\uD574 \uD754\uC801 + \uB2E5\uD130 \uB85C\uC774\uC758 \uBE44\uBC00 \uD3B8\uC9C0"
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds:
+      - clue-vial-fingerprint
+      - clue-hand-record-matched
+      - clue-letter-roy
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p5e4_09
+    passThrough: 0
+  - id: p5e4_09
+    speakerId: char-detective
+    text: "\uD655\uC778\uD55C \uD30C\uD3B8\uC5D0\uC11C \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC758 \uC9C0\uBB38\uC774 \uBC1C\uACAC\uB410\uC2B5\uB2C8\uB2E4. \uC218\uC2B5 \uC804 \uC624\uB978\uC190 \uAE30\uB85D\uC740 \uBC1C\uACAC\uB41C \uC904\uACFC \uB9DE\uC544\uB5A8\uC5B4\uC9C0\uACE0, \uC5F4\uC1E0\uAD6C\uBA4D\uC758 \uD754\uC801\uB3C4 \uB0B4\uBD80 \uC870\uC791 \uAC00\uC124\uACFC \uC77C\uCE58\uD569\uB2C8\uB2E4. \uC138 \uB2E8\uC11C\uB97C \uD568\uAED8 \uBCF4\uBA74 \uC790\uC791\uADF9\uC774\uB77C\uB294 \uC124\uBA85\uC774 \uB354 \uC124\uB4DD\uB825 \uC788\uC2B5\uB2C8\uB2E4."
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_10
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_10
+    speakerId: char-lestrade
+    text: "\uB3C4\uB300\uCCB4\u2026 \uB3C4\uB300\uCCB4 \uC65C \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC774 \uC81C \uBAA9\uC228\uC744 \uBC84\uB824\uAC00\uBA70 \uC870\uCE74\uB97C \uC0AC\uD615\uB300\uB85C \uBCF4\uB0B4\uB824 \uD55C\uB2E8 \uB9D0\uC778\uAC00?!"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_11
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_11
+    speakerId: char-detective
+    text: "\uC774 \uD3B8\uC9C0\uC5D0\uB294 \uC544\uC11C \uAD70\uC774 \uC57D\uC758 \uCE58\uC0AC\uB7C9\uC744 \uBB3C\uC5C8\uB2E4\uACE0 \uC801\uD600 \uC788\uC2B5\uB2C8\uB2E4. \uB85C\uC774 \uC758\uC0AC, \uACBD\uACE0\uBB38\uC744 \uC4F0\uC2E0 \uACBD\uC704\uC640 \uADF8\uB0A0\uC758 \uC77C\uC744 \uC9C1\uC811 \uB9D0\uC500\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_12
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_12
+    speakerId: char-roy
+    text: "\u2026 \uADF8\uB807\uC2B5\uB2C8\uB2E4. \uC544\uC11C \uAD70\uC774 \uC81C \uC5F0\uAD6C\uC2E4\uB85C \uCC3E\uC544\uC640 \uAC15\uC2EC\uC81C\uC758 \uCE58\uC0AC\uB7C9\uC744 \uC9D1\uC694\uD558\uAC8C \uCE90\uBB3C\uC5C8\uC9C0\uC694. \uADF8\uB9AC\uACE0\u2026 \uC0AC\uC2E4 \uC544\uC11C \uAD70\uC740 \uD22C\uC57D\uB7C9\uC744 \uBB3B\uB294 \uB370 \uADF8\uCE58\uC9C0 \uC54A\uACE0, \uC81C\uAC8C \uAC70\uC561\uC758 \uC720\uC0B0 \uC9C0\uBD84\uC744 \uC57D\uC18D\uD558\uBA70 \uC57D\uC5D0 \uC544\uD2B8\uB85C\uD540\uC744 \uD0C0\uB2EC\uB77C\uACE0 \uC694\uAD6C\uD588\uC2B5\uB2C8\uB2E4. \uC800\uB294 \uC758\uC0AC\uB85C\uC11C \uADF8 \uD328\uB95C\uC744 \uACBD\uC5D0\uAC8C \uBCF4\uACE0\uD588\uC744 \uBFD0\uC778\uB370\u2026 \uACBD\uAED8\uC11C \uC774\uD1A0\uB85D \uAD11\uAE30 \uC5B4\uB9B0 \uBCF5\uC218\uADF9\uC744 \uAFB8\uBBF8\uC2E4 \uC904\uC740 \uBAB0\uB790\uC2B5\uB2C8\uB2E4."
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_13
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_13
+    speakerId: char-arthur
+    text: "\uC0BC\uCD0C\u2026 \uC800\uB97C \uC8FD\uC774\uB824\uACE0 \uC77C\uBD80\uB7EC \uC790\uC0B4\uC744 \uD558\uC2E0 \uAC81\uB2C8\uAE4C\u2026?! \uC81C\uBC1C \uC6A9\uC11C\uD574 \uC8FC\uC138\uC694!"
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_14
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_14
+    speakerId: char-lestrade
+    text: "\uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC744 \uC544\uC11C\uAC00 \uC0B4\uD574\uD588\uB2E4\uB294 \uC8FC\uC7A5\uC740 \uB354\uB294 \uC720\uC9C0\uD558\uAE30 \uC5B4\uB835\uACA0\uAD70. \uD558\uC9C0\uB9CC \uB85C\uC774 \uC758\uC0AC\uC5D0\uAC8C \uC57D\uC744 \uC870\uC791\uD574 \uB2EC\uB77C\uACE0 \uC694\uCCAD\uD588\uB2E4\uB294 \uC9C4\uC220\uACFC \uAE08\uACE0 \uBBF8\uC218 \uC815\uD669\uC740 \uBCC4\uAC1C\uC77C\uC138. \uADF8 \uC77C\uC740 \uB530\uB85C \uC870\uC0AC\uD558\uACA0\uB124."
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_end
+    branches:
+    - condition:
+        requiredFlags:
+        - testimony-arthur-manuscript
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      nextId: p5e4_testimony
+    choices: []
+    passThrough: 0
+  - id: p5e4_testimony
+    speakerId: char-detective
+    text: "\uACBD\uAC10, \uB3C5\uB300\uC5D0\uC11C \uC544\uC11C \uAD70\uC774 \uD544\uC0AC\uBCF8\uC744 \uAC00\uC838\uAC14\uB2E4\uACE0 \uC9C4\uC220\uD588\uC2B5\uB2C8\uB2E4. \uADF8 \uB9D0\uACFC \uBB3C\uAC74\uC758 \uD589\uBC29\uC740 \uBCC4\uB3C4\uB85C \uD655\uC778\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: p5e4_end
+    branches: []
+    choices: []
+    passThrough: 0
+  - id: p5e4_end
+    speakerId: 
+    text: 
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: ending-4-defeat
+      nextDialogueId: 
+    nextId: 
+    branches: []
+    choices: []
+    passThrough: 1

@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 115c740bfd2590e45925670b4f6c2d50, type: 3}
+  m_Name: dlg-p3-bottle
+  m_EditorClassIdentifier:
+  id: dlg-p3-bottle
+  startNodeId: p3b_01
+  background: {fileID: 0}
+  nodes:
+  - id: p3b_01
+    speakerId: 
+    text: "\uC9C0\uBB38 \uC120\uC774 \uAC80\uCD9C\uB418\uC5C8\uB2E4. \uD45C\uBA74\uC744 \uB300\uC870\uD574 \uC9C0\uBB38\uC758 \uC8FC\uC778\uC744 \uD310\uBCC4\uD558\uC2ED\uC2DC\uC624."
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: 
+    branches: []
+    choices:
+    - text: "\uAC15\uC81C\uB85C \uB3C5\uC744 \uBA39\uC774\uACE0 \uC9D1\uC5B4\uB358\uC9C4 \uC870\uCE74 \uC544\uC11C\uC758 \uC9C0\uBB38\uC774\uB2E4."
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds: []
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p3b_wrong
+    - text: "\uD655\uC778\uB41C \uC9C0\uBB38\uC740 \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC758 \uAC83\uC774\uB2E4. \uD604\uC7AC \uAD00\uCC30\uD55C \uD30C\uD3B8\uC5D0\uC11C \uD0C0\uC778\uC758 \uC9C0\uBB38\uC740 \uAC80\uCD9C\uB418\uC9C0 \uC54A\uC558\uB2E4."
+      condition:
+        requiredFlags: []
+        requiredClueIds: []
+        anyOfClueIds: []
+        forbiddenClueIds: []
+        forbiddenFlags: []
+        letterStates: []
+      presentClueIds: []
+      effect:
+        giveClueIds: []
+        setFlags: []
+        letterEvent: 0
+        endingId: 
+        nextDialogueId: 
+      nextId: p3b_correct
+    passThrough: 0
+  - id: p3b_wrong
+    speakerId: 
+    text: 
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: 
+    branches: []
+    choices: []
+    passThrough: 1
+  - id: p3b_correct
+    speakerId: 
+    text: "\uD655\uC778\uD55C \uD30C\uD3B8\uC5D0\uC11C\uB294 \uC5D0\uB4DC\uC6CC\uB4DC \uACBD\uC758 \uC9C0\uBB38\uB9CC \uB4DC\uB7EC\uB0AC\uB2E4. \uC774 \uD754\uC801\uC740 \uADF8\uC758 \uC9C1\uC811 \uC811\uCD09\uC744 \uB4B7\uBC1B\uCE68\uD55C\uB2E4. \uB2E4\uB978 \uB2E8\uC11C\uC640 \uB9DE\uCDB0\uBD10\uC57C\uACA0\uC5B4."
+    background: {fileID: 0}
+    onEnter:
+      giveClueIds: []
+      setFlags: []
+      letterEvent: 0
+      endingId: 
+      nextDialogueId: 
+    nextId: 
+    branches: []
+    choices: []
+    passThrough: 0

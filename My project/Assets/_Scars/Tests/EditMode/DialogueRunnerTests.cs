@@ -459,5 +459,108 @@ namespace Scars.Tests
             Assert.AreEqual(LetterState.Destroyed, state.Letter);
             Assert.IsFalse(state.Clues.Has("letter"));
         }
+
+
+        // ── 갈래·지나가는 노드·시작 대사 지정 ──
+
+        [Test]
+        public void Branches_FirstMetConditionWins_ElseNextId()
+        {
+            var gate = Node("gate", "else");
+            gate.branches.Add(new DialogueBranch { condition = new Condition { requiredFlags = new[] { "h01" } }, nextId = "e1" });
+            gate.branches.Add(new DialogueBranch { condition = new Condition { requiredFlags = new[] { "h08" } }, nextId = "truth" });
+            var dialogue = MakeDialogue("gate", gate, Node("e1"), Node("truth"), Node("else"));
+
+            var state = new GameState();
+            state.SetFlag("h08");
+            var r = Run(dialogue, state);
+            r.Advance();
+            Assert.AreEqual("truth", r.Current.id);
+
+            r = Run(dialogue, new GameState());
+            r.Advance();
+            Assert.AreEqual("else", r.Current.id);
+        }
+
+        [Test]
+        public void PassThrough_AppliesOnEnterAndSkips()
+        {
+            var route = Node("route", "line");
+            route.passThrough = true;
+            route.onEnter.setFlags = new[] { "seen" };
+            var dialogue = MakeDialogue("start", Node("start", "route"), route, Node("line"));
+            var state = new GameState();
+            var r = Run(dialogue, state);
+
+            r.Advance();
+            Assert.AreEqual("line", r.Current.id);
+            Assert.IsTrue(state.HasFlag("seen"));
+        }
+
+        [Test]
+        public void PassThrough_AtStart_WithBranch()
+        {
+            var route = Node("route", "generic");
+            route.passThrough = true;
+            route.branches.Add(new DialogueBranch { condition = new Condition { requiredFlags = new[] { "h03" } }, nextId = "h03" });
+            var dialogue = MakeDialogue("route", route, Node("h03", "generic"), Node("generic"));
+            var state = new GameState();
+            state.SetFlag("h03");
+
+            Assert.AreEqual("h03", Run(dialogue, state).Current.id);
+            Assert.AreEqual("generic", Run(dialogue, new GameState()).Current.id);
+        }
+
+        [Test]
+        public void PassThrough_EmptyEnd_FinishesDialogue()
+        {
+            var end = Node("end");
+            end.passThrough = true;
+            var r = Run(MakeDialogue("end", end), new GameState());
+            Assert.IsTrue(r.IsFinished);
+        }
+
+        [Test]
+        public void PassThrough_StopsWhenItHasVisibleChoice()
+        {
+            var node = Node("pick", null, Choice("a"));
+            node.passThrough = true;
+            var r = Run(MakeDialogue("pick", node, Node("a")), new GameState());
+            Assert.AreEqual("pick", r.Current.id);
+        }
+
+        [Test]
+        public void PassThrough_Loop_EndsSafely()
+        {
+            var a = Node("a", "b");
+            a.passThrough = true;
+            var b = Node("b", "a");
+            b.passThrough = true;
+            var r = Run(MakeDialogue("a", a, b), new GameState());
+            Assert.IsTrue(r.IsFinished);
+        }
+
+        [Test]
+        public void PassThrough_NextDialogue_EndsWithNextId()
+        {
+            var to = Node("to");
+            to.passThrough = true;
+            to.onEnter.nextDialogueId = "dlg-next";
+            var r = Run(MakeDialogue("start", Node("start", "to"), to), new GameState());
+            r.Advance();
+            Assert.IsTrue(r.IsFinished);
+            Assert.AreEqual("dlg-next", r.NextDialogueId);
+        }
+
+        [Test]
+        public void Start_AtNode()
+        {
+            var dialogue = MakeDialogue("first", Node("first", "second"), Node("second"), Node("third"));
+            var r = new DialogueRunner();
+            r.Start(dialogue, new GameState(), "third");
+            Assert.AreEqual("third", r.Current.id);
+            r.Start(dialogue, new GameState(), null);
+            Assert.AreEqual("first", r.Current.id);
+        }
     }
 }

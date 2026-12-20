@@ -38,7 +38,10 @@ namespace Scars.Dialogue
 
         Sprite _background;
 
-        public void Start(DialogueData dialogue, GameState state)
+        public void Start(DialogueData dialogue, GameState state) { Start(dialogue, state, null); }
+
+        // startNodeId를 주면 그 대사부터 (예: 판별 답에 따른 반응 대사). 비우면 대화의 startNodeId
+        public void Start(DialogueData dialogue, GameState state, string startNodeId)
         {
             _state = state;
             Data = dialogue;
@@ -51,7 +54,7 @@ namespace Scars.Dialogue
                 foreach (var node in dialogue.nodes)
                     if (node != null && !string.IsNullOrEmpty(node.id) && !_nodes.ContainsKey(node.id))
                         _nodes.Add(node.id, node);
-            Enter(dialogue.startNodeId);
+            Enter(string.IsNullOrEmpty(startNodeId) ? dialogue.startNodeId : startNodeId);
         }
 
         // 조건을 만족하는 선택지만
@@ -64,12 +67,20 @@ namespace Scars.Dialogue
             return available;
         }
 
-        // 고를 선택지가 없을 때만 nextId로 넘어간다. nextId가 비면 대화가 끝난다
+        // 고를 선택지가 없을 때만 넘어간다: 조건이 맞는 첫 갈래, 없으면 nextId. 다음 대사가 없으면 대화가 끝난다
         public bool Advance()
         {
             if (Current == null || HasAvailableChoice()) return false;
-            Enter(Current.nextId);
+            Enter(NextOf(Current));
             return true;
+        }
+
+        string NextOf(DialogueNode node)
+        {
+            if (node.branches != null)
+                foreach (var branch in node.branches)
+                    if (branch != null && (branch.condition == null || branch.condition.IsMet(_state))) return branch.nextId;
+            return node.nextId;
         }
 
         // index는 AvailableChoices() 기준. 증거 제시 선택지는 Present로만 고른다
@@ -158,13 +169,20 @@ namespace Scars.Dialogue
             Enter(choice.nextId);
         }
 
-        // 없는 id면 대화가 끝난다
+        // 없는 id면 대화가 끝난다. passThrough 노드(갈림길·전환 표시)는 고를 선택지가 없으면 바로 지나간다
         void Enter(string nodeId)
         {
-            Current = null;
-            if (!string.IsNullOrEmpty(nodeId) && _nodes.TryGetValue(nodeId, out var found)) Current = found;
-            if (Current != null && Current.background != null) _background = Current.background;
-            if (Current != null) ApplyAndCheckEnding(Current.onEnter);
+            for (int guard = 0; guard < 64; guard++)
+            {
+                Current = null;
+                if (!string.IsNullOrEmpty(nodeId) && _nodes.TryGetValue(nodeId, out var found)) Current = found;
+                if (Current == null) return;
+                if (Current.background != null) _background = Current.background;
+                if (ApplyAndCheckEnding(Current.onEnter)) return;
+                if (!Current.passThrough || HasAvailableChoice()) return;
+                nodeId = NextOf(Current);
+            }
+            Current = null; // passThrough 노드끼리 도는 잘못된 데이터
         }
 
         bool ApplyAndCheckEnding(GameEffect effect)

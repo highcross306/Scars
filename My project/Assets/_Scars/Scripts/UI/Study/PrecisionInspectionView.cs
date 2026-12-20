@@ -14,6 +14,7 @@ namespace Scars.UI.Study
     public class PrecisionInspectionView : MonoBehaviour
     {
         const float DialDegreesNeeded = 120f;
+        const float StrokeNeeded = 260f;
 
         readonly InspectionSession _session = new InspectionSession();
         InspectableData _target;
@@ -30,6 +31,8 @@ namespace Scars.UI.Study
         Text _toolTrayTitle;
         RectTransform _stepArea;
         DialDrag _dial;
+        RectTransform _strokeArea;
+        Image _strokeLine;
         Image _dropHighlight;
 
         static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
@@ -51,7 +54,9 @@ namespace Scars.UI.Study
             if (target == null || flow == null) return;
             _target = target;
             _session.Begin(target, flow.State);
+            _completePlayed = _session.IsUpgraded;
             _dial.ResetTotal();
+            _strokeLine.color = Color.clear;
             _status.text = "";
             Refresh();
             _screen.Show();
@@ -97,6 +102,26 @@ namespace Scars.UI.Study
             UIKit.Stretch(dial.rectTransform);
             _dial = dial.gameObject.AddComponent<DialDrag>();
             _dial.Turned = OnDialTurned;
+
+            // 당김 궤적 (피아노 줄): 가운데에서 왼쪽(방 바깥쪽) 또는 오른쪽(방 안쪽)으로 끌어 당긴다
+            _strokeArea = UIKit.Rect("Stroke", artFrame.transform);
+            UIKit.Anchor(_strokeArea, 0.06f, 0.4f, 0.94f, 0.6f);
+            var track = UIKit.Image("Track", _strokeArea, (Sprite)null, new Color(0f, 0f, 0f, 0.45f), true);
+            UIKit.Stretch(track.rectTransform);
+            _strokeLine = UIKit.Image("Line", _strokeArea, (Sprite)null, Color.clear);
+            _strokeLine.raycastTarget = false;
+            var outside = UIKit.Text("Outside", _strokeArea, "← 방 바깥쪽", 19, ScarsPalette.Parchment, TextAnchor.MiddleLeft);
+            UIKit.Anchor(outside, 0.02f, 0f, 0.4f, 1f);
+            outside.raycastTarget = false;
+            var inside = UIKit.Text("Inside", _strokeArea, "방 안쪽 →", 19, ScarsPalette.Parchment, TextAnchor.MiddleRight);
+            UIKit.Anchor(inside, 0.6f, 0f, 0.98f, 1f);
+            inside.raycastTarget = false;
+            var knot = UIKit.Text("Knot", _strokeArea, "● 줄", 20, ScarsPalette.Gold, TextAnchor.MiddleCenter, true);
+            UIKit.Anchor(knot, 0.42f, 0f, 0.58f, 1f);
+            knot.raycastTarget = false;
+            var stroke = track.gameObject.AddComponent<StrokeDrag>();
+            stroke.Dragging = OnStrokeDragging;
+            stroke.Released = OnStrokeReleased;
 
             // 감식 기록지
             var paper = UIKit.Image("Record", frame.transform, ScarsArt.PanelPaper, Color.white);
@@ -161,6 +186,48 @@ namespace Scars.UI.Study
             AfterAction();
         }
 
+        void OnStrokeDragging(float dx)
+        {
+            if (!StrokeStepActive) return;
+            float width = Mathf.Min(Mathf.Abs(dx), 760f);
+            var rt = _strokeLine.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(dx >= 0f ? 0f : 1f, 0.5f);
+            rt.sizeDelta = new Vector2(width, 6f);
+            rt.anchoredPosition = Vector2.zero;
+            // 안쪽은 푸른 활성화, 바깥쪽은 붉은 경고선
+            _strokeLine.color = dx >= 0f ? new Color(0.45f, 0.7f, 1f, 0.95f) : new Color(0.9f, 0.2f, 0.2f, 0.95f);
+        }
+
+        void OnStrokeReleased(float dx)
+        {
+            if (!StrokeStepActive) return;
+            if (Mathf.Abs(dx) < StrokeNeeded)
+            {
+                _strokeLine.color = Color.clear;
+                _status.text = "줄을 끝까지 당겨 본다.";
+                return;
+            }
+            if (dx < 0f)
+            {
+                _status.text = string.IsNullOrEmpty(_target.stepFailMessage) ? "각도가 맞지 않는다." : _target.stepFailMessage;
+                return;
+            }
+            _session.ClickStep(CurrentStep);
+            _status.text = "줄이 지나간 홈의 각도와 맞아떨어진다.";
+            AfterAction();
+        }
+
+        bool StrokeStepActive
+        {
+            get
+            {
+                if (!_session.CanDeepInspect() || !_session.ItemReady || _session.StepsDone) return false;
+                var step = CurrentStep;
+                return step != null && step.StartsWith("drag");
+            }
+        }
+
         void OnStepButton(string step)
         {
             if (_session.ClickStep(step)) _status.text = "";
@@ -176,9 +243,30 @@ namespace Scars.UI.Study
                     bool truth = _session.Judge(answer);
                     _status.text = truth ? "판단을 기록했다." : "겉보기 해석으로 기록했다.";
                     Refresh();
+                    PlayReaction(_target.ReactionNodeFor(answer));
                 });
-            if (_session.IsUpgraded) _status.text = "감식 결과를 수첩에 기록했다.";
+            if (_session.IsUpgraded)
+            {
+                _status.text = "감식 결과를 수첩에 기록했다.";
+                // 판별 없이 끝나는 대상 (예: 비밀 서랍 → 편지 본문과 공개·은닉 선택)
+                if (_target.judgment == null && !_completePlayed)
+                {
+                    _completePlayed = true;
+                    PlayReaction(_target.completeNodeId);
+                }
+            }
             Refresh();
+        }
+
+        bool _completePlayed;
+
+        // 반응 대사가 있으면 감식 화면을 닫고 대화로 띄운다 (대화 중에는 조사 시간이 멈춘다)
+        void PlayReaction(string nodeId)
+        {
+            var flow = Flow;
+            if (flow == null || string.IsNullOrEmpty(nodeId) || string.IsNullOrEmpty(_target.reactionDialogueId)) return;
+            // 빈 반응(지나가는 노드)이면 바로 끝나므로 감식 화면은 그대로 둔다
+            if (flow.StartDialogueAt(_target.reactionDialogueId, nodeId) && flow.Dialogue != null) _screen.Hide();
         }
 
         string CurrentStep
@@ -199,12 +287,12 @@ namespace Scars.UI.Study
             var card = _session.IsUpgraded ? db.Find<ClueCardData>(_session.UpgradedClueId) : db.Find<ClueCardData>(_target.grantClueId);
             var baseCard = db.Find<ClueCardData>(_target.grantClueId);
 
-            _title.text = "정밀 감식  |  " + (baseCard != null ? baseCard.title : _target.Id);
+            _title.text = "정밀 감식  |  " + (baseCard != null ? baseCard.title : !string.IsNullOrEmpty(_target.title) ? _target.title : _target.Id);
             _art.sprite = card != null && card.image != null ? card.image : baseCard != null ? baseCard.image : null;
             _art.enabled = _art.sprite != null;
             _overlay.sprite = _target.resultOverlay;
             _overlay.enabled = _session.IsUpgraded && _target.resultOverlay != null;
-            _record.text = card != null ? card.description : "";
+            _record.text = card != null ? card.description : _target.observation ?? "";
 
             bool deep = _session.CanDeepInspect();
             _instruction.text = _session.IsUpgraded ? "감식을 마쳤다."
@@ -219,9 +307,11 @@ namespace Scars.UI.Study
 
             string step = deep && _session.ItemReady && !_session.StepsDone ? CurrentStep : null;
             bool dialStep = step != null && step.StartsWith("dial");
+            bool strokeStep = step != null && step.StartsWith("drag");
             _dial.gameObject.SetActive(dialStep);
+            _strokeArea.gameObject.SetActive(strokeStep);
             ClearStepButtons();
-            if (step != null && !dialStep) AddStepButton(step);
+            if (step != null && !dialStep && !strokeStep) AddStepButton(step);
         }
 
         void FillTools(GameFlow flow)

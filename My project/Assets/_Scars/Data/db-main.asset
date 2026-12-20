@@ -55,4 +55,28 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7b98e8f3bc7341afb007138ac03bd6b6, type: 2}
   - {fileID: 11400000, guid: 0ea0e2bec3c44d73b817367bdcdca434, type: 2}
   - {fileID: 11400000, guid: a4444d6ff4fa49f1a945745808619f49, type: 2}
+  - {fileID: 11400000, guid: 916097440fc34ae891352004d9736437, type: 2}
+  - {fileID: 11400000, guid: db60c651d555421f8d7bd9b9caba2f75, type: 2}
+  - {fileID: 11400000, guid: 9249a7c2a15647e2820dd75791f33203, type: 2}
+  - {fileID: 11400000, guid: e972199b03904fe8ba6e880802fc36d3, type: 2}
+  - {fileID: 11400000, guid: f8361648de4642a68e2e31744a919590, type: 2}
+  - {fileID: 11400000, guid: 3635e477d91649d0b4ccad40b42677fb, type: 2}
+  - {fileID: 11400000, guid: 6bc337b55241476fb4eacdfe78bac9e2, type: 2}
+  - {fileID: 11400000, guid: f71b86a66d284f3b8e1470c3ff868299, type: 2}
+  - {fileID: 11400000, guid: db6771cfbfbe4e34b52a8f53650246f4, type: 2}
+  - {fileID: 11400000, guid: b194854ac11643979c2677c3fcbc301c, type: 2}
+  - {fileID: 11400000, guid: 41dbf95061f6417fb99c68d208efed8e, type: 2}
+  - {fileID: 11400000, guid: bdb2ce18d3174666a14d882ea7e65caa, type: 2}
+  - {fileID: 11400000, guid: e4f193b419e84c66ad3513029f4e71ee, type: 2}
+  - {fileID: 11400000, guid: 68ca3a8666c944ef880ab010310fab1e, type: 2}
+  - {fileID: 11400000, guid: 7287726efefd41bcb495bff04a6a287b, type: 2}
+  - {fileID: 11400000, guid: fb4f94ae552c419aba25d55b561a0aa5, type: 2}
+  - {fileID: 11400000, guid: ac1e0ac0b0364841807e9e08e4b89e3b, type: 2}
+  - {fileID: 11400000, guid: 5a4220ef11c64d879b4665931b87abba, type: 2}
+  - {fileID: 11400000, guid: 8ba03c6633f84fe781f868450d67cc4d, type: 2}
+  - {fileID: 11400000, guid: 08c79fb70adf4a7294539719bdf44748, type: 2}
+  - {fileID: 11400000, guid: 26c7bfc2e89c4e6a9190c9577f749331, type: 2}
+  - {fileID: 11400000, guid: 9385ef8866f445e4865a2e68bcccaf75, type: 2}
+  - {fileID: 11400000, guid: 171047d1782e4032a29ff0217299fa71, type: 2}
+  - {fileID: 11400000, guid: 78c9a6de64604ba5a1c218b9a6583f1a, type: 2}
   letterClueId: clue-letter-roy

@@ -35,24 +35,27 @@ EndingData,E1,엔딩 1,ending-1-revenge,6102b34cbfa14c72869ba3b0e518936b,MAPPED_
 EndingData,E2,엔딩 2,ending-2-labyrinth,7b98e8f3bc7341afb007138ac03bd6b6,MAPPED_EXISTS,
 EndingData,E3,엔딩 3,ending-3-deal,0ea0e2bec3c44d73b817367bdcdca434,MAPPED_EXISTS,
 EndingData,E4,엔딩 4,ending-4-defeat,a4444d6ff4fa49f1a945745808619f49,MAPPED_EXISTS,
-DialogueData,SCARS_P1_BRIEF,"탐정 사무소는 텍스트 의뢰, 조작 공간 아님",dlg-p1-brief,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P2_ARTHUR,복도에서 아서와 대면,dlg-p2-arthur,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P2_ROY,닥터 로이 면담과 지문 검출 시약,dlg-p2-roy,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P3_BOTTLE,지문 판별 2선택지,dlg-p3-bottle,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P3_WIRE,피아노 줄 방향 맞추기 - 대사보다 조사 UI,dlg-p3-wire,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P3_SAFE,금고 윤활유 판별,dlg-p3-safe,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P3_WILL,유언장 판별 - 증거 결론이 두 가지인 고유 기믹,dlg-p3-will,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P3_LETTER,의사의 편지와 공개/은닉 선택,dlg-p3-letter,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P3_TIMEOUT,07:00 만료 사건,dlg-p3-timeout,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P3_TIMER_WARNING,서재 진입 직전 경감 최후통첩,dlg-p3-timer-warning,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P5_GATE,복도 대면 및 가설 분기,dlg-p5-gate,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P5_END1,엔딩 1 오판 경로,dlg-p5-end1,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P5_END2,엔딩 2 모순/불완전 가설 경로,dlg-p5-end2,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P5_TRUTH_GATE,진실 가설 후 E3/E4 갈림,dlg-p5-truth-gate,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P5_END3,엔딩3 독대 및 거래 포기 복귀,dlg-p5-end3,,MAPPED_TO_CREATE,
-DialogueData,SCARS_P5_END4,진실 공개: 윤활유→자해→편지→로이 증언,dlg-p5-end4,,MAPPED_TO_CREATE,
-PhaseData,PHASE_1,Phase 1,phase-1-office,,MAPPED_TO_CREATE,
-PhaseData,PHASE_2,Phase 2,phase-2-corridor,,MAPPED_TO_CREATE,
-PhaseData,PHASE_3,Phase 3,phase-3-study,,MAPPED_TO_CREATE,
-PhaseData,PHASE_4,Phase 4,phase-4-hypothesis,,MAPPED_TO_CREATE,
-PhaseData,PHASE_5,Phase 5,phase-5-confrontation,,MAPPED_TO_CREATE,
+DialogueData,SCARS_P1_BRIEF,"탐정 사무소는 텍스트 의뢰, 조작 공간 아님",dlg-p1-brief,916097440fc34ae891352004d9736437,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P2_ARTHUR,복도에서 아서와 대면,dlg-p2-arthur,db60c651d555421f8d7bd9b9caba2f75,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P2_ROY,닥터 로이 면담과 지문 검출 시약,dlg-p2-roy,9249a7c2a15647e2820dd75791f33203,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P3_BOTTLE,지문 판별 2선택지,dlg-p3-bottle,e972199b03904fe8ba6e880802fc36d3,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P3_WIRE,피아노 줄 방향 맞추기 - 대사보다 조사 UI,dlg-p3-wire,f8361648de4642a68e2e31744a919590,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P3_SAFE,금고 윤활유 판별,dlg-p3-safe,3635e477d91649d0b4ccad40b42677fb,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P3_WILL,유언장 판별 - 증거 결론이 두 가지인 고유 기믹,dlg-p3-will,6bc337b55241476fb4eacdfe78bac9e2,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P3_LETTER,의사의 편지와 공개/은닉 선택,dlg-p3-letter,f71b86a66d284f3b8e1470c3ff868299,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P3_TIMEOUT,07:00 만료 사건,dlg-p3-timeout,db6771cfbfbe4e34b52a8f53650246f4,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P3_TIMER_WARNING,서재 진입 직전 경감 최후통첩,dlg-p3-timer-warning,b194854ac11643979c2677c3fcbc301c,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P5_GATE,복도 대면 및 가설 분기,dlg-p5-gate,41dbf95061f6417fb99c68d208efed8e,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P5_END1,엔딩 1 오판 경로,dlg-p5-end1,bdb2ce18d3174666a14d882ea7e65caa,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P5_END2,엔딩 2 모순/불완전 가설 경로,dlg-p5-end2,e4f193b419e84c66ad3513029f4e71ee,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P5_TRUTH_GATE,진실 가설 후 E3/E4 갈림,dlg-p5-truth-gate,68ca3a8666c944ef880ab010310fab1e,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P5_END3,엔딩3 독대 및 거래 포기 복귀,dlg-p5-end3,7287726efefd41bcb495bff04a6a287b,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+DialogueData,SCARS_P5_END4,진실 공개: 윤활유→자해→편지→로이 증언,dlg-p5-end4,fb4f94ae552c419aba25d55b561a0aa5,MAPPED_EXISTS,검토 패킷 패치 21개·신규 노드 6개 반영 (S-01~06 팀 승인 전 제안 문구)
+PhaseData,PHASE_1,Phase 1,phase-1-office,ac1e0ac0b0364841807e9e08e4b89e3b,MAPPED_EXISTS,
+PhaseData,PHASE_2,Phase 2,phase-2-corridor,5a4220ef11c64d879b4665931b87abba,MAPPED_EXISTS,
+PhaseData,PHASE_3,Phase 3,phase-3-study,8ba03c6633f84fe781f868450d67cc4d,MAPPED_EXISTS,
+PhaseData,PHASE_4,Phase 4,phase-4-hypothesis,08c79fb70adf4a7294539719bdf44748,MAPPED_EXISTS,
+PhaseData,PHASE_5,Phase 5,phase-5-confrontation,26c7bfc2e89c4e6a9190c9577f749331,MAPPED_EXISTS,
+QuizData,,약병 지문 판별 (p3b_01),quiz-vial-owner,9385ef8866f445e4865a2e68bcccaf75,MAPPED_EXISTS,"FINAL 판별 질문, 보기 문구는 대사 원문"
+QuizData,,금고 윤활유 판별 (p3safe_01),quiz-safe-state,171047d1782e4032a29ff0217299fa71,MAPPED_EXISTS,"FINAL 판별 질문, 보기 문구는 대사 원문"
+QuizData,,유언장 잔해 해석 (p3will_01),quiz-will-reading,78c9a6de64604ba5a1c218b9a6583f1a,MAPPED_EXISTS,"FINAL 판별 질문, 보기 문구는 대사 원문"

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Scars.UI
 {
-    // 가설 슬롯 하나 ([행위자] · [수단] · [동기]). 카드를 놓으면 들어가고, 우클릭하면 손패로 돌아간다
+    // 가설 슬롯 하나 ([행위자] · [수단] · [동기]). 카드를 놓으면 들어가고, 채워진 슬롯을 클릭(좌·우)하면 손패로 돌아간다
     public class HypothesisSlotView : MonoBehaviour, IDropHandler, IPointerClickHandler, IRightClickTarget
     {
         [SerializeField] HypothesisSlot slot;
@@ -49,7 +49,9 @@ namespace Scars.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData.button == PointerEventData.InputButton.Right) _board.RemoveCard(slot);
+            // 좌클릭·우클릭 모두 해제 (UI04: 슬롯 클릭으로 카드 빼기)
+            if (eventData.button == PointerEventData.InputButton.Left || eventData.button == PointerEventData.InputButton.Right)
+                _board.RemoveCard(slot);
         }
     }
 }
