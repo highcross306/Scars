@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fec85120e80aa8d4595c28687a89e65b, type: 3}
+  m_Name: ending-3-deal
+  m_EditorClassIdentifier: 
+  id: ending-3-deal
+  title: "\uC0AC\uC801 \uAC70\uB798"
+  epilogue:
+  - "\uBA87 \uC8FC \uB4A4, \uD544\uC0AC\uBCF8 \uD55C \uAD8C\uC758 \uB9E4\uAC01\uC774 \uC131\uC0AC\uB418\uACE0 \uD0D0\uC815\uC5D0\uAC8C \uC2E4\uC81C \uBC1B\uC740 \uB300\uAE08\uC758 40%\uAC00 \uC9C0\uAE09\uB41C\uB2E4. \uD0D0\uC815\uC740 \uB3C8\uC744 \uC5BB\uC5C8\uC9C0\uB9CC \uB85C\uC774\uC758 \uC99D\uC5B8\uACFC \uC7AC\uC0B0\uC5D0 \uAD00\uD55C \uD6C4\uC18D \uC870\uC0AC\uC758 \uC704\uD5D8\uC744 \uC548\uACE0 \uC0B4\uC544\uAC04\uB2E4. \uB300\uD559 \uAE30\uBD80 \uC870\uD56D\uC758 \uD6A8\uB825\uC774 \uC790\uB3D9 \uC18C\uBA78\uD55C \uAC83\uC740 \uC544\uB2C8\uB2E4."

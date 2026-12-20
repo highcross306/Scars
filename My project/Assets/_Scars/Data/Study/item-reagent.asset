@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: item-reagent
   kind: 1
-  title: "\uAC10\uC2DD \uC2DC\uC57D"
+  title: "\uAC10\uC2DD\uC6A9 \uC2DC\uC57D"
   description: "\uC720\uB9AC\uB098 \uAE08\uC18D \uD45C\uBA74\uC5D0 \uBC14\uB974\uBA74 \uC7A0\uC7AC \uC9C0\uBB38\uC744 \uB4DC\uB7EC\uB0B8\uB2E4."
   image: {fileID: 0}
