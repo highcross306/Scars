@@ -11,127 +11,52 @@ using UnityEngine.UI;
 namespace Scars.UI
 {
     // 사건 수첩 (Tab, UI03 디자인). 열고 닫기는 ScreenStack이 부른다 (InputRouter 칸에 넣는다)
-    // 씬에 놓인 자리 표시 패널을 처음 열 때 차지해 화면을 코드로 만든다
+    // 배치·그림·글꼴은 프리팹 Prefabs/UI/NotebookView에서 고친다 (씬 3곳이 같은 프리팹을 쓴다)
     // 왼쪽 '증거 색인'(얻은 순서 + 이 장소의 미확인 단서 칸 + 도구), 오른쪽 선택한 증거의 상세
     public class NotebookView : MonoBehaviour, IScreen
     {
-        const int SortingOrder = 30;
-
         public bool CanClose => true;
 
         public string PauseReason => "journal";
 
-        bool _built;
-        RectTransform _index;
-        Text _evidenceNo;
-        Text _title;
-        Image _art;
-        GameObject _artTemporary;
-        Text _facts;
-        Text _findings;
-        Text _questions;
-        Button _questionsButton;
+        // 화면은 프리팹(Prefabs/UI/NotebookView)에서 꾸민다. 코드는 칸을 채우고 버튼을 잇기만 한다
+        [SerializeField] Button closeButton;
+        [SerializeField] RectTransform index;
+        [Tooltip("증거 색인 한 줄 (Templates 아래 꺼진 칸). 얻은 단서마다 복제한다")]
+        [SerializeField] Button indexEntryTemplate;
+        [Tooltip("증거 색인의 '도구' 제목 줄")]
+        [SerializeField] Text indexHeadingTemplate;
+        [SerializeField] GameObject detail;
+        [SerializeField] Text empty;
+        [SerializeField] Text evidenceNo;
+        [SerializeField] Text title;
+        [SerializeField] Image art;
+        [SerializeField] GameObject artTemporary;
+        [SerializeField] Text facts;
+        [SerializeField] Text findings;
+        [Tooltip("정밀 감식 전 단서는 눌러서 바로 정밀 감식 화면으로 간다")]
+        [SerializeField] Button questionsButton;
+        [SerializeField] Text questions;
         InspectableData _deepTarget;
         readonly InspectionSession _session = new InspectionSession();
-        GameObject _detail;
-        Text _empty;
         string _selected;
 
         static GameFlow Flow => GameSession.Flow;
 
+        void Awake()
+        {
+            closeButton.onClick.AddListener(CloseSelf);
+            questionsButton.onClick.AddListener(StartDeepInspection);
+            questionsButton.interactable = false;
+        }
+
         public void Open()
         {
             gameObject.SetActive(true);
-            if (!_built) Build();
             Refresh();
         }
 
         public void Close() { gameObject.SetActive(false); }
-
-        void Build()
-        {
-            _built = true;
-            var root = UIKit.ClaimPlaceholder(gameObject, SortingOrder);
-            UIKit.Dimmer(root, 0.72f);
-
-            var frame = UIKit.Image("Frame", root, ScarsArt.PanelDark, Color.white, true);
-            UIKit.Anchor(frame, 0.05f, 0.05f, 0.95f, 0.95f);
-
-            var header = UIKit.Text("Header", frame.transform, "사건 수첩", 34, ScarsPalette.Gold, TextAnchor.MiddleLeft, true);
-            UIKit.Anchor(header, 0.03f, 0.89f, 0.7f, 0.97f);
-            var close = UIKit.Button("Close", frame.transform, "닫기 [Tab]", () => CloseSelf(), 20);
-            UIKit.Anchor(close, 0.86f, 0.9f, 0.97f, 0.96f);
-            UIKit.AddIcon(close, ScarsArt.IconClose, 26f);
-
-            // 왼쪽: 증거 색인
-            var left = UIKit.Rect("IndexColumn", frame.transform);
-            UIKit.Anchor(left, 0.03f, 0.12f, 0.29f, 0.87f);
-            var leftTitle = UIKit.Text("IndexTitle", left, "증거 색인", 24, ScarsPalette.Gold, TextAnchor.MiddleLeft, true);
-            UIKit.Anchor(leftTitle, 0f, 0.93f, 1f, 1f);
-            _index = UIKit.Rect("IndexList", left);
-            UIKit.Anchor(_index, 0f, 0f, 1f, 0.92f);
-            UIKit.VerticalList(_index, 6f).childAlignment = TextAnchor.UpperLeft;
-
-            // 오른쪽: 증거 상세 (종이)
-            var paper = UIKit.Image("Detail", frame.transform, ScarsArt.PanelPaper, Color.white, true);
-            UIKit.Anchor(paper, 0.31f, 0.12f, 0.97f, 0.87f);
-            _detail = new GameObject("Content", typeof(RectTransform));
-            _detail.transform.SetParent(paper.transform, false);
-            UIKit.Stretch((RectTransform)_detail.transform);
-            var d = _detail.transform;
-
-            _evidenceNo = UIKit.Text("EvidenceNo", d, "", 20, ScarsPalette.InkFaint, TextAnchor.MiddleLeft, true);
-            UIKit.Anchor(_evidenceNo, 0.05f, 0.88f, 0.4f, 0.95f);
-            _title = UIKit.Text("Title", d, "", 34, ScarsPalette.Ink, TextAnchor.MiddleLeft, true);
-            UIKit.Anchor(_title, 0.05f, 0.78f, 0.95f, 0.89f);
-
-            var artFrame = UIKit.Image("ArtFrame", d, (Sprite)null, new Color(0f, 0f, 0f, 0.18f));
-            UIKit.Anchor(artFrame, 0.05f, 0.08f, 0.46f, 0.76f);
-            _art = UIKit.Image("Art", artFrame.transform, (Sprite)null, Color.white);
-            _art.preserveAspect = true;
-            _artTemporary = UIKit.TemporaryLabel(_art);
-            UIKit.Stretch(_art.rectTransform, 10f, 10f);
-
-            _facts = Section(d, "발견된 사실", 0.52f, 0.76f);
-            _findings = Section(d, "감식 결과", 0.52f, 0.47f);
-            _questions = Section(d, "미해결 질문", 0.52f, 0.25f);
-            // 정밀 감식을 아직 안 한 단서는 미해결 질문을 눌러 바로 정밀 감식 화면으로 간다
-            _questions.raycastTarget = true;
-            _questionsButton = _questions.gameObject.AddComponent<Button>();
-            _questionsButton.targetGraphic = _questions;
-            var nav = _questionsButton.navigation;
-            nav.mode = Navigation.Mode.None;
-            _questionsButton.navigation = nav;
-            var colors = _questionsButton.colors;
-            colors.highlightedColor = new Color(1.25f, 1.1f, 0.9f, 1f);
-            colors.pressedColor = new Color(0.8f, 0.7f, 0.6f, 1f);
-            colors.disabledColor = Color.white;   // 누를 수 없을 때도 글자는 그대로
-            _questionsButton.colors = colors;
-            _questionsButton.onClick.AddListener(StartDeepInspection);
-            _questionsButton.interactable = false;
-
-            _empty = UIKit.Text("Empty", paper.transform, "아직 기록한 증거가 없다.", 26, ScarsPalette.InkFaint, TextAnchor.MiddleCenter);
-            UIKit.Stretch(_empty.rectTransform, 40f, 40f);
-
-            // 아래: 미검증 가설 안내 + 키 안내
-            var note = UIKit.Text("Note", frame.transform, "미검증 가설 · 사건의 진실은 아직 밝혀지지 않았다.", 20,
-                ScarsPalette.Parchment, TextAnchor.MiddleLeft);
-            UIKit.Anchor(note, 0.03f, 0.03f, 0.7f, 0.1f);
-            var keys = UIKit.Text("Keys", frame.transform, "[Tab] 닫기    [C] 인물 일지    [ESC] 메뉴", 18,
-                ScarsPalette.Gold, TextAnchor.MiddleRight);
-            UIKit.Anchor(keys, 0.6f, 0.03f, 0.97f, 0.1f);
-        }
-
-        // 제목 줄 + 본문. top은 위쪽 비율, 아래 경계는 다음 칸까지
-        static Text Section(Transform parent, string heading, float x, float top)
-        {
-            float bottom = top - (top > 0.7f ? 0.29f : top > 0.4f ? 0.22f : 0.17f);
-            var head = UIKit.Text(heading, parent, heading, 21, ScarsPalette.Burgundy, TextAnchor.MiddleLeft, true);
-            UIKit.Anchor(head, x, top - 0.06f, 0.95f, top);
-            var body = UIKit.Text(heading + "Body", parent, "", 19, ScarsPalette.Ink, TextAnchor.UpperLeft);
-            UIKit.Anchor(body, x, bottom, 0.95f, top - 0.065f);
-            return body;
-        }
 
         void CloseSelf()
         {
@@ -142,7 +67,7 @@ namespace Scars.UI
 
         void Refresh()
         {
-            UIKit.DestroyChildren(_index);
+            UIKit.DestroyChildren(index);
             var flow = Flow;
             var db = flow != null ? flow.Database : null;
             var clues = new List<ClueCardData>();
@@ -174,8 +99,7 @@ namespace Scars.UI
 
             if (items.Count > 0)
             {
-                var head = UIKit.Text("ToolsTitle", _index, "도구", 22, ScarsPalette.Gold, TextAnchor.LowerLeft, true);
-                UIKit.Height(head, 46f);
+                Instantiate(indexHeadingTemplate, index).name = "ToolsTitle";
                 foreach (var item in items) IndexButton(item.Title, () => Select(item.Id, clues, item));
             }
 
@@ -186,17 +110,12 @@ namespace Scars.UI
             else ShowEmpty();
         }
 
-        // 버튼 그림 네 귀퉁이의 마름모 문양과 겹치지 않도록 글자는 왼쪽에서 띄운다
-        const float IndexTextInset = 46f;
-
         Button IndexButton(string label, System.Action onClick)
         {
-            var button = UIKit.Button("Entry", _index, label, onClick, 20);
-            var text = UIKit.LabelOf(button);
-            text.alignment = TextAnchor.MiddleLeft;
-            text.rectTransform.offsetMin = new Vector2(IndexTextInset, 4f);
-            text.rectTransform.offsetMax = new Vector2(-IndexTextInset * 0.6f, -4f);
-            UIKit.Height(button, 52f);
+            var button = Instantiate(indexEntryTemplate, index);
+            button.name = "Entry";
+            UIKit.LabelOf(button).text = label;
+            if (onClick != null) button.onClick.AddListener(() => onClick());
             return button;
         }
 
@@ -218,8 +137,8 @@ namespace Scars.UI
         void ShowEmpty()
         {
             _selected = null;
-            _detail.SetActive(false);
-            _empty.gameObject.SetActive(true);
+            detail.SetActive(false);
+            empty.gameObject.SetActive(true);
         }
 
         void Select(string id, List<ClueCardData> clues, ClueCardData item = null)
@@ -229,59 +148,59 @@ namespace Scars.UI
             var card = item != null ? item : db != null ? db.Find<ClueCardData>(id) : null;
             if (card == null) { ShowEmpty(); return; }
             _selected = card.Id;
-            _detail.SetActive(true);
-            _empty.gameObject.SetActive(false);
+            detail.SetActive(true);
+            empty.gameObject.SetActive(false);
 
             int no = clues.IndexOf(card);
-            _evidenceNo.text = card.Kind == ClueKind.Item ? "TOOL" : $"EVIDENCE {no + 1:00}";
-            _title.text = card.Title;
-            _art.sprite = card.Image;
-            _art.enabled = card.Image != null;
-            _artTemporary.SetActive(_art.enabled && card.ImageIsTemporary);
-            _facts.text = string.IsNullOrEmpty(card.Description) ? "—" : card.Description;
+            evidenceNo.text = card.Kind == ClueKind.Item ? "TOOL" : $"EVIDENCE {no + 1:00}";
+            title.text = card.Title;
+            art.sprite = card.Image;
+            art.enabled = card.Image != null;
+            artTemporary.SetActive(art.enabled && card.ImageIsTemporary);
+            facts.text = string.IsNullOrEmpty(card.Description) ? "—" : card.Description;
 
             var source = SourceOf(db, card.Id, out bool isUpgrade);
             _deepTarget = null;
             if (card.Kind == ClueKind.Item)
             {
-                _findings.text = "조사 도구. 정밀 감식 화면에서 끌어다 쓴다.";
-                _questions.text = "—";
+                findings.text = "조사 도구. 정밀 감식 화면에서 끌어다 쓴다.";
+                questions.text = "—";
             }
             else if (isUpgrade)
             {
-                _findings.text = "정밀 감식 완료.";
-                _questions.text = "—";
+                findings.text = "정밀 감식 완료.";
+                questions.text = "—";
             }
             else if (source != null && source.HasUpgrade)
             {
                 _session.Begin(source, flow.State);
                 if (_session.IsBaseCardKept)
                 {
-                    _findings.text = "판단을 마쳤다.";
-                    _questions.text = "—";
+                    findings.text = "판단을 마쳤다.";
+                    questions.text = "—";
                 }
                 else
                 {
-                    _findings.text = "아직 정밀 감식 전.";
+                    findings.text = "아직 정밀 감식 전.";
                     bool canGo = _session.CanDeepInspect() && Explore != null && StudyExploreView.CanInspectFromJournal;
                     if (canGo) _deepTarget = source;
-                    _questions.text = "겉으로 보이는 것이 전부일까? 더 살펴볼 여지가 있다."
+                    questions.text = "겉으로 보이는 것이 전부일까? 더 살펴볼 여지가 있다."
                         + (canGo ? "\n<b>▶ 눌러서 정밀 감식하기</b>" : "");
                 }
             }
             else
             {
-                _findings.text = "추가 감식 없음.";
-                _questions.text = "—";
+                findings.text = "추가 감식 없음.";
+                questions.text = "—";
             }
             // 미해결 질문은 정밀 감식으로 바로 갈 수 있을 때만 누를 수 있다
-            _questionsButton.interactable = _deepTarget != null;
+            questionsButton.interactable = _deepTarget != null;
 
             // 편지: 공식 증거로 등록했는지, 품속에 숨겼는지
             if (flow != null && card.Id == flow.State.LetterClueId)
             {
-                if (flow.State.Letter == LetterState.Hidden) _findings.text += "\n<b>품속에 숨겨 두었다. 공식 증거로 등록하지 않았다.</b>";
-                else if (flow.State.Letter == LetterState.Public) _findings.text += "\n공식 증거로 등록했다.";
+                if (flow.State.Letter == LetterState.Hidden) findings.text += "\n<b>품속에 숨겨 두었다. 공식 증거로 등록하지 않았다.</b>";
+                else if (flow.State.Letter == LetterState.Public) findings.text += "\n공식 증거로 등록했다.";
             }
         }
 
