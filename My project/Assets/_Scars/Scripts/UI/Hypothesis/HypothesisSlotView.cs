@@ -1,9 +1,10 @@
 using Scars.Controls;
 using Scars.Data;
 using Scars.Hypothesis;
-using UnityEngine;
+using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -13,7 +14,7 @@ namespace Scars.UI
         [SerializeField] HypothesisSlot slot;
         [SerializeField] Image background;
         [SerializeField] Image picture;
-        [SerializeField] Text cardLabel;
+        [SerializeField] TMP_Text cardLabel;
         [Tooltip("비어 있을 때 보일 글자")]
         [SerializeField] string emptyText = "";
 

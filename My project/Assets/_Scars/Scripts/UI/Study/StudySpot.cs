@@ -1,9 +1,10 @@
 using System;
 using Scars.Data;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI.Study
 {
@@ -47,7 +48,7 @@ namespace Scars.UI.Study
         GameObject _ring;
         RectTransform _ringRect;
         GameObject _tooltip;
-        Text _tooltipText;
+        TMP_Text _tooltipText;
         bool _hovering;
         bool _near;
         bool _hint;

@@ -1,8 +1,9 @@
 using Scars.Core;
 using Scars.Investigation;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI.Study
 {
@@ -13,8 +14,8 @@ namespace Scars.UI.Study
         // 화면은 프리팹(Prefabs/UI/StudyExplore 안 HUD/PocketWatch · Overlay)에서 꾸민다
         [SerializeField] GameObject body;
         [SerializeField] Image watch;
-        [SerializeField] Text timeText;
-        [SerializeField] Text stateLabel;
+        [SerializeField] TMP_Text timeText;
+        [SerializeField] TMP_Text stateLabel;
         [Tooltip("경고부터 붉게 맥동하는 화면 테두리 (그림은 실행 때 만든다)")]
         [SerializeField] Image edgeEffect;
         [Tooltip("위험 단계에서 점멸하는 비네팅 (그림은 실행 때 만든다)")]

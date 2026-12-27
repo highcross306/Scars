@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using Scars.Data;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -18,9 +19,9 @@ namespace Scars.UI
         static readonly Color PhotoBack = new Color32(34, 29, 29, 255);
 
         RectTransform _evidenceList;
-        Text _evidenceTitle;
-        Text _evidenceStatus;
-        Text _evidenceBody;
+        TMP_Text _evidenceTitle;
+        TMP_Text _evidenceStatus;
+        TMP_Text _evidenceBody;
         Image _evidenceImage;
         GameObject _evidenceTemporary;
         Button _closeButton;
@@ -44,12 +45,12 @@ namespace Scars.UI
             shell.transform.SetAsFirstSibling();
 
             // 제목 (프리팹의 Label을 옮겨 쓴다)
-            var title = r.Find("Label") != null ? r.Find("Label").GetComponent<Text>() : null;
+            var title = r.Find("Label") != null ? r.Find("Label").GetComponent<TMP_Text>() : null;
             if (title == null) title = UIKit.Text("Label", r, "", 35, ScarsPalette.Parchment);
             title.text = "殘痕    가설 보드  ·  HYPOTHESIS BOARD";
             title.fontSize = 35;
             title.color = ScarsPalette.Parchment;
-            title.alignment = TextAnchor.MiddleLeft;
+            title.alignment = UIKit.Align(TextAnchor.MiddleLeft);
             title.font = ScarsArt.Bold;
             Place(title.rectTransform, 123, 862, 1100, 64);
 
@@ -78,13 +79,13 @@ namespace Scars.UI
             {
                 Place(sentenceText.rectTransform, 598, 340, 1199, 58);
                 sentenceText.color = ScarsPalette.Parchment;
-                sentenceText.alignment = TextAnchor.MiddleCenter;
+                sentenceText.alignment = UIKit.Align(TextAnchor.MiddleCenter);
             }
             if (warningText != null)
             {
                 Place(warningText.rectTransform, 598, 302, 1199, 36);
                 warningText.color = ScarsPalette.Danger;
-                warningText.alignment = TextAnchor.MiddleCenter;
+                warningText.alignment = UIKit.Align(TextAnchor.MiddleCenter);
             }
             if (submitButton != null)
             {
@@ -189,7 +190,7 @@ namespace Scars.UI
                 var button = UIKit.Button("Evidence", _evidenceList, c.Title, () => ShowEvidence(c), 18);
                 button.image.color = EvidenceItem;
                 var label = UIKit.LabelOf(button);
-                label.alignment = TextAnchor.MiddleLeft;
+                label.alignment = UIKit.Align(TextAnchor.MiddleLeft);
                 label.rectTransform.offsetMin = new Vector2(16f, 4f);
                 UIKit.Height(button, 60f);
             }
@@ -236,7 +237,7 @@ namespace Scars.UI
             rt.sizeDelta = new Vector2(SlotWidth, 190f);
             var image = slot.GetComponent<Image>();
             if (image != null && skin != null && skin.SlotSprite != null) { image.sprite = skin.SlotSprite; Slice(image); }
-            foreach (var text in slot.GetComponentsInChildren<Text>(true))
+            foreach (var text in slot.GetComponentsInChildren<TMP_Text>(true))
             {
                 text.color = text.name == "Title" ? ScarsPalette.Burgundy : ScarsPalette.Ink;
                 text.font = text.name == "Title" ? ScarsArt.Bold : ScarsArt.Regular;
@@ -248,7 +249,7 @@ namespace Scars.UI
         {
             ((RectTransform)view.transform).sizeDelta = new Vector2(185f, 120f);
             foreach (var image in view.GetComponentsInChildren<Image>(true)) Slice(image);
-            foreach (var text in view.GetComponentsInChildren<Text>(true))
+            foreach (var text in view.GetComponentsInChildren<TMP_Text>(true))
             {
                 text.font = ScarsArt.Regular;
                 text.color = ScarsPalette.Ink;
@@ -263,7 +264,7 @@ namespace Scars.UI
         // 한글 글꼴 (이미 바꾼 슬롯 제목의 굵은 글꼴은 그대로)
         static void ApplyFont(Transform parent)
         {
-            foreach (var text in parent.GetComponentsInChildren<Text>(true))
+            foreach (var text in parent.GetComponentsInChildren<TMP_Text>(true))
                 if (text.font != ScarsArt.Bold) text.font = ScarsArt.Regular;
         }
 

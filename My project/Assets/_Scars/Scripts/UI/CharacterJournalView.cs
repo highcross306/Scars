@@ -3,8 +3,9 @@ using Scars.Controls;
 using Scars.Core;
 using Scars.Data;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -23,11 +24,11 @@ namespace Scars.UI
         [Tooltip("인물 목록 한 줄 견본 (Templates 아래 꺼진 칸). 자식 FaceFrame/Face에 얼굴 사진")]
         [SerializeField] Button entryTemplate;
         [SerializeField] GameObject detail;
-        [SerializeField] Text empty;
+        [SerializeField] TMP_Text empty;
         [SerializeField] Image portrait;
-        [SerializeField] Text nameText;
-        [SerializeField] Text role;
-        [SerializeField] Text body;
+        [SerializeField] TMP_Text nameText;
+        [SerializeField] TMP_Text role;
+        [SerializeField] TMP_Text body;
         string _selected;
 
         static GameFlow Flow => GameSession.Flow;

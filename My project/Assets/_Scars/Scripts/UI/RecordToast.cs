@@ -1,6 +1,7 @@
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -13,7 +14,7 @@ namespace Scars.UI
 
         static RecordToast _instance;
         CanvasGroup _group;
-        Text _text;
+        TMP_Text _text;
         float _left;
 
         public static void Show(string message)

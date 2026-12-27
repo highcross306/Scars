@@ -5,8 +5,9 @@ using Scars.Data;
 using Scars.Investigation;
 using Scars.UI.Kit;
 using Scars.UI.Study;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -25,18 +26,18 @@ namespace Scars.UI
         [Tooltip("증거 색인 한 줄 (Templates 아래 꺼진 칸). 얻은 단서마다 복제한다")]
         [SerializeField] Button indexEntryTemplate;
         [Tooltip("증거 색인의 '도구' 제목 줄")]
-        [SerializeField] Text indexHeadingTemplate;
+        [SerializeField] TMP_Text indexHeadingTemplate;
         [SerializeField] GameObject detail;
-        [SerializeField] Text empty;
-        [SerializeField] Text evidenceNo;
-        [SerializeField] Text title;
+        [SerializeField] TMP_Text empty;
+        [SerializeField] TMP_Text evidenceNo;
+        [SerializeField] TMP_Text title;
         [SerializeField] Image art;
         [SerializeField] GameObject artTemporary;
-        [SerializeField] Text facts;
-        [SerializeField] Text findings;
+        [SerializeField] TMP_Text facts;
+        [SerializeField] TMP_Text findings;
         [Tooltip("정밀 감식 전 단서는 눌러서 바로 정밀 감식 화면으로 간다")]
         [SerializeField] Button questionsButton;
-        [SerializeField] Text questions;
+        [SerializeField] TMP_Text questions;
         InspectableData _deepTarget;
         readonly InspectionSession _session = new InspectionSession();
         string _selected;

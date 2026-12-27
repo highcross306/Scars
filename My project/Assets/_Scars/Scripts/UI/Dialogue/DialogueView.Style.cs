@@ -1,7 +1,8 @@
 using Scars.Data;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -25,7 +26,7 @@ namespace Scars.UI
             {
                 lineText.font = ScarsArt.Regular;
                 lineText.color = ScarsPalette.Parchment;
-                lineText.lineSpacing = 1.2f;
+                lineText.lineSpacing = UIKit.LineSpacing(1.2f);
             }
             if (nextMarker != null) nextMarker.color = ScarsPalette.Gold;
 
@@ -73,7 +74,7 @@ namespace Scars.UI
                     portrait.transform.SetSiblingIndex(box.transform.GetSiblingIndex());
             }
 
-            foreach (var text in root.GetComponentsInChildren<Text>(true))
+            foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
                 if (text.font != ScarsArt.Bold) text.font = ScarsArt.Regular;
         }
 
@@ -108,7 +109,7 @@ namespace Scars.UI
         static readonly Vector2 ChoiceTextInset = new Vector2(40f, 6f);
 
         float _boxBaseHeight = -1f;
-        int _lineBaseFontSize;
+        float _lineBaseFontSize;
 
         void FitLine()
         {
@@ -133,7 +134,7 @@ namespace Scars.UI
             FitText(label, buttonRt, buttonRt.sizeDelta.y, ChoiceMaxHeight, label.fontSize, ChoiceMinFontSize);
         }
 
-        static void FitText(Text text, RectTransform container, float baseHeight, float maxHeight, int baseFontSize, int minFontSize)
+        static void FitText(TMP_Text text, RectTransform container, float baseHeight, float maxHeight, float baseFontSize, float minFontSize)
         {
             text.fontSize = baseFontSize;
             SetHeight(container, baseHeight);
@@ -160,18 +161,16 @@ namespace Scars.UI
             rt.sizeDelta = new Vector2(rt.sizeDelta.x, height);
         }
 
-        static float PreferredHeight(Text text, float width)
+        static float PreferredHeight(TMP_Text text, float width)
         {
-            var settings = text.GetGenerationSettings(new Vector2(width, 0f));
-            settings.verticalOverflow = VerticalWrapMode.Overflow;
-            return text.cachedTextGeneratorForLayout.GetPreferredHeight(text.text, settings) / text.pixelsPerUnit;
+            return text.GetPreferredValues(text.text, width, 0f).y;
         }
 
         // 선택지·증거 버튼: 9-slice + 글자색·글꼴
         static void StyleButton(LabelButton button, Color labelColor)
         {
             foreach (var image in button.GetComponentsInChildren<Image>(true)) Slice(image);
-            foreach (var text in button.GetComponentsInChildren<Text>(true))
+            foreach (var text in button.GetComponentsInChildren<TMP_Text>(true))
             {
                 text.font = ScarsArt.Regular;
                 text.color = labelColor;

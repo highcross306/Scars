@@ -2,7 +2,8 @@
     "name": "Scars.Editor",
     "rootNamespace": "Scars.Editor",
     "references": [
-        "Scars"
+        "Scars",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

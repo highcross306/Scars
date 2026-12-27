@@ -1,12 +1,13 @@
-using System.Collections;
 using System.Collections.Generic;
+using System.Collections;
 using Scars.Audio;
 using Scars.Core;
 using Scars.Data;
 using Scars.Investigation;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI.Study
 {
@@ -25,7 +26,7 @@ namespace Scars.UI.Study
         // 화면은 프리팹 Prefabs/UI/PrecisionInspection에서 꾸민다. 코드는 칸을 채우고 조작을 잇는다
         [SerializeField] CodeScreen screen;
         [SerializeField] JudgmentView judgment;
-        [SerializeField] Text title;
+        [SerializeField] TMP_Text title;
         [SerializeField] Image art;
         [SerializeField] GameObject artTemporary;
         [Tooltip("감식 결과 그림 (InspectableData.resultOverlay)")]
@@ -33,11 +34,11 @@ namespace Scars.UI.Study
         [Tooltip("도구 카드를 받는 원화 칸")]
         [SerializeField] CardDropTarget dropTarget;
         [SerializeField] Image dropHighlight;
-        [SerializeField] Text record;
-        [SerializeField] Text instruction;
-        [SerializeField] Text status;
+        [SerializeField] TMP_Text record;
+        [SerializeField] TMP_Text instruction;
+        [SerializeField] TMP_Text status;
         [SerializeField] RectTransform toolTray;
-        [SerializeField] Text toolTrayTitle;
+        [SerializeField] TMP_Text toolTrayTitle;
         [Tooltip("가진 카드 한 장 견본 (Templates 아래 꺼진 칸)")]
         [SerializeField] CardDragToken toolTemplate;
         [SerializeField] RectTransform stepArea;
@@ -47,9 +48,9 @@ namespace Scars.UI.Study
         [SerializeField] RectTransform strokeArea;
         [SerializeField] StrokeDrag strokeTrack;
         [SerializeField] Image strokeLine;
-        [SerializeField] Text strokeOutside;
-        [SerializeField] Text strokeInside;
-        [SerializeField] Text strokeKnot;
+        [SerializeField] TMP_Text strokeOutside;
+        [SerializeField] TMP_Text strokeInside;
+        [SerializeField] TMP_Text strokeKnot;
         [Tooltip("진행과 상관없는 확인 동작 (예: 피아노 줄 튕기기)")]
         [SerializeField] Button extra;
         [SerializeField] Button closeButton;
@@ -431,7 +432,7 @@ namespace Scars.UI.Study
                 var card = flow.Database.Find<ClueCardData>(id);
                 var token = Instantiate(toolTemplate, toolTray);
                 token.name = "Card_" + id;
-                token.GetComponentInChildren<Text>(true).text = card != null ? card.Title : id;
+                token.GetComponentInChildren<TMP_Text>(true).text = card != null ? card.Title : id;
                 token.CardId = id;
             }
         }

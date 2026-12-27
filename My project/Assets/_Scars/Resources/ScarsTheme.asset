@@ -33,5 +33,5 @@ MonoBehaviour:
   focusRing: {fileID: 21300000, guid: 74b8908d7d9e404eac09ef7f8919ea5c, type: 3}
   hintRing: {fileID: 21300000, guid: 45f638a85dc543aa8575e5cb585a499c, type: 3}
   dialHandle: {fileID: 21300000, guid: b7666c6ea4084c3c800459f70f44b067, type: 3}
-  regularFont: {fileID: 12800000, guid: db25202a01bc47bfa9c168344eee609d, type: 3}
-  boldFont: {fileID: 12800000, guid: c8e558b9f5b94bad85d9dbf59b68ebdc, type: 3}
+  regularFont: {fileID: 11400000, guid: 4ebfbcebe5d714a46911cde90fa0329d, type: 2}
+  boldFont: {fileID: 11400000, guid: ac9dabc49b81db945a758c04446e96c6, type: 2}

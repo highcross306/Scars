@@ -3,9 +3,10 @@ using Scars.Core;
 using Scars.Data;
 using Scars.Dialogue;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -21,9 +22,9 @@ namespace Scars.UI
         [SerializeField] Image box;
         [SerializeField] GameObject namePlate;
         [SerializeField] Image nameBackground;
-        [SerializeField] Text nameText;
-        [SerializeField] Text lineText;
-        [SerializeField] Text nextMarker;
+        [SerializeField] TMP_Text nameText;
+        [SerializeField] TMP_Text lineText;
+        [SerializeField] TMP_Text nextMarker;
         [Tooltip("화자 초상화 (CharacterProfileData.portrait). 없으면 꺼진다")]
         [SerializeField] Image portrait;
         [Tooltip("화면 아무 곳 클릭 = 다음 대사 (선택지가 없을 때)")]
@@ -35,12 +36,12 @@ namespace Scars.UI
 
         [Header("증거 제시")]
         [SerializeField] GameObject evidencePanel;
-        [SerializeField] Text evidenceTitle;
+        [SerializeField] TMP_Text evidenceTitle;
         [SerializeField] Transform evidenceList;
         [SerializeField] LabelButton evidencePrefab;
         [SerializeField] LabelButton presentButton;
         [SerializeField] LabelButton cancelButton;
-        [SerializeField] Text evidenceMessage;
+        [SerializeField] TMP_Text evidenceMessage;
 
         [Tooltip("공식 UI 그림·한글 글꼴로 꾸미고 초상화를 대사 상자 뒤로 내린다. 끄면 프리팹 그대로")]
         [SerializeField] bool useKitStyle = true;

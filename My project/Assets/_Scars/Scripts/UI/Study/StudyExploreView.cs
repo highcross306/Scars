@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using System;
 using Scars.Audio;
 using Scars.Clues;
 using Scars.Controls;
@@ -7,8 +7,9 @@ using Scars.Core;
 using Scars.Data;
 using Scars.Investigation;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI.Study
 {
@@ -29,16 +30,16 @@ namespace Scars.UI.Study
         [Tooltip("배경 그림 비율을 지키는 무대. 조사 원·문이 여기에 놓인다")]
         [SerializeField] RectTransform stage;
         [SerializeField] GameObject hud;
-        [SerializeField] Text location;
-        [SerializeField] Text count;
+        [SerializeField] TMP_Text location;
+        [SerializeField] TMP_Text count;
         [SerializeField] Button journalButton;
         [SerializeField] Button menuButton;
         [Header("관찰 카드")]
         [SerializeField] CodeScreen observation;
         [SerializeField] Button observationDimmer;
-        [SerializeField] Text obTitle;
-        [SerializeField] Text obBody;
-        [SerializeField] Text obStatus;
+        [SerializeField] TMP_Text obTitle;
+        [SerializeField] TMP_Text obBody;
+        [SerializeField] TMP_Text obStatus;
         [SerializeField] Image obImage;
         [SerializeField] GameObject obTemporary;
         [SerializeField] Button obDeep;

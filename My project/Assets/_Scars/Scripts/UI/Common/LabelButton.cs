@@ -1,6 +1,7 @@
 using System;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -9,11 +10,11 @@ namespace Scars.UI
     public class LabelButton : MonoBehaviour
     {
         [SerializeField] Image background;
-        [SerializeField] Text label;
+        [SerializeField] TMP_Text label;
 
         Action _onClick;
 
-        public Text Label => label;
+        public TMP_Text Label => label;
 
         void Awake()
         {

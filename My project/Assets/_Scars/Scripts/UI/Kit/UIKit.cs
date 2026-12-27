@@ -1,7 +1,8 @@
 using System;
-using UnityEngine;
+using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI.Kit
 {
@@ -75,23 +76,50 @@ namespace Scars.UI.Kit
             return back.gameObject;
         }
 
-        public static Text Text(string name, Transform parent, string value, int size, Color color,
+        // 글자 (TextMeshPro). 크기·정렬은 예전 uGUI Text와 같은 값으로 받는다
+        public static TMP_Text Text(string name, Transform parent, string value, int size, Color color,
             TextAnchor alignment = TextAnchor.MiddleLeft, bool bold = false)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
             go.transform.SetParent(parent, false);
-            var text = go.GetComponent<Text>();
+            var text = go.GetComponent<TextMeshProUGUI>();
             text.font = bold ? ScarsArt.Bold : ScarsArt.Regular;
             text.text = value;
             text.fontSize = size;
             text.color = color;
-            text.alignment = alignment;
-            text.supportRichText = true;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.lineSpacing = 1.15f;
+            text.alignment = Align(alignment);
+            text.richText = true;
+            text.enableWordWrapping = true;
+            text.overflowMode = TextOverflowModes.Truncate;
+            text.lineSpacing = LineSpacing(1.15f);
             text.raycastTarget = false;
             return text;
+        }
+
+        // uGUI 정렬(TextAnchor) → TMP 정렬
+        public static TextAlignmentOptions Align(TextAnchor anchor)
+        {
+            switch (anchor)
+            {
+                case TextAnchor.UpperLeft: return TextAlignmentOptions.TopLeft;
+                case TextAnchor.UpperCenter: return TextAlignmentOptions.Top;
+                case TextAnchor.UpperRight: return TextAlignmentOptions.TopRight;
+                case TextAnchor.MiddleLeft: return TextAlignmentOptions.Left;
+                case TextAnchor.MiddleCenter: return TextAlignmentOptions.Center;
+                case TextAnchor.MiddleRight: return TextAlignmentOptions.Right;
+                case TextAnchor.LowerLeft: return TextAlignmentOptions.BottomLeft;
+                case TextAnchor.LowerCenter: return TextAlignmentOptions.Bottom;
+                default: return TextAlignmentOptions.BottomRight;
+            }
+        }
+
+        // uGUI 줄 간격(줄 높이의 배수, 1 = 기본) → TMP 줄 간격(기본 줄 높이에 더하는 값, em의 1/100)
+        // 나눔명조의 줄 높이는 글자 크기의 약 1.16배라 배수를 그 높이에 곱해 더한다
+        public const float FontLineHeightEm = 1.16f;
+
+        public static float LineSpacing(float legacyMultiplier)
+        {
+            return (legacyMultiplier - 1f) * FontLineHeightEm * 100f;
         }
 
         // 공식 버튼 그림(보통·호버·누름·비활성)으로 그린 글자 버튼
@@ -135,9 +163,9 @@ namespace Scars.UI.Kit
             return icon;
         }
 
-        public static Text LabelOf(Button button)
+        public static TMP_Text LabelOf(Button button)
         {
-            return button != null ? button.GetComponentInChildren<Text>(true) : null;
+            return button != null ? button.GetComponentInChildren<TMP_Text>(true) : null;
         }
 
         // 부모를 꽉 채운다 (안쪽 여백 x, y)

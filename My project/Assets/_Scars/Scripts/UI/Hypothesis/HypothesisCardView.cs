@@ -1,7 +1,8 @@
 using Scars.Data;
-using UnityEngine;
+using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -12,7 +13,7 @@ namespace Scars.UI
         [SerializeField] Image background;
         [Tooltip("카드 그림 (HypothesisCardData.image). 그림이 없으면 꺼진다")]
         [SerializeField] Image picture;
-        [SerializeField] Text label;
+        [SerializeField] TMP_Text label;
 
         HypothesisBoardView _board;
         Transform _dragLayer;
@@ -62,7 +63,7 @@ namespace Scars.UI
     // 카드 그림·글자 채우기 (손패 카드와 슬롯이 같이 쓴다)
     static class CardVisual
     {
-        public static void Apply(HypothesisCardData card, Image picture, Text label)
+        public static void Apply(HypothesisCardData card, Image picture, TMP_Text label)
         {
             if (picture != null)
             {

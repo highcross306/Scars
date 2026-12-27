@@ -3,8 +3,9 @@ using Scars.Controls;
 using Scars.Core;
 using Scars.Data;
 using Scars.Hypothesis;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -22,11 +23,11 @@ namespace Scars.UI
         [SerializeField] HypothesisCardView cardPrefab;
         [Tooltip("끄는 동안 카드가 올라갈 곳 (손패 Layout 밖)")]
         [SerializeField] Transform dragLayer;
-        [SerializeField] Text sentenceText;
-        [SerializeField] Text warningText;
+        [SerializeField] TMP_Text sentenceText;
+        [SerializeField] TMP_Text warningText;
         [SerializeField] Button submitButton;
         [SerializeField] Image submitImage;
-        [SerializeField] Text submitLabel;
+        [SerializeField] TMP_Text submitLabel;
         [Tooltip("UI04 디자인 배치(왼쪽 증거 카드 목록 · 증거 상세 · 오른쪽 조립판)를 코드로 입힌다. 끄면 프리팹 배치 그대로")]
         [SerializeField] bool useUI04Layout = true;
 

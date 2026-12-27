@@ -3,6 +3,7 @@
     "rootNamespace": "Scars.Tests",
     "references": [
         "Scars",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -1,8 +1,9 @@
 using Scars.Core;
 using Scars.Data;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -20,10 +21,10 @@ namespace Scars.UI
         FlowBinding _binding;
         Canvas _canvas;
         CanvasGroup _group;
-        Text _heading;
-        Text _title;
-        Text _body;
-        Text _hint;
+        TMP_Text _heading;
+        TMP_Text _title;
+        TMP_Text _body;
+        TMP_Text _hint;
         GameObject _buttons;
         EndingData _ending;
         int _paragraph;

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace Scars.UI.Kit
@@ -41,8 +42,8 @@ namespace Scars.UI.Kit
         [SerializeField] Sprite dialHandle;
 
         [Header("글꼴 (나눔명조, OFL). 비우면 Unity 기본 글꼴")]
-        [SerializeField] Font regularFont;
-        [SerializeField] Font boldFont;
+        [SerializeField] TMP_FontAsset regularFont;
+        [SerializeField] TMP_FontAsset boldFont;
 
         public Sprite StudyBackground => studyBackground;
         public Sprite PanelDark => panelDark;
@@ -65,7 +66,7 @@ namespace Scars.UI.Kit
         public Sprite FocusRing => focusRing;
         public Sprite HintRing => hintRing;
         public Sprite DialHandle => dialHandle;
-        public Font RegularFont => regularFont;
-        public Font BoldFont => boldFont;
+        public TMP_FontAsset RegularFont => regularFont;
+        public TMP_FontAsset BoldFont => boldFont;
     }
 }

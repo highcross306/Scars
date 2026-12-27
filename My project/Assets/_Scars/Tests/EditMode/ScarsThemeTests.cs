@@ -1,3 +1,4 @@
+using TMPro;
 using NUnit.Framework;
 using Scars.UI.Kit;
 using UnityEngine;
@@ -14,7 +15,7 @@ namespace Scars.Tests
             Assert.IsNotNull(theme, "Resources/ScarsTheme.asset");
             foreach (var prop in typeof(ScarsTheme).GetProperties())
             {
-                if (prop.PropertyType != typeof(Sprite) && prop.PropertyType != typeof(Font)) continue;
+                if (prop.PropertyType != typeof(Sprite) && prop.PropertyType != typeof(TMP_FontAsset)) continue;
                 Assert.IsTrue((Object)prop.GetValue(theme) != null, "빈 칸: " + prop.Name);
             }
         }

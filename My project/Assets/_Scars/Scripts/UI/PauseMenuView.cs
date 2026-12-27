@@ -2,8 +2,9 @@ using Scars.Audio;
 using Scars.Controls;
 using Scars.Core;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI
 {
@@ -20,12 +21,12 @@ namespace Scars.UI
         [SerializeField] Button caseJournalButton;
         [SerializeField] Button characterJournalButton;
         [SerializeField] Button soundButton;
-        [SerializeField] Text soundLabel;
+        [SerializeField] TMP_Text soundLabel;
         [SerializeField] Button restartButton;
         [SerializeField] Button quitButton;
         [Header("확인 창")]
         [SerializeField] GameObject confirm;
-        [SerializeField] Text confirmText;
+        [SerializeField] TMP_Text confirmText;
         [SerializeField] Button yesButton;
         [SerializeField] Button noButton;
         System.Action _confirmAction;

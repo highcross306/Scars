@@ -1,9 +1,10 @@
-using System;
 using System.Collections.Generic;
+using System;
 using Scars.Data;
 using Scars.UI.Kit;
-using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
+using UnityEngine;
 
 namespace Scars.UI.Study
 {
@@ -14,7 +15,7 @@ namespace Scars.UI.Study
     {
         // 화면은 프리팹(Prefabs/UI/PrecisionInspection 안 JudgmentCanvas)에서 꾸민다
         [SerializeField] CodeScreen screen;
-        [SerializeField] Text question;
+        [SerializeField] TMP_Text question;
         [SerializeField] RectTransform options;
         [Tooltip("선택지 버튼 견본 (Templates 아래 꺼진 칸)")]
         [SerializeField] Button optionTemplate;

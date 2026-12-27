@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace Scars.UI.Kit
@@ -9,7 +10,6 @@ namespace Scars.UI.Kit
     {
         static ScarsTheme _theme;
         static bool _warned;
-        static Font _builtin;
 
         public static ScarsTheme Theme
         {
@@ -48,10 +48,9 @@ namespace Scars.UI.Kit
         public static Sprite HintRing => Theme != null ? Theme.HintRing : null;
         public static Sprite DialHandle => Theme != null ? Theme.DialHandle : null;
 
-        public static Font Regular => Theme != null && Theme.RegularFont != null ? Theme.RegularFont : Builtin;
-        public static Font Bold => Theme != null && Theme.BoldFont != null ? Theme.BoldFont : Builtin;
-
-        static Font Builtin => _builtin != null ? _builtin : _builtin = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        // 글꼴 (TMP 글꼴 에셋). 테마가 없으면 TMP 설정의 기본 글꼴
+        public static TMP_FontAsset Regular => Theme != null && Theme.RegularFont != null ? Theme.RegularFont : TMP_Settings.defaultFontAsset;
+        public static TMP_FontAsset Bold => Theme != null && Theme.BoldFont != null ? Theme.BoldFont : Regular;
     }
 
     // 승인된 서재 배경의 색: 차콜 · 버건디 · 청동/금색 · 양피지 (UI 기준 문서 SCARS_UI_BASELINE_20261104)
