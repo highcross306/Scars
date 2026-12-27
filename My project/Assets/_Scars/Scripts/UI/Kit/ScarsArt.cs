@@ -1,76 +1,57 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Scars.UI.Kit
 {
-    // 공식 에셋(드라이브 08_공식_에셋_CURRENT_20261104)과 한글 글꼴을 Resources에서 찾는다
-    // 그림은 Assets/_Scars/Resources/Official/…, UI 패키지에서 가져온 보조 그림은 Resources/UIPackage/…
+    // 화면 코드가 그림·글꼴을 받는 곳. 실제 그림은 테마 에셋(Resources/ScarsTheme, 인스펙터에서 바꿔 끼움)에 있다
+    // 공식 에셋(드라이브 08_공식_에셋_CURRENT_20261104) 원본은 Assets/_Scars/Art/Official, 보조 그림은 Art/UIPackage
+    // 칸이 비어 있으면 null (그림 없이 색만 쓴다)
     public static class ScarsArt
     {
-        // 서재 배경 (대화 배경은 DialogueData.background에 그림을 직접 넣는다)
-        public const string StudyBackground = "Official/Backgrounds/BG_Study_Approved_Current";
+        static ScarsTheme _theme;
+        static bool _warned;
+        static Font _builtin;
 
-        // 패널·버튼 (9-slice 테두리는 .meta에 들어 있다)
-        public const string PanelDark = "Official/UI/UI_Panel_Dark";
-        public const string PanelPaper = "Official/UI/UI_Panel_Paper";
-        public const string HudBar = "Official/UI/UI_HUD_Bar";
-        public const string ButtonNormal = "Official/UI/UI_Button_Normal";
-        public const string ButtonHover = "Official/UI/UI_Button_Hover";
-        public const string ButtonPressed = "Official/UI/UI_Button_Pressed";
-        public const string ButtonDisabled = "Official/UI/UI_Button_Disabled";
-        public const string ButtonDanger = "Official/UI/UI_Button_Danger";
-
-        // 회중시계 3단계
-        public const string TimerNormal = "Official/UI/UI_Timer_Normal";
-        public const string TimerWarning = "Official/UI/UI_Timer_Warning";
-        public const string TimerDanger = "Official/UI/UI_Timer_Danger";
-
-        // 버튼 아이콘 (UIKit.AddIcon)
-        public const string IconJournal = "Official/UI/ICO_Journal";
-        public const string IconClose = "Official/UI/ICO_Close";
-        public const string IconBack = "Official/UI/ICO_Back";
-        public const string IconPause = "Official/UI/ICO_Pause";
-        public const string IconAudio = "Official/UI/ICO_Audio";
-        // 비 소리 테스트 버튼 (공식 아이콘과 같은 선 굵기·금색으로 그린 임시 아이콘)
-        public const string IconRain = "Generated/ICO_Rain";
-
-        public const string FxFingerprint = "Official/Effects/FX_Fingerprint";
-        public const string FxComparisonWire = "Official/UI/FX_ComparisonWire";
-        public const string FxAngleMatch = "Official/UI/FX_AngleMatch";
-
-        // UI01 · UI02 패키지 보조 그림
-        public const string FocusRing = "UIPackage/UI_FocusRing";
-        public const string HintRing = "UIPackage/UI_HintRing";
-        public const string DialHandle = "UIPackage/UI_Dial_Handle";
-
-        const string RegularFontPath = "Fonts/NanumMyeongjo-Regular";
-        const string BoldFontPath = "Fonts/NanumMyeongjo-Bold";
-
-        static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
-        static Font _regular;
-        static Font _bold;
-
-        // 없으면 null (그림 없이 색만 쓴다)
-        public static Sprite Sprite(string path)
+        public static ScarsTheme Theme
         {
-            if (string.IsNullOrEmpty(path)) return null;
-            if (Sprites.TryGetValue(path, out var cached) && cached != null) return cached;
-            var sprite = Resources.Load<Sprite>(path);
-            if (sprite == null) Debug.LogWarning($"[Scars] 그림을 찾지 못했다: Resources/{path}");
-            Sprites[path] = sprite;
-            return sprite;
+            get
+            {
+                if (_theme != null) return _theme;
+                _theme = Resources.Load<ScarsTheme>(ScarsTheme.ResourcePath);
+                if (_theme == null && !_warned)
+                {
+                    _warned = true;
+                    Debug.LogWarning($"[Scars] UI 테마를 찾지 못했다: Resources/{ScarsTheme.ResourcePath} (그림 없이 색만, 기본 글꼴)");
+                }
+                return _theme;
+            }
         }
 
-        public static Font Regular => _regular != null ? _regular : _regular = LoadFont(RegularFontPath);
-        public static Font Bold => _bold != null ? _bold : _bold = LoadFont(BoldFontPath);
+        public static Sprite StudyBackground => Theme != null ? Theme.StudyBackground : null;
+        public static Sprite PanelDark => Theme != null ? Theme.PanelDark : null;
+        public static Sprite PanelPaper => Theme != null ? Theme.PanelPaper : null;
+        public static Sprite HudBar => Theme != null ? Theme.HudBar : null;
+        public static Sprite ButtonNormal => Theme != null ? Theme.ButtonNormal : null;
+        public static Sprite ButtonHover => Theme != null ? Theme.ButtonHover : null;
+        public static Sprite ButtonPressed => Theme != null ? Theme.ButtonPressed : null;
+        public static Sprite ButtonDisabled => Theme != null ? Theme.ButtonDisabled : null;
+        public static Sprite ButtonDanger => Theme != null ? Theme.ButtonDanger : null;
+        public static Sprite TimerNormal => Theme != null ? Theme.TimerNormal : null;
+        public static Sprite TimerWarning => Theme != null ? Theme.TimerWarning : null;
+        public static Sprite TimerDanger => Theme != null ? Theme.TimerDanger : null;
+        public static Sprite IconJournal => Theme != null ? Theme.IconJournal : null;
+        public static Sprite IconClose => Theme != null ? Theme.IconClose : null;
+        public static Sprite IconBack => Theme != null ? Theme.IconBack : null;
+        public static Sprite IconPause => Theme != null ? Theme.IconPause : null;
+        public static Sprite IconAudio => Theme != null ? Theme.IconAudio : null;
+        public static Sprite IconRain => Theme != null ? Theme.IconRain : null;
+        public static Sprite FocusRing => Theme != null ? Theme.FocusRing : null;
+        public static Sprite HintRing => Theme != null ? Theme.HintRing : null;
+        public static Sprite DialHandle => Theme != null ? Theme.DialHandle : null;
 
-        static Font LoadFont(string path)
-        {
-            var font = Resources.Load<Font>(path);
-            if (font != null) return font;
-            Debug.LogWarning($"[Scars] 글꼴을 찾지 못했다: Resources/{path} (기본 글꼴 사용)");
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        }
+        public static Font Regular => Theme != null && Theme.RegularFont != null ? Theme.RegularFont : Builtin;
+        public static Font Bold => Theme != null && Theme.BoldFont != null ? Theme.BoldFont : Builtin;
+
+        static Font Builtin => _builtin != null ? _builtin : _builtin = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
 
     // 승인된 서재 배경의 색: 차콜 · 버건디 · 청동/금색 · 양피지 (UI 기준 문서 SCARS_UI_BASELINE_20261104)

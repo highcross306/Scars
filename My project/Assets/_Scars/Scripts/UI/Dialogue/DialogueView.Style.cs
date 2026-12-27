@@ -34,7 +34,7 @@ namespace Scars.UI
                 var panel = evidencePanel.GetComponent<Image>();
                 if (panel != null)
                 {
-                    panel.sprite = ScarsArt.Sprite(ScarsArt.PanelDark);
+                    panel.sprite = ScarsArt.PanelDark;
                     panel.color = Color.white;
                     Slice(panel);
                 }

@@ -57,11 +57,6 @@ namespace Scars.UI.Kit
             return image;
         }
 
-        public static Image Image(string name, Transform parent, string spritePath, Color color, bool raycast = false)
-        {
-            return Image(name, parent, ScarsArt.Sprite(spritePath), color, raycast);
-        }
-
         // 그림 위 가운데에 작게 붙는 "임시 이미지" 표시 (반투명 검은 띠 + 글자). 처음에는 꺼져 있다
         public static GameObject TemporaryLabel(Image art)
         {
@@ -109,9 +104,9 @@ namespace Scars.UI.Kit
             button.transition = Selectable.Transition.SpriteSwap;
             button.spriteState = new SpriteState
             {
-                highlightedSprite = danger ? ScarsArt.Sprite(ScarsArt.ButtonDanger) : ScarsArt.Sprite(ScarsArt.ButtonHover),
-                pressedSprite = ScarsArt.Sprite(ScarsArt.ButtonPressed),
-                disabledSprite = ScarsArt.Sprite(ScarsArt.ButtonDisabled),
+                highlightedSprite = danger ? ScarsArt.ButtonDanger : ScarsArt.ButtonHover,
+                pressedSprite = ScarsArt.ButtonPressed,
+                disabledSprite = ScarsArt.ButtonDisabled,
             };
             var nav = button.navigation;
             nav.mode = Navigation.Mode.None;
@@ -125,10 +120,10 @@ namespace Scars.UI.Kit
         }
 
         // 버튼 글자 왼쪽에 공식 아이콘을 붙이고 글자를 그만큼 오른쪽으로 민다
-        public static Image AddIcon(Button button, string spritePath, float size = 30f)
+        public static Image AddIcon(Button button, Sprite sprite, float size = 30f)
         {
             if (button == null) return null;
-            var icon = Image("Icon", button.transform, spritePath, Color.white);
+            var icon = Image("Icon", button.transform, sprite, Color.white);
             icon.preserveAspect = true;
             var rt = icon.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);

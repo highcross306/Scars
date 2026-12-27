@@ -204,7 +204,7 @@ namespace Scars.UI.Study
             UIKit.Stretch(_stage);
             var fitter = _stage.gameObject.AddComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            var bgSprite = ScarsArt.Sprite(ScarsArt.StudyBackground);
+            var bgSprite = ScarsArt.StudyBackground;
             fitter.aspectRatio = bgSprite != null ? bgSprite.rect.width / bgSprite.rect.height : 16f / 9f;
             var background = UIKit.Image("Background", _stage, bgSprite, Color.white);
             UIKit.Stretch(background.rectTransform);

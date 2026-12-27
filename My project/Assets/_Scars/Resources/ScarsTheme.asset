@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d63db1c2841ad674898737d9bdbd3ee9, type: 3}
+  m_Name: ScarsTheme
+  m_EditorClassIdentifier: 
+  studyBackground: {fileID: 21300000, guid: deeec1c4c66b4f248e95879527efc5ce, type: 3}
+  panelDark: {fileID: 21300000, guid: 82383cfea3e545cd88e7592b20a1b146, type: 3}
+  panelPaper: {fileID: 21300000, guid: ccaeb17a16044e60a80649c64ed3148d, type: 3}
+  hudBar: {fileID: 21300000, guid: e2486b28d7d34344874bba86afb20544, type: 3}
+  buttonNormal: {fileID: 21300000, guid: 8e139db94fc34b3099895edea8353622, type: 3}
+  buttonHover: {fileID: 21300000, guid: 9f514a808de547b4af726e291cafdb9b, type: 3}
+  buttonPressed: {fileID: 21300000, guid: 8a875f7656c843859bc73f7d07af28d9, type: 3}
+  buttonDisabled: {fileID: 21300000, guid: 209cd75888bd4c83a44b69e1f9563f51, type: 3}
+  buttonDanger: {fileID: 21300000, guid: 6740bbcc0ede4ababec082ee126ce162, type: 3}
+  timerNormal: {fileID: 21300000, guid: a4a62eb67e02441a83d80a7fba607f1a, type: 3}
+  timerWarning: {fileID: 21300000, guid: 6697b6a9aa2642778a507ed272a786a2, type: 3}
+  timerDanger: {fileID: 21300000, guid: 1ffef7d33e4f41e288d676d939a65d8b, type: 3}
+  iconJournal: {fileID: 21300000, guid: 57ccbe943bfa447b9afc3d94553e2214, type: 3}
+  iconClose: {fileID: 21300000, guid: 06d26233b5e1465b99986719c346ab69, type: 3}
+  iconBack: {fileID: 21300000, guid: 66718b23de7249b297cf9aaf942debef, type: 3}
+  iconPause: {fileID: 21300000, guid: 0f5bc0ecbb9342f6b5f3812f3e7d7bb0, type: 3}
+  iconAudio: {fileID: 21300000, guid: 4cff6c1dbac049bbb66cf116868604c3, type: 3}
+  iconRain: {fileID: 21300000, guid: 735d49b5608c4ac4b24aab36c0d21b9c, type: 3}
+  focusRing: {fileID: 21300000, guid: 74b8908d7d9e404eac09ef7f8919ea5c, type: 3}
+  hintRing: {fileID: 21300000, guid: 45f638a85dc543aa8575e5cb585a499c, type: 3}
+  dialHandle: {fileID: 21300000, guid: b7666c6ea4084c3c800459f70f44b067, type: 3}
+  regularFont: {fileID: 12800000, guid: db25202a01bc47bfa9c168344eee609d, type: 3}
+  boldFont: {fileID: 12800000, guid: c8e558b9f5b94bad85d9dbf59b68ebdc, type: 3}

@@ -72,8 +72,8 @@ namespace Scars.UI.Study
             if (timer.Stage != _shownStage)
             {
                 _shownStage = timer.Stage;
-                _watch.sprite = ScarsArt.Sprite(timer.Stage == TimerStage.Danger ? ScarsArt.TimerDanger
-                    : timer.Stage == TimerStage.Warning ? ScarsArt.TimerWarning : ScarsArt.TimerNormal);
+                _watch.sprite = timer.Stage == TimerStage.Danger ? ScarsArt.TimerDanger
+                    : timer.Stage == TimerStage.Warning ? ScarsArt.TimerWarning : ScarsArt.TimerNormal;
                 _time.color = timer.Stage == TimerStage.Normal ? ScarsPalette.Parchment
                     : timer.Stage == TimerStage.Warning ? ScarsPalette.Gold : ScarsPalette.Danger;
             }

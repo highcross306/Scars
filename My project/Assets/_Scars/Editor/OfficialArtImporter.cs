@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace Scars.Editor
 {
-    // Resources/Official · Resources/UIPackage 아래 그림은 항상 Sprite (2D and UI)로 들인다
-    // (.meta가 빠지거나 다시 만들어져도 Resources.Load<Sprite>가 실패하지 않게)
+    // Art/Official · Art/UIPackage 아래 그림은 항상 Sprite (2D and UI)로 들인다
+    // (.meta가 빠지거나 다시 만들어져도 테마·데이터의 Sprite 연결이 끊기지 않게)
     public class OfficialArtImporter : AssetPostprocessor
     {
-        const string OfficialRoot = "Assets/_Scars/Resources/Official/";
-        const string PackageRoot = "Assets/_Scars/Resources/UIPackage/";
+        const string OfficialRoot = "Assets/_Scars/Art/Official/";
+        const string PackageRoot = "Assets/_Scars/Art/UIPackage/";
 
         void OnPreprocessTexture()
         {
