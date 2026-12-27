@@ -68,7 +68,7 @@ namespace Scars.UI.Study
             {
                 // 카드를 주지 않는 관찰 전용 대상(벽난로)은 단서 칸에 넣지 않는다
                 foreach (var s in spots)
-                    if (s != null && s.inspectable != null && !s.inspectable.IsObservationOnly) yield return s.inspectable;
+                    if (s != null && s.Inspectable != null && !s.Inspectable.IsObservationOnly) yield return s.Inspectable;
             }
         }
 
@@ -215,15 +215,15 @@ namespace Scars.UI.Study
             stayButton.onClick.AddListener(() => exitConfirm.Hide());
 
             _doorSpot = StudySpot.Create(stage, "Door", rt => Place(rt, door), "서재 나가기");
-            _doorSpot.CanInteract = () => CanInteract;
+            _doorSpot.SetInteractCondition(() => CanInteract);
             _doorSpot.Clicked += _ => exitConfirm.Show();
 
             foreach (var layout in spots)
             {
-                if (layout == null || layout.inspectable == null) continue;
-                var spot = StudySpot.CreateCircle(stage, "Spot_" + layout.inspectable.Id, rt => Place(rt, layout));
-                spot.Bind(layout.inspectable);
-                spot.CanInteract = () => CanInteract;
+                if (layout == null || layout.Inspectable == null) continue;
+                var spot = StudySpot.CreateCircle(stage, "Spot_" + layout.Inspectable.Id, rt => Place(rt, layout));
+                spot.Bind(layout.Inspectable);
+                spot.SetInteractCondition(() => CanInteract);
                 spot.Clicked += OnSpotClicked;
                 _spots.Add(spot);
             }
@@ -231,7 +231,7 @@ namespace Scars.UI.Study
 
         static void Place(RectTransform rt, StudySpotLayout layout)
         {
-            UIKit.AnchorPercent(rt, layout.centerX, layout.centerY, layout.width, layout.height);
+            UIKit.AnchorPercent(rt, layout.CenterX, layout.CenterY, layout.Width, layout.Height);
         }
 
         void OnSpotClicked(StudySpot spot)

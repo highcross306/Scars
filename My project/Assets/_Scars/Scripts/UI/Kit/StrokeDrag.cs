@@ -4,10 +4,10 @@ namespace Scars.UI.Kit
     public class StrokeDrag : UnityEngine.MonoBehaviour, UnityEngine.EventSystems.IBeginDragHandler,
         UnityEngine.EventSystems.IDragHandler, UnityEngine.EventSystems.IEndDragHandler
     {
-        public System.Action<float> Dragging;
-        public System.Action<float> Released;
+        public event System.Action<float> Dragging;
+        public event System.Action<float> Released;
         // 끌기 시작할 때 (줄 긁힘·솔질 소리)
-        public System.Action Began;
+        public event System.Action Began;
         UnityEngine.Vector2 _start;
 
         public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData eventData)

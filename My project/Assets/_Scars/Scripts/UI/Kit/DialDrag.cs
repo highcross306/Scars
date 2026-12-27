@@ -7,9 +7,10 @@ namespace Scars.UI.Kit
     // 마우스로 잡고 돌리는 다이얼 (UI02 ScarsSafeDialDrag와 같은 방식). 돌린 각도를 누적한다
     public class DialDrag : MonoBehaviour, IBeginDragHandler, IDragHandler
     {
-        public Action<float> Turned;
+        // 돌릴 때마다 (누적 각도)
+        public event Action<float> Turned;
         // 잡고 돌리기 시작할 때 (다이얼 소리)
-        public Action Began;
+        public event Action Began;
         public float TotalDegrees { get; private set; }
         float _lastAngle;
 

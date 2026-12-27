@@ -7,13 +7,15 @@ namespace Scars.Data
     [CreateAssetMenu(menuName = "Scars/Quiz")]
     public class QuizData : DataAsset
     {
-        [TextArea] public string question;
+        [TextArea] [SerializeField] string question;
 
         [Tooltip("칸마다 들어가야 할 값. 칸 수 = 길이")]
         [SerializeField] string[] solution = new string[0];
 
         [Tooltip("칸에 넣을 수 있는 값(모든 칸 공통). 비워 두면 아무 값이나 입력 가능")]
         [SerializeField] string[] options = new string[0];
+
+        public string Question { get => question; internal set => question = value; }
 
         public IReadOnlyList<string> Solution => solution;
 

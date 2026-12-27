@@ -23,7 +23,7 @@ namespace Scars.UI.Study
 
         void Awake()
         {
-            screen.CanCloseCheck = () => _canClose;
+            screen.SetCloseCondition(() => _canClose);
         }
 
         public void Ask(QuizData quiz, Action<string> answered)
@@ -31,7 +31,7 @@ namespace Scars.UI.Study
             if (quiz == null) return;
             _answered = answered;
             _canClose = false;
-            question.text = quiz.question;
+            question.text = quiz.Question;
             UIKit.DestroyChildren(options);
             foreach (var option in quiz.Options)
             {

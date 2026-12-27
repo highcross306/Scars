@@ -9,7 +9,10 @@ namespace Scars.Audio
     // clickSoundId를 비우면 누를 때 소리를 내지 않는다 (누르는 쪽이 직접 소리를 낼 때)
     public class UiButtonSound : MonoBehaviour, IPointerEnterHandler
     {
-        public string clickSoundId = SoundIds.UiConfirm;
+        [Tooltip("누를 때 소리 id (비우면 소리 없음)")]
+        [SerializeField] string clickSoundId = SoundIds.UiConfirm;
+
+        public string ClickSoundId => clickSoundId;
         Selectable _selectable;
 
         void Awake()

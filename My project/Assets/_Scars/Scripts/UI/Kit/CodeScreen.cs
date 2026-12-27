@@ -11,9 +11,9 @@ namespace Scars.UI.Kit
         [Tooltip("열려 있는 동안 조사 시간을 멈추는 이유 (비우면 시간이 계속 흐른다)")]
         [SerializeField] string pauseReason;
 
-        public System.Action Opened;
-        public System.Action Closed;
-        public System.Func<bool> CanCloseCheck;
+        public event System.Action Opened;
+        public event System.Action Closed;
+        System.Func<bool> _canClose;
 
         public static CodeScreen Create(GameObject root, string pauseReason)
         {
@@ -24,7 +24,10 @@ namespace Scars.UI.Kit
         }
 
         public bool IsOpen => gameObject.activeSelf;
-        public bool CanClose => CanCloseCheck == null || CanCloseCheck();
+        public bool CanClose => _canClose == null || _canClose();
+
+        // 닫아도 되는지 정하는 조건 (예: 판별은 답을 골라야 닫힌다). null이면 언제든 닫힌다
+        public void SetCloseCondition(System.Func<bool> canClose) { _canClose = canClose; }
         public string PauseReason => string.IsNullOrEmpty(pauseReason) ? null : pauseReason;
 
         public void Open()

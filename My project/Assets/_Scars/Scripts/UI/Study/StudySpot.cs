@@ -11,11 +11,17 @@ namespace Scars.UI.Study
     [Serializable]
     public class StudySpotLayout
     {
-        public InspectableData inspectable;
-        [Tooltip("중심 x (%)")] public float centerX;
-        [Tooltip("중심 y (%, 위에서부터)")] public float centerY;
-        [Tooltip("폭 (%)")] public float width = 10f;
-        [Tooltip("높이 (%)")] public float height = 10f;
+        [SerializeField] InspectableData inspectable;
+        [Tooltip("중심 x (%)")] [SerializeField] float centerX;
+        [Tooltip("중심 y (%, 위에서부터)")] [SerializeField] float centerY;
+        [Tooltip("폭 (%)")] [SerializeField] float width = 10f;
+        [Tooltip("높이 (%)")] [SerializeField] float height = 10f;
+
+        public InspectableData Inspectable => inspectable;
+        public float CenterX => centerX;
+        public float CenterY => centerY;
+        public float Width => width;
+        public float Height => height;
 
         public StudySpotLayout() { }
 
@@ -48,8 +54,13 @@ namespace Scars.UI.Study
         bool _circular;
 
         public InspectableData Inspectable { get; private set; }
-        public Func<bool> CanInteract;
         public event Action<StudySpot> Clicked;
+        Func<bool> _canInteract;
+
+        // 지금 누를 수 있는지 정하는 조건 (null이면 항상). 조건이 거짓이면 고리·안내도 숨긴다
+        public void SetInteractCondition(Func<bool> canInteract) { _canInteract = canInteract; }
+
+        bool Interactable => _canInteract == null || _canInteract();
 
         // 원 모양 조사 대상 (단서): 안내 글자 없이 고리만
         public static StudySpot CreateCircle(Transform parent, string name, Action<RectTransform> place)
@@ -116,7 +127,7 @@ namespace Scars.UI.Study
         // 커서가 새 항목에 들어올 때만 (원은 고리가 보이기 시작할 때). 조사할 수 없을 때·터치는 생략
         void PlayHover()
         {
-            if (Input.touchCount > 0 || (CanInteract != null && !CanInteract())) return;
+            if (Input.touchCount > 0 || !Interactable) return;
             Scars.Audio.AudioManager.PlayLight(Scars.Audio.SoundIds.UiHover);
         }
         public void OnPointerExit(PointerEventData eventData) { _hovering = false; Refresh(); }
@@ -124,7 +135,7 @@ namespace Scars.UI.Study
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.button != PointerEventData.InputButton.Left) return;
-            if (CanInteract != null && !CanInteract()) return;
+            if (!Interactable) return;
             if (_circular && !InCircle(eventData.position, RingRadius)) return;
             Clicked?.Invoke(this);
         }
@@ -171,7 +182,7 @@ namespace Scars.UI.Study
 
         void Refresh()
         {
-            bool active = CanInteract == null || CanInteract();
+            bool active = Interactable;
             bool focus = _circular ? _near : _hovering;
             if (_ring != null) _ring.SetActive(active && (_hint || focus));
             if (_tooltip != null) _tooltip.SetActive(active && _hovering);

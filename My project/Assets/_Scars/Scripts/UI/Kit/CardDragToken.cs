@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Scars.UI.Kit
@@ -8,7 +9,11 @@ namespace Scars.UI.Kit
     // 카드(단서·도구)를 끌어서 놓는 토큰. 끄는 동안 반투명 복사본이 마우스를 따라간다
     public class CardDragToken : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
-        public string CardId;
+        [Tooltip("끌어 놓을 때 넘겨줄 카드 id (복제할 때 코드가 채운다)")]
+        [FormerlySerializedAs("CardId")]
+        [SerializeField] string cardId;
+
+        public string CardId { get => cardId; internal set => cardId = value; }
         RectTransform _ghost;
         Canvas _canvas;
         // 이번 끌기에서 받는 곳에 놓였는지 (OnDrop이 OnEndDrag보다 먼저 온다)

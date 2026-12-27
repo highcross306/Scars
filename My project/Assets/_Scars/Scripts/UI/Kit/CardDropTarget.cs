@@ -7,7 +7,8 @@ namespace Scars.UI.Kit
     // 카드를 받는 영역 (UI 그래픽에 raycastTarget이 켜져 있어야 한다)
     public class CardDropTarget : MonoBehaviour, IDropHandler
     {
-        public Action<string> Dropped;
+        // 카드가 놓였을 때 (카드 id)
+        public event Action<string> Dropped;
 
         public void OnDrop(PointerEventData eventData)
         {

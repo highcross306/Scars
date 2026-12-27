@@ -64,12 +64,12 @@ namespace Scars.UI.Study
 
         void Awake()
         {
-            dropTarget.Dropped = OnCardDropped;
-            dial.Turned = OnDialTurned;
-            dial.Began = OnStepGrabbed;
-            strokeTrack.Dragging = OnStrokeDragging;
-            strokeTrack.Released = OnStrokeReleased;
-            strokeTrack.Began = OnStepGrabbed;
+            dropTarget.Dropped += OnCardDropped;
+            dial.Turned += OnDialTurned;
+            dial.Began += OnStepGrabbed;
+            strokeTrack.Dragging += OnStrokeDragging;
+            strokeTrack.Released += OnStrokeReleased;
+            strokeTrack.Began += OnStepGrabbed;
             extra.onClick.AddListener(OnExtraAction);
             closeButton.onClick.AddListener(() => screen.Hide());
         }
