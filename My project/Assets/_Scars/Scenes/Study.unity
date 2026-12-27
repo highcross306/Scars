@@ -1231,6 +1231,11 @@ MonoBehaviour:
     centerY: 74.1
     width: 23.0
     height: 24.0
+  - inspectable: {fileID: 11400000, guid: 63f00bc7884d4167a99345c000fd96d3, type: 2}
+    centerX: 68.0
+    centerY: 40.0
+    width: 14.0
+    height: 20.0
   door:
     inspectable: {fileID: 0}
     centerX: 6

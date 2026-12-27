@@ -31,6 +31,8 @@ namespace Scars.UI.Kit
         public const string IconBack = "Official/UI/ICO_Back";
         public const string IconPause = "Official/UI/ICO_Pause";
         public const string IconAudio = "Official/UI/ICO_Audio";
+        // 비 소리 테스트 버튼 (공식 아이콘과 같은 선 굵기·금색으로 그린 임시 아이콘)
+        public const string IconRain = "Generated/ICO_Rain";
 
         public const string FxFingerprint = "Official/Effects/FX_Fingerprint";
         public const string FxComparisonWire = "Official/UI/FX_ComparisonWire";

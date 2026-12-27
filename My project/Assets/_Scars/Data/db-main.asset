@@ -79,4 +79,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9385ef8866f445e4865a2e68bcccaf75, type: 2}
   - {fileID: 11400000, guid: 171047d1782e4032a29ff0217299fa71, type: 2}
   - {fileID: 11400000, guid: 78c9a6de64604ba5a1c218b9a6583f1a, type: 2}
+  - {fileID: 11400000, guid: 63f00bc7884d4167a99345c000fd96d3, type: 2}
   letterClueId: clue-letter-roy

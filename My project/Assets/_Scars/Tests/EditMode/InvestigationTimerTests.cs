@@ -242,4 +242,21 @@ namespace Scars.Tests
             Assert.AreEqual(TimerStage.Danger, timer.Stage);
         }
     }
+
+        // 마지막 10초: 시계 소리 (sfx-timeout-tick). 0이 되면 끝
+        [Test]
+        public void IsFinalSeconds_LastTenSeconds()
+        {
+            var timer = Started(30f);
+            timer.Tick(19.5f);
+            Assert.AreEqual(11, timer.DisplaySeconds);
+            Assert.IsFalse(timer.IsFinalSeconds);
+            timer.Tick(1f);
+            Assert.AreEqual(10, timer.DisplaySeconds);
+            Assert.IsTrue(timer.IsFinalSeconds);
+            timer.Tick(20f);
+            Assert.IsTrue(timer.IsExpired);
+            Assert.IsFalse(timer.IsFinalSeconds);
+        }
+    }
 }

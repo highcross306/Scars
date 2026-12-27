@@ -26,6 +26,17 @@ namespace Scars.Data
         [Tooltip("시간 초과 대화가 끝나면 바로 들어갈 단계 (가설 조립). 이후 단서는 더 모을 수 없다")]
         public string timeoutPhaseId;
 
+        [Header("소리 (사운드 R2 가이드, id는 Audio/SoundIds)")]
+        [Tooltip("이 단계의 BGM. 앞 단계와 같으면 재생 위치를 유지하고, 비우면 끈다")]
+        public string bgmId;
+        [Tooltip("장소의 환경음. 비우면 끈다 (사무실은 전용 환경음 없음)")]
+        public string ambienceId;
+        [Range(0f, 1f)] public float ambienceVolume = 1f;
+        [Tooltip("단계에 들어올 때 한 번 (단계 변경 sfx-sting-phase, 문 이동 sfx-door-open, 게임 시작 sfx-transition-paper)")]
+        public string enterSoundId;
+        [Tooltip("시작 대화의 첫 줄이 화면에 나올 때 한 번 (심문 시작 sfx-sting-interrogation)")]
+        public string startDialogueSoundId;
+
         public bool HasTimeLimit => timeLimitSeconds > 0f;
     }
 }

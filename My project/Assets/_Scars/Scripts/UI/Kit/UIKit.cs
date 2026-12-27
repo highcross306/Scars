@@ -117,6 +117,8 @@ namespace Scars.UI.Kit
             nav.mode = Navigation.Mode.None;
             button.navigation = nav;
             if (onClick != null) button.onClick.AddListener(() => onClick());
+            // 소리: 커서 진입음, 누르면 일반 확인음 (그 클릭에서 더 구체적인 소리가 나면 생략)
+            image.gameObject.AddComponent<Scars.Audio.UiButtonSound>();
             var text = Text("Label", image.transform, label, fontSize, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
             Stretch(text.rectTransform, 12f, 4f);
             return button;

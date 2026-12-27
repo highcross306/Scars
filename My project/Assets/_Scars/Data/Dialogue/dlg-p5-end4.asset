@@ -40,6 +40,7 @@ MonoBehaviour:
       letterEvent: 0
       endingId: 
       nextDialogueId: 
+    soundId: sfx-sting-reveal
     nextId: p5e4_03
     branches: []
     choices: []
@@ -284,6 +285,7 @@ MonoBehaviour:
       letterEvent: 0
       endingId: 
       nextDialogueId: 
+    soundId: sfx-sting-reveal
     nextId: p5e4_13
     branches: []
     choices: []

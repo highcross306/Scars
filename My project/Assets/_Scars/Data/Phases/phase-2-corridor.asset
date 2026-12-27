@@ -27,3 +27,8 @@ MonoBehaviour:
   timeLimitSeconds: 0
   timeoutDialogueId: 
   timeoutPhaseId: 
+  bgmId: bgm-explore
+  ambienceId: amb-corridor
+  ambienceVolume: 1
+  enterSoundId: sfx-sting-phase
+  startDialogueSoundId: 

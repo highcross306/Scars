@@ -68,6 +68,7 @@ MonoBehaviour:
       letterEvent: 0
       endingId: 
       nextDialogueId: 
+    soundId: sfx-sting-reveal
     nextId: p5e3_05
     branches: []
     choices: []

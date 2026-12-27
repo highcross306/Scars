@@ -14,6 +14,7 @@ namespace Scars.Investigation
         const int WarningAt = 119;    // 01:59
         const int LastMinuteAt = 59;  // 00:59 (사운드)
         const int DangerAt = 29;      // 00:29
+        public const int FinalSecondsAt = 10;  // 00:10 (시간 경고 소리 timeout_tick)
 
         readonly HashSet<string> _pauseReasons = new HashSet<string>();
         float _remaining;
@@ -44,6 +45,9 @@ namespace Scars.Investigation
         public TimerStage Stage { get; private set; }
 
         public bool IsLastMinute { get; private set; }
+
+        // 남은 10초 이하 (시간이 다 되기 전까지). 시간 경고 소리를 이때부터 낸다
+        public bool IsFinalSeconds => !_expired && DisplaySeconds <= FinalSecondsAt;
 
         public bool IsStarted => _started;
 

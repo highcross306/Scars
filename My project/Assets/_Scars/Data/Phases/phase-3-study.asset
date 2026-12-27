@@ -27,3 +27,8 @@ MonoBehaviour:
   timeLimitSeconds: 420
   timeoutDialogueId: dlg-p3-timeout
   timeoutPhaseId: phase-4-hypothesis
+  bgmId: bgm-explore
+  ambienceId: amb-study-room
+  ambienceVolume: 1
+  enterSoundId: sfx-door-open
+  startDialogueSoundId: 

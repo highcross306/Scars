@@ -106,7 +106,19 @@ namespace Scars.UI.Study
             Refresh();
         }
 
-        public void OnPointerEnter(PointerEventData eventData) { _hovering = true; Refresh(); }
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _hovering = true;
+            if (!_circular) PlayHover();
+            Refresh();
+        }
+
+        // 커서가 새 항목에 들어올 때만 (원은 고리가 보이기 시작할 때). 조사할 수 없을 때·터치는 생략
+        void PlayHover()
+        {
+            if (Input.touchCount > 0 || (CanInteract != null && !CanInteract())) return;
+            Scars.Audio.AudioManager.PlayLight(Scars.Audio.SoundIds.UiHover);
+        }
         public void OnPointerExit(PointerEventData eventData) { _hovering = false; Refresh(); }
 
         public void OnPointerClick(PointerEventData eventData)
@@ -128,7 +140,12 @@ namespace Scars.UI.Study
             if (_circular)
             {
                 bool near = InCircle(Input.mousePosition, RingRadius * ShowRadiusScale);
-                if (near != _near) { _near = near; Refresh(); }
+                if (near != _near)
+                {
+                    _near = near;
+                    if (near) PlayHover();
+                    Refresh();
+                }
             }
             // 대화·팝업이 뜨면 호버 표시를 끈다
             if (_hovering || _hint || _near) Refresh();

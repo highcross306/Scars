@@ -30,3 +30,21 @@ MonoBehaviour:
   - "\uC904 \uB2F9\uAE30\uAE30"
   stepFailMessage: "\uC678\uBD80 \uC870\uC791 \uAC01\uB3C4\uC640 \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4"
   resultOverlay: {fileID: 0}
+  overlayBeforeJudgment: 0
+  itemAfterSteps: 0
+  stepSoundIds:
+  - sfx-wire-release
+  stepStartSoundIds:
+  - sfx-wire-scrape
+  styledStepId: drag-inward
+  stepStyle: 0
+  batchSoundId: sfx-wire-drag
+  batchSeconds: 1.22
+  batchLabel: "\uc904 \ub2f9\uae30\uae30"
+  splitSoundIds: []
+  itemSoundId: 
+  revealSoundId: 
+  extraActionLabel: "\uc904 \ud295\uaca8 \ubcf4\uae30"
+  extraActionSoundId: sfx-wire-pluck
+  extraActionMessage: "\ud33d\ud33d\ud55c \uae08\uc18d\uc131 \uc6b8\ub9bc. \uc904\uc5d0 \uc7a5\ub825\uc774 \uac78\ub824 \uc788\uc5c8\ub2e4."
+  nearAmbienceId: 

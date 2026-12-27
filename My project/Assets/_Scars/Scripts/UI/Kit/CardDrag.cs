@@ -11,9 +11,12 @@ namespace Scars.UI.Kit
         public string CardId;
         RectTransform _ghost;
         Canvas _canvas;
+        // 이번 끌기에서 받는 곳에 놓였는지 (OnDrop이 OnEndDrag보다 먼저 온다)
+        internal static bool DroppedOnTarget;
 
         public void OnBeginDrag(PointerEventData eventData)
         {
+            DroppedOnTarget = false;
             _canvas = GetComponentInParent<Canvas>();
             if (_canvas == null) return;
             _canvas = _canvas.rootCanvas;
@@ -35,6 +38,8 @@ namespace Scars.UI.Kit
         {
             if (_ghost != null) Destroy(_ghost.gameObject);
             _ghost = null;
+            // 받는 곳 밖에 놓으면 카드가 제자리로 돌아간다
+            if (!DroppedOnTarget) Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiCancel);
         }
 
         void OnDisable()
@@ -61,7 +66,9 @@ namespace Scars.UI.Kit
         public void OnDrop(PointerEventData eventData)
         {
             var token = eventData.pointerDrag != null ? eventData.pointerDrag.GetComponent<CardDragToken>() : null;
-            if (token != null && !string.IsNullOrEmpty(token.CardId)) Dropped?.Invoke(token.CardId);
+            if (token == null || string.IsNullOrEmpty(token.CardId)) return;
+            CardDragToken.DroppedOnTarget = true;
+            Dropped?.Invoke(token.CardId);
         }
     }
 
@@ -69,6 +76,8 @@ namespace Scars.UI.Kit
     public class DialDrag : MonoBehaviour, IBeginDragHandler, IDragHandler
     {
         public Action<float> Turned;
+        // 잡고 돌리기 시작할 때 (다이얼 소리)
+        public Action Began;
         public float TotalDegrees { get; private set; }
         float _lastAngle;
 
@@ -78,7 +87,11 @@ namespace Scars.UI.Kit
             transform.localRotation = Quaternion.identity;
         }
 
-        public void OnBeginDrag(PointerEventData eventData) { _lastAngle = AngleOf(eventData); }
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            _lastAngle = AngleOf(eventData);
+            Began?.Invoke();
+        }
 
         public void OnDrag(PointerEventData eventData)
         {
@@ -107,9 +120,15 @@ namespace Scars.UI.Kit
     {
         public System.Action<float> Dragging;
         public System.Action<float> Released;
+        // 끌기 시작할 때 (줄 긁힘·솔질 소리)
+        public System.Action Began;
         UnityEngine.Vector2 _start;
 
-        public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData eventData) { _start = eventData.position; }
+        public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData eventData)
+        {
+            _start = eventData.position;
+            Began?.Invoke();
+        }
 
         public void OnDrag(UnityEngine.EventSystems.PointerEventData eventData) { Dragging?.Invoke(Delta(eventData)); }
 

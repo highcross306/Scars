@@ -337,4 +337,73 @@ namespace Scars.Tests
             Assert.IsTrue(s.IsBaseCardKept);
         }
     }
+
+        // 조작 순서 → 도구 (약병: 유리 조각 들기 → 시약, 손 흔적: 바닥 쓸기 → 줄 카드 대조)
+        [Test]
+        public void ItemAfterSteps_StepsFirstThenItem()
+        {
+            var state = new GameState();
+            state.Clues.Add("tool");
+            var target = MakeTarget(item: "tool", steps: new[] { "s1" });
+            target.itemAfterSteps = true;
+            var s = Start(target, state);
+            s.Collect();
+
+            Assert.IsFalse(s.AwaitingItem, "조작 전에는 도구를 받지 않는다");
+            Assert.IsFalse(s.UseItem("tool"));
+            Assert.IsTrue(s.StepsUnlocked);
+            Assert.IsTrue(s.ClickStep("s1"));
+            Assert.IsTrue(s.AwaitingItem);
+            Assert.IsTrue(s.UseItem("tool"));
+            Assert.IsTrue(s.IsUpgraded, "판별이 없으면 도구를 쓰는 순간 끝난다");
+        }
+
+        [Test]
+        public void ItemFirst_Default_StepsLockedUntilItem()
+        {
+            var state = new GameState();
+            state.Clues.Add("tool");
+            var s = Start(MakeTarget(item: "tool", steps: new[] { "s1" }), state);
+            s.Collect();
+
+            Assert.IsTrue(s.AwaitingItem);
+            Assert.IsFalse(s.StepsUnlocked);
+            Assert.IsTrue(s.UseItem("tool"));
+            Assert.IsFalse(s.AwaitingItem);
+            Assert.IsTrue(s.StepsUnlocked);
+        }
+
+        // 일괄형/분리형: styledStepId 단계에만 적용
+        [Test]
+        public void StepStyle_AppliesOnlyToStyledStep()
+        {
+            var target = MakeTarget(steps: new[] { "drawer-open", "drawer-switch" });
+            target.styledStepId = "drawer-open";
+            target.splitSoundIds = new[] { "a", "b", "c" };
+            target.stepSoundIds = new[] { "", "switch" };
+
+            target.stepStyle = StepStyle.Split;
+            Assert.AreEqual(3, target.SplitPresses("drawer-open"));
+            Assert.AreEqual(1, target.SplitPresses("drawer-switch"));
+            Assert.IsFalse(target.IsBatchStep("drawer-open"));
+
+            target.stepStyle = StepStyle.Batch;
+            Assert.IsTrue(target.IsBatchStep("drawer-open"));
+            Assert.IsFalse(target.IsBatchStep("drawer-switch"));
+            Assert.AreEqual(1, target.SplitPresses("drawer-open"));
+
+            Assert.IsNull(target.StepSoundId(0), "빈 칸은 소리 없음");
+            Assert.AreEqual("switch", target.StepSoundId(1));
+            Assert.IsNull(target.StepSoundId(5));
+        }
+
+        // 카드를 주지 않는 관찰 전용 대상 (벽난로)
+        [Test]
+        public void ObservationOnly_NoCardNoUpgrade()
+        {
+            Assert.IsTrue(MakeTarget(grant: "", upgrade: "").IsObservationOnly);
+            Assert.IsFalse(MakeTarget(grant: "", upgrade: "up").IsObservationOnly, "책상 서랍은 업그레이드 카드가 있다");
+            Assert.IsFalse(MakeTarget().IsObservationOnly);
+        }
+    }
 }

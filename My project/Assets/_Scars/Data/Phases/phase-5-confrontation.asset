@@ -27,3 +27,8 @@ MonoBehaviour:
   timeLimitSeconds: 0
   timeoutDialogueId: 
   timeoutPhaseId: 
+  bgmId: bgm-deduction
+  ambienceId: amb-corridor
+  ambienceVolume: 0.5
+  enterSoundId: sfx-door-open
+  startDialogueSoundId: sfx-sting-interrogation

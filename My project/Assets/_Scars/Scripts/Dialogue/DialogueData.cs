@@ -26,6 +26,8 @@ namespace Scars.Dialogue
         [Tooltip("이 대사부터 배경을 바꿀 때만 넣는다. 비우면 대화의 배경")]
         public Sprite background;
         public GameEffect onEnter = new GameEffect();
+        [Tooltip("이 대사가 보일 때 나는 효과음 id (Audio/SoundIds, 예: sfx-sting-reveal). 비우면 넘김음만")]
+        public string soundId;
         [Tooltip("선택지가 없을 때 다음 대사")]
         public string nextId;
         [Tooltip("선택지가 없을 때, 조건을 만족하는 첫 갈래의 대사로 간다 (예: 제출한 가설·편지 상태별 심문). 아무것도 맞지 않으면 nextId")]

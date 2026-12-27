@@ -18,7 +18,9 @@ MonoBehaviour:
   observation: 
   requiredItemId: 
   alternativeItemIds: []
-  steps: []
+  steps:
+  - will-unfold
+  - will-seal
   judgment: {fileID: 11400000, guid: 78c9a6de64604ba5a1c218b9a6583f1a, type: 2}
   upgradeClueId: 
   judgmentOutcomes:
@@ -30,7 +32,27 @@ MonoBehaviour:
     reactionNodeId: p3will_b
   reactionDialogueId: dlg-p3-will
   completeNodeId: 
-  instruction: "\uC720\uC5B8\uC7A5 \uC794\uD574\uC758 \uBD09\uB78D\uACFC \uB0A8\uC740 \uC870\uD56D\uC744 \uC0B4\uD3B4 \uC0C1\uD0DC\uB97C \uD574\uC11D\uD55C\uB2E4."
-  stepLabels: []
+  instruction: "\uc720\uc5b8\uc7a5 \uc794\ud574\ub97c \ud3bc\uce58\uace0 \ubd09\ub78d\uc744 \uc0b4\ud540 \ub4a4, \ub0a8\uc740 \uc870\ud56d\uc73c\ub85c \uc0c1\ud0dc\ub97c \ud574\uc11d\ud55c\ub2e4."
+  stepLabels:
+  - "\uc720\uc5b8\uc7a5 \ud3bc\uce58\uae30"
+  - "\ubd09\ub78d \uc0b4\ud53c\uae30"
   stepFailMessage: 
   resultOverlay: {fileID: 0}
+  overlayBeforeJudgment: 0
+  itemAfterSteps: 0
+  stepSoundIds:
+  - sfx-will-paper
+  - sfx-will-wax
+  stepStartSoundIds: []
+  styledStepId: 
+  stepStyle: 0
+  batchSoundId: 
+  batchSeconds: 1
+  batchLabel: 
+  splitSoundIds: []
+  itemSoundId: 
+  revealSoundId: 
+  extraActionLabel: 
+  extraActionSoundId: 
+  extraActionMessage: 
+  nearAmbienceId: amb-fireplace

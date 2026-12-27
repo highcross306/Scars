@@ -19,13 +19,33 @@ MonoBehaviour:
   requiredItemId: clue-pianowire
   alternativeItemIds:
   - clue-pianowire-friction
-  steps: []
+  steps:
+  - brush-floor
   judgment: {fileID: 0}
   upgradeClueId: clue-hand-record-matched
   judgmentOutcomes: []
   reactionDialogueId: 
   completeNodeId: 
-  instruction: "\uB9E4\uB4ED\uC9C4 \uD53C\uC544\uB178 \uC904 \uCE74\uB4DC(\uC5ED\uBC29\uD5A5 \uB9C8\uCC30\uD754 \uCE74\uB4DC\uB3C4 \uAC00\uB2A5)\uB97C \uC624\uB978\uC190 \uAC10\uC2DD \uAE30\uB85D \uC704\uB85C \uB04C\uC5B4 \uB193\uC544 \uB300\uC870\uD55C\uB2E4."
-  stepLabels: []
+  instruction: "\ub85c\uc774\uc758 \uae30\ub85d\uc774 \uac00\ub9ac\ud0a4\ub294 \ubc14\ub2e5\uc744 \uc194\ub85c \uc4f8\uc5b4 \uc190\uc790\uad6d\uc744 \ub4dc\ub7ec\ub0b8 \ub4a4, \ub9e4\ub4ed\uc9c4 \ud53c\uc544\ub178 \uc904 \uce74\ub4dc(\uc5ed\ubc29\ud5a5 \ub9c8\ucc30\ud754 \uce74\ub4dc\ub3c4 \uac00\ub2a5)\ub97c \ub04c\uc5b4 \ub193\uc544 \ub300\uc870\ud55c\ub2e4."
+  stepLabels:
+  - "\ubc14\ub2e5 \uc4f8\uae30"
   stepFailMessage: 
   resultOverlay: {fileID: 21300000, guid: a29a9566d7904b3192b8dbf2d6baaec9, type: 3}
+  overlayBeforeJudgment: 0
+  itemAfterSteps: 1
+  stepSoundIds:
+  - sfx-hand-sting
+  stepStartSoundIds:
+  - sfx-hand-brush
+  styledStepId: 
+  stepStyle: 0
+  batchSoundId: 
+  batchSeconds: 1
+  batchLabel: 
+  splitSoundIds: []
+  itemSoundId: 
+  revealSoundId: 
+  extraActionLabel: 
+  extraActionSoundId: 
+  extraActionMessage: 
+  nearAmbienceId: 

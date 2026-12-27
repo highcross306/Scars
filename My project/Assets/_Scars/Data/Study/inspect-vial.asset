@@ -18,7 +18,8 @@ MonoBehaviour:
   observation: 
   requiredItemId: item-reagent
   alternativeItemIds: []
-  steps: []
+  steps:
+  - glass-lift
   judgment: {fileID: 11400000, guid: 9385ef8866f445e4865a2e68bcccaf75, type: 2}
   upgradeClueId: 
   judgmentOutcomes:
@@ -30,7 +31,25 @@ MonoBehaviour:
     reactionNodeId: p3b_wrong
   reactionDialogueId: dlg-p3-bottle
   completeNodeId: 
-  instruction: "\uAC10\uC2DD \uC2DC\uC57D \uCE74\uB4DC\uB97C \uC57D\uBCD1 \uC704\uB85C \uB04C\uC5B4 \uB193\uC544 \uC2DC\uC57D\uC744 \uBC14\uB978\uB2E4."
-  stepLabels: []
+  instruction: "\uc720\ub9ac \uc870\uac01\uc744 \uc9d1\uc5b4 \ub4e0 \ub4a4, \uac10\uc2dd \uc2dc\uc57d \uce74\ub4dc\ub97c \ud30c\ud3b8 \uc704\ub85c \ub04c\uc5b4 \ub193\uc544 \uc2dc\uc57d\uc744 \ubfcc\ub9b0\ub2e4."
+  stepLabels:
+  - "\uc720\ub9ac \uc870\uac01 \ub4e4\uae30"
   stepFailMessage: 
   resultOverlay: {fileID: 21300000, guid: 7b9e1ad94077440bb84f4a89044b8c8b, type: 3}
+  overlayBeforeJudgment: 1
+  itemAfterSteps: 1
+  stepSoundIds:
+  - sfx-vial-glass
+  stepStartSoundIds: []
+  styledStepId: 
+  stepStyle: 0
+  batchSoundId: 
+  batchSeconds: 1
+  batchLabel: 
+  splitSoundIds: []
+  itemSoundId: sfx-vial-spray
+  revealSoundId: sfx-vial-print
+  extraActionLabel: 
+  extraActionSoundId: 
+  extraActionMessage: 
+  nearAmbienceId: 

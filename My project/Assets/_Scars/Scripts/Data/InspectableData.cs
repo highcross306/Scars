@@ -4,6 +4,11 @@ using UnityEngine;
 
 namespace Scars.Data
 {
+    // 같은 조작을 두 방식으로 만든다 (사운드 R2 가이드: 일괄형과 분리형 중 하나만 연결)
+    // Split = 플레이어가 입력마다 직접 움직인다 (서랍 세 번 당기기, 줄 직접 끌고 놓기)
+    // Batch = 한 번 누르면 자동으로 진행되는 연출 (서랍 3단 자동 이동, 줄 자동 당김)
+    public enum StepStyle { Split, Batch }
+
     // 조사 대상 하나. 획득 단계(클릭)에서 기본 카드, 인터랙션 및 심층 검식(도구 → 조작 순서 → 판별)에서 업그레이드 카드
     [CreateAssetMenu(menuName = "Scars/Inspectable")]
     public class InspectableData : DataAsset
@@ -47,6 +52,64 @@ namespace Scars.Data
         [TextArea] public string stepFailMessage;
         [Tooltip("업그레이드 카드를 얻은 뒤 원화 위에 겹쳐 보이는 감식 결과 (지문, 대조선 등). 비우면 없음")]
         public Sprite resultOverlay;
+        [Tooltip("켜면 도구 반응 직후(판별 전)에 감식 결과 그림을 보인다 (예: 시약을 뿌리면 지문이 드러남)")]
+        public bool overlayBeforeJudgment;
+        [Tooltip("켜면 조작 순서를 먼저 하고 도구 카드를 나중에 쓴다 (예: 유리 조각을 들고 → 시약, 바닥을 쓸고 → 줄 카드 대조)")]
+        public bool itemAfterSteps;
+
+        [Header("조작 방식·소리 (사운드 R2 가이드, id는 Audio/SoundIds)")]
+        [Tooltip("조작 순서 단계마다 마칠 때 나는 소리 (steps와 같은 순서). 비우면 없음")]
+        public string[] stepSoundIds = new string[0];
+        [Tooltip("끌기·다이얼 단계를 잡기 시작할 때 나는 소리 (steps와 같은 순서). 예: 다이얼 돌림, 줄 긁힘, 솔질")]
+        public string[] stepStartSoundIds = new string[0];
+        [Tooltip("일괄형·분리형을 고를 수 있는 단계 id (예: drawer-open, drag-inward). 비우면 없음")]
+        public string styledStepId;
+        [Tooltip("styledStepId 단계의 방식. Split = 직접 조작, Batch = 한 번 누르면 자동 연출")]
+        public StepStyle stepStyle;
+        [Tooltip("일괄형: 한 번 누르면 나는 연출 소리와 연출 길이(초)")]
+        public string batchSoundId;
+        public float batchSeconds = 1f;
+        [Tooltip("일괄형 버튼 글자 (비우면 단계 글자)")]
+        public string batchLabel;
+        [Tooltip("분리형 버튼 단계: 누를 때마다 나는 소리. 이 수만큼 눌러야 단계가 끝난다 (예: 서랍 1·2·3단). 끌기 단계는 비운다")]
+        public string[] splitSoundIds = new string[0];
+        [Tooltip("도구 카드가 맞았을 때 (예: 시약 분사)")]
+        public string itemSoundId;
+        [Tooltip("overlayBeforeJudgment로 결과 그림이 처음 드러날 때 (예: 지문)")]
+        public string revealSoundId;
+        [Tooltip("진행과 상관없는 확인 동작 버튼 (예: 피아노 줄 튕기기). 비우면 없음")]
+        public string extraActionLabel;
+        public string extraActionSoundId;
+        [TextArea] public string extraActionMessage;
+        [Tooltip("관찰·정밀 감식 화면이 열린 동안 더하는 근접 환경음 (예: 벽난로)")]
+        public string nearAmbienceId;
+
+        // 카드를 하나도 주지 않는 관찰 전용 대상 (예: 벽난로). 발견 수에 넣지 않는다
+        public bool IsObservationOnly => string.IsNullOrEmpty(grantClueId) && !HasUpgrade;
+
+        // 조작 단계 i를 마칠 때 나는 소리. 없으면 null
+        public string StepSoundId(int i) { return At(stepSoundIds, i); }
+
+        // 조작 단계 i를 잡기 시작할 때 나는 소리. 없으면 null
+        public string StepStartSoundId(int i) { return At(stepStartSoundIds, i); }
+
+        // 이 단계가 일괄형으로 진행된다
+        public bool IsBatchStep(string stepId)
+        {
+            return stepStyle == StepStyle.Batch && !string.IsNullOrEmpty(styledStepId) && stepId == styledStepId;
+        }
+
+        // 이 단계가 여러 번 눌러 진행하는 분리형 버튼이면 누를 횟수, 아니면 1
+        public int SplitPresses(string stepId)
+        {
+            if (stepStyle != StepStyle.Split || string.IsNullOrEmpty(styledStepId) || stepId != styledStepId) return 1;
+            return splitSoundIds != null && splitSoundIds.Length > 1 ? splitSoundIds.Length : 1;
+        }
+
+        static string At(string[] list, int i)
+        {
+            return list != null && i >= 0 && i < list.Length && !string.IsNullOrEmpty(list[i]) ? list[i] : null;
+        }
 
         // 업그레이드 카드가 하나라도 있다 (심층 검식 대상)
         public bool HasUpgrade => !string.IsNullOrEmpty(upgradeClueId) || HasJudgmentOutcomes;

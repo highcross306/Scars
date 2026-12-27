@@ -52,6 +52,8 @@ namespace Scars.UI
         bool _dirty;
         // 지금 화면에 그려 둔 대사 (화면 전환이 밝아져도 되는지 확인할 때 쓴다)
         DialogueNode _shownNode;
+        // 플레이어가 대사를 넘겨서 바뀐 대사인지 (넘김음)
+        bool _advanced;
         System.Func<bool> _readyCheck;
 
         static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
@@ -61,7 +63,7 @@ namespace Scars.UI
             if (skin == null) skin = ScriptableObject.CreateInstance<DialogueSkin>();
             if (advanceArea != null) advanceArea.onClick.AddListener(Advance);
             if (presentButton != null) presentButton.Bind(skin.presentText, null, skin.evidenceSelectedColor, Present);
-            if (cancelButton != null) cancelButton.Bind(skin.cancelText, null, skin.choiceColor, CloseEvidence);
+            if (cancelButton != null) cancelButton.Bind(skin.cancelText, null, skin.choiceColor, CancelEvidence);
             if (box != null)
             {
                 if (skin.boxSprite != null) box.sprite = skin.boxSprite;
@@ -137,7 +139,11 @@ namespace Scars.UI
         public void Advance()
         {
             Deselect();
-            if (_runner != null && _runner.Advance()) _dirty = true;
+            if (_runner != null && _runner.Advance())
+            {
+                _dirty = true;
+                _advanced = true;
+            }
         }
 
         // 마지막에 누른 버튼이 선택된 채로 남으면 Space가 그 버튼을 한 번 더 누른다
@@ -164,6 +170,7 @@ namespace Scars.UI
                 return;
             }
             if (root != null) root.SetActive(true);
+            if (node != _shownNode) PlayNodeSound(node);
             _shownNode = node;
 
             var speaker = string.IsNullOrEmpty(node.speakerId) || Flow.Database == null ? null : Flow.Database.Find<CharacterProfileData>(node.speakerId);
@@ -180,6 +187,22 @@ namespace Scars.UI
             FitLine();
             if (nextMarker != null) nextMarker.text = _runner.HasChoices ? "" : skin.nextMarker;
             RedrawChoices();
+        }
+
+        // 새 대사가 보일 때: 대사의 효과음(sting_reveal 등)이 있으면 그것, 없으면 넘겨서 바뀐 경우에만 넘김음
+        // 수첩에 카드가 들어가는 대사면 기록 도장 소리와 "수첩에 기록됨" 알림
+        void PlayNodeSound(DialogueNode node)
+        {
+            bool advanced = _advanced;
+            _advanced = false;
+            if (!string.IsNullOrEmpty(node.soundId)) Scars.Audio.AudioManager.Play(node.soundId);
+            else if (advanced) Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.DialogueBlip);
+            var gives = node.onEnter != null ? node.onEnter.giveClueIds : null;
+            if (gives != null && gives.Length > 0)
+            {
+                Scars.Audio.AudioManager.PlayDelayed(Scars.Audio.SoundIds.UiRecordStamp, 0.15f);
+                RecordToast.Show("수첩에 기록됨");
+            }
         }
 
         void RedrawChoices()
@@ -204,7 +227,11 @@ namespace Scars.UI
         void Choose(int index)
         {
             Deselect();
-            if (_runner != null && _runner.Choose(index)) _dirty = true;
+            if (_runner != null && _runner.Choose(index))
+            {
+                _dirty = true;
+                Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiConfirm);
+            }
         }
 
         // ── 증거 제시: 가진 카드 중에서 골라 Present. 맞지 않으면 아무것도 바뀌지 않는다 ──
@@ -213,6 +240,7 @@ namespace Scars.UI
         {
             if (evidencePanel == null) return;
             evidencePanel.SetActive(true);
+            Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiWindowOpen);
             _selected.Clear();
             foreach (var b in _evidence.Values) if (b != null) Destroy(b.gameObject);
             _evidence.Clear();
@@ -236,6 +264,7 @@ namespace Scars.UI
         void ToggleEvidence(string clueId)
         {
             if (!_selected.Remove(clueId)) _selected.Add(clueId);
+            Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiConfirm);
             _evidence[clueId].SetColor(_selected.Contains(clueId) ? skin.evidenceSelectedColor : skin.evidenceColor);
             if (evidenceMessage != null) evidenceMessage.text = "";
         }
@@ -243,15 +272,26 @@ namespace Scars.UI
         void Present()
         {
             if (_runner == null) return;
+            // 증거를 내미는 소리, 0.5초 뒤 맞음·틀림
+            Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.EvidencePresent);
             if (_runner.Present(_selected))
             {
+                Scars.Audio.AudioManager.PlayDelayed(Scars.Audio.SoundIds.QuizCorrect, 0.5f);
                 CloseEvidence();
                 _dirty = true;
             }
-            else if (evidenceMessage != null)
+            else
             {
-                evidenceMessage.text = skin.noReactionText;
+                Scars.Audio.AudioManager.PlayDelayed(Scars.Audio.SoundIds.QuizWrong, 0.5f);
+                if (evidenceMessage != null) evidenceMessage.text = skin.noReactionText;
             }
+        }
+
+        // [취소]: 제시하지 않고 닫기
+        void CancelEvidence()
+        {
+            Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiCancel);
+            CloseEvidence();
         }
 
         void CloseEvidence()

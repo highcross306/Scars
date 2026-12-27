@@ -27,3 +27,8 @@ MonoBehaviour:
   timeLimitSeconds: 0
   timeoutDialogueId: 
   timeoutPhaseId: 
+  bgmId: 
+  ambienceId: 
+  ambienceVolume: 1
+  enterSoundId: sfx-transition-paper
+  startDialogueSoundId: 

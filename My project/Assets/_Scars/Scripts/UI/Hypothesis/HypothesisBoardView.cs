@@ -91,12 +91,23 @@ namespace Scars.UI
         // 같은 슬롯에 있던 카드는 손패로 돌아간다
         public void PlaceCard(HypothesisCardData card, HypothesisSlot slot)
         {
-            if (_board != null && _board.Place(card, slot, out _)) _dirty = true;
+            if (_board == null || card == null) return;
+            if (_board.Place(card, slot, out _))
+            {
+                _dirty = true;
+                Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiLink);
+            }
+            else Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiError);
         }
 
         public void RemoveCard(HypothesisSlot slot)
         {
-            if (_board != null && _board.Remove(slot) != null) _dirty = true;
+            if (_board != null && _board.Remove(slot) != null)
+            {
+                _dirty = true;
+                // 연결 해제: 같은 소리를 낮게
+                Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiLink, 0.8f);
+            }
         }
 
         // 잡은 카드가 들어갈 수 있는 슬롯만 하이라이트
@@ -109,6 +120,8 @@ namespace Scars.UI
         {
             foreach (var s in slots) s.SetHighlight(false);
             _dirty = true;
+            // 슬롯에 놓지 못하고 손패로 돌아감 (놓았으면 같은 프레임의 연결음이 대신한다)
+            Scars.Audio.AudioManager.PlayFallback(Scars.Audio.SoundIds.UiCancel);
         }
 
         // 놓기(OnDrop) 처리 중에 카드 오브젝트를 지우지 않도록, 다시 그리기는 프레임 끝에 한 번
@@ -168,7 +181,10 @@ namespace Scars.UI
 
         void Submit()
         {
-            if (_preview != null && GameManager.Instance != null) GameManager.Instance.ConfirmHypothesis(_preview);
+            if (_preview == null || GameManager.Instance == null) return;
+            // 단계가 넘어가면 그 단계의 진입음이 대신한다
+            Scars.Audio.AudioManager.PlayFallback(Scars.Audio.SoundIds.UiConfirm);
+            GameManager.Instance.ConfirmHypothesis(_preview);
         }
     }
 }

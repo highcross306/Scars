@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Scars.Audio;
 using Scars.Controls;
 using Scars.Core;
 using Scars.Data;
@@ -41,6 +42,7 @@ namespace Scars.UI.Study
 
         CodeScreen _exitConfirm;
         PrecisionInspectionView _inspection;
+        string _nearAmbience;
 
         static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
 
@@ -49,8 +51,9 @@ namespace Scars.UI.Study
         {
             get
             {
+                // 카드를 주지 않는 관찰 전용 대상(벽난로)은 단서 칸에 넣지 않는다
                 foreach (var s in spots)
-                    if (s != null && s.inspectable != null) yield return s.inspectable;
+                    if (s != null && s.inspectable != null && !s.inspectable.IsObservationOnly) yield return s.inspectable;
             }
         }
 
@@ -93,6 +96,7 @@ namespace Scars.UI.Study
             if (_hud.activeSelf != investigating) _hud.SetActive(investigating);
             foreach (var spot in _spots) spot.gameObject.SetActive(investigating && !flow.IsTimedOut);
             _doorSpot.gameObject.SetActive(investigating && !flow.IsTimedOut);
+            UpdateNearAmbience(investigating);
             if (!investigating) return;
 
             // 마우스로 서재를 조작할 수 있게 되는 순간 7분이 흐르기 시작한다 (확정 10-06)
@@ -102,6 +106,21 @@ namespace Scars.UI.Study
             bool hint = CanInteract && Input.GetKey(KeyCode.Space);
             foreach (var spot in _spots) spot.SetHint(hint);
             RefreshCount();
+        }
+
+        // 관찰 카드·정밀 감식 화면이 열린 동안 그 대상의 근접 환경음 (벽난로 앞 = amb_fireplace)
+        void UpdateNearAmbience(bool investigating)
+        {
+            string id = null;
+            if (investigating)
+            {
+                var target = _inspection != null && _inspection.IsOpen ? _inspection.Target
+                    : _observation != null && _observation.IsOpen ? _observed : null;
+                if (target != null && !string.IsNullOrEmpty(target.nearAmbienceId)) id = target.nearAmbienceId;
+            }
+            if (id == _nearAmbience) return;
+            _nearAmbience = id;
+            AudioManager.SetAmbienceLayer(id);
         }
 
         void Build()
@@ -200,6 +219,7 @@ namespace Scars.UI.Study
             _obDeep = UIKit.Button("DeepInspect", card.transform, "자세히 조사", OnDeepInspect, 21);
             UIKit.Anchor(_obDeep, 0.1f, 0.03f, 0.47f, 0.13f);
             var back = UIKit.Button("Back", card.transform, "현장으로 돌아가기", () => _observation.Hide(), 21);
+            UiButtonSound.SetClickSound(back, SoundIds.UiWindowClose);
             UIKit.Anchor(back, 0.53f, 0.03f, 0.9f, 0.13f);
             UIKit.AddIcon(back, ScarsArt.IconBack);
 
@@ -220,6 +240,7 @@ namespace Scars.UI.Study
             var yes = UIKit.Button("Leave", card.transform, "나가기", LeaveStudy, 21, true);
             UIKit.Anchor(yes, 0.08f, 0.08f, 0.46f, 0.3f);
             var no = UIKit.Button("Stay", card.transform, "계속 조사", () => _exitConfirm.Hide(), 21);
+            UiButtonSound.SetClickSound(no, SoundIds.UiCancel);
             UIKit.Anchor(no, 0.54f, 0.08f, 0.92f, 0.3f);
             _exitConfirm = CodeScreen.Create(layer.gameObject, null);
         }
@@ -230,6 +251,8 @@ namespace Scars.UI.Study
             if (flow == null || spot.Inspectable == null) return;
             _session.Begin(spot.Inspectable, flow.State);
             bool first = _session.Collect();
+            // 새 단서 발견 (이미 본 대상은 관찰 카드 열림 소리만)
+            AudioManager.Play(first ? SoundIds.StingClueFound : SoundIds.UiWindowOpen);
             ShowObservation(spot.Inspectable, first);
         }
 
@@ -283,13 +306,15 @@ namespace Scars.UI.Study
         void RefreshCount()
         {
             var state = Flow.State;
-            int found = 0;
+            int found = 0, total = 0;
             foreach (var spot in _spots)
             {
                 var i = spot.Inspectable;
+                if (i.IsObservationOnly) continue;
+                total++;
                 if (state.Clues.Has(i.grantClueId) || i.HeldUpgradeClueId(state.Clues) != null) found++;
             }
-            _count.text = $"발견 {found} / {_spots.Count}";
+            _count.text = $"발견 {found} / {total}";
         }
 
         static InputRouter _router;

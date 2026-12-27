@@ -36,3 +36,21 @@ MonoBehaviour:
   - "\uB2E4\uC774\uC5BC \uB3CC\uB9AC\uAE30"
   stepFailMessage: 
   resultOverlay: {fileID: 21300000, guid: 30191d7720514ab4a49cbf996b9e448a, type: 3}
+  overlayBeforeJudgment: 0
+  itemAfterSteps: 0
+  stepSoundIds:
+  - sfx-safe-oil
+  stepStartSoundIds:
+  - sfx-safe-dial
+  styledStepId: 
+  stepStyle: 0
+  batchSoundId: 
+  batchSeconds: 1
+  batchLabel: 
+  splitSoundIds: []
+  itemSoundId: 
+  revealSoundId: 
+  extraActionLabel: 
+  extraActionSoundId: 
+  extraActionMessage: 
+  nearAmbienceId: 

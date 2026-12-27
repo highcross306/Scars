@@ -5,6 +5,7 @@ using Scars.Quiz;
 namespace Scars.Investigation
 {
     // 조사 대상 하나: 획득 단계(기본 카드) → 인터랙션 및 심층 검식(도구 → 조작 순서 → 판별) → 업그레이드 카드
+    // itemAfterSteps인 대상은 조작 순서 → 도구 순서 (예: 유리 조각 들기 → 시약, 바닥 쓸기 → 줄 카드 대조)
     // 도구 사용·조작 진행은 확대 화면을 나가면 사라지고, 판별 결과(업그레이드 카드 획득 / 기본 카드 유지)는 GameState에 남는다
     public class InspectionSession
     {
@@ -51,10 +52,17 @@ namespace Scars.Investigation
 
         public bool ItemReady => !NeedsItem || _itemUsed;
 
+        // 도구 카드를 받을 차례 (도구가 필요하고 아직 안 썼고, itemAfterSteps면 조작 순서를 마친 뒤)
+        public bool AwaitingItem => CanDeepInspect() && NeedsItem && !_itemUsed && (!_target.itemAfterSteps || StepsDone);
+
+        // 조작 순서를 진행할 수 있다 (보통은 도구를 쓴 뒤, itemAfterSteps면 처음부터)
+        public bool StepsUnlocked => IsReady && (ItemReady || _target.itemAfterSteps);
+
         // 맞는 도구를 가지고 있으면 true. 같은 실물의 다른 기록 상태(alternativeItemIds)도 받는다
         public bool UseItem(string itemId)
         {
             if (!CanDeepInspect() || !NeedsItem || _itemUsed) return false;
+            if (_target.itemAfterSteps && !StepsDone) return false;
             if (!_target.AcceptsItem(itemId) || !_state.Clues.Has(itemId)) return false;
             _itemUsed = true;
             FinishIfNoJudgment();
@@ -70,7 +78,7 @@ namespace Scars.Investigation
         // 다음 순서의 대상이면 true. 다른 대상이면 진행은 그대로
         public bool ClickStep(string stepId)
         {
-            if (!CanDeepInspect() || !ItemReady || StepsDone) return false;
+            if (!CanDeepInspect() || !StepsUnlocked || StepsDone) return false;
             if (string.IsNullOrEmpty(stepId) || stepId != _target.steps[_step]) return false;
             _step++;
             FinishIfNoJudgment();

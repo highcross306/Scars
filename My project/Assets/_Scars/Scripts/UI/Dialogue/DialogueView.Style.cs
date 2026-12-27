@@ -52,7 +52,7 @@ namespace Scars.UI
             }
             if (cancelButton != null)
             {
-                cancelButton.Bind(skin.cancelText, skin.choiceSprite, skin.choiceColor, CloseEvidence);
+                cancelButton.Bind(skin.cancelText, skin.choiceSprite, skin.choiceColor, CancelEvidence);
                 StyleButton(cancelButton, ScarsPalette.Parchment);
             }
 
