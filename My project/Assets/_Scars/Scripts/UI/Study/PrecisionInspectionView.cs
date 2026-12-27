@@ -37,6 +37,8 @@ namespace Scars.UI.Study
         [SerializeField] TMP_Text record;
         [SerializeField] TMP_Text instruction;
         [SerializeField] TMP_Text status;
+        // 가진 카드 칸: 카드가 많으면 위아래로 굴려 본다 (toolTray는 그 안의 내용)
+        [SerializeField] ScrollRect toolScroll;
         [SerializeField] RectTransform toolTray;
         [SerializeField] TMP_Text toolTrayTitle;
         [Tooltip("가진 카드 한 장 견본 (Templates 아래 꺼진 칸)")]
@@ -405,9 +407,15 @@ namespace Scars.UI.Study
                 : deep ? _target.Instruction : "먼저 현장에서 이 대상을 관찰해야 한다.";
 
             bool needCard = _session.AwaitingItem && !_animating;
-            toolTray.gameObject.SetActive(needCard);
+            bool trayWasOpen = toolScroll.gameObject.activeSelf;
+            toolScroll.gameObject.SetActive(needCard);
             toolTrayTitle.gameObject.SetActive(needCard);
-            if (needCard) FillTools(flow);
+            if (needCard)
+            {
+                FillTools(flow);
+                // 새로 열 때만 맨 위로 (굴려 보는 중에 다시 채워져도 자리를 지킨다)
+                if (!trayWasOpen) toolTray.anchoredPosition = Vector2.zero;
+            }
 
             extra.gameObject.SetActive(!string.IsNullOrEmpty(_target.ExtraActionLabel));
             UIKit.LabelOf(extra).text = _target.ExtraActionLabel ?? "";

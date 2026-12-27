@@ -64,7 +64,7 @@ namespace Scars.UI
                 rt.anchorMin = rt.anchorMax = Vector2.zero;
                 rt.pivot = new Vector2(0.5f, 0f);
                 rt.sizeDelta = new Vector2(PortraitBaseWidth, PortraitBaseHeight);
-                // 상자(아래 40~340) 뒤에서 아래 220px가 가려진다
+                // 상자(아래 80~320) 뒤에서 아래 220px가 가려진다
                 rt.anchoredPosition = PortraitBasePosition;
                 // 같은 부모 안에서 상자보다 먼저 그려야(앞 순서) 상자 뒤에 깔린다.
                 // 상자보다 뒤 순서에 있을 때만 상자 자리로 옮긴다 (앞 순서인데 상자 자리로 옮기면 오히려 상자 위로 올라간다)
@@ -81,7 +81,7 @@ namespace Scars.UI
         // 초상화 기본 자리 (아서 기준). 인물마다 CharacterProfileData.portraitScale·portraitOffset으로 맞춘다
         const float PortraitBaseWidth = 520f;
         const float PortraitBaseHeight = 700f;
-        static readonly Vector2 PortraitBasePosition = new Vector2(380f, 120f);
+        static readonly Vector2 PortraitBasePosition = new Vector2(380f, 100f);
 
         // 그림 비율대로 높이 = 700 × 배율, 너비 = 높이 × 그림 비율. 아래 가운데를 기준으로 놓는다
         void PlacePortrait(CharacterProfileData speaker)
@@ -101,12 +101,13 @@ namespace Scars.UI
         // ── 글자 길이 맞추기 (대사 상자 · 선택지) ──
         // 글이 칸에 다 안 들어가면 먼저 칸을 위로 키우고(최대 높이까지), 그래도 넘치면 글자를 2씩 줄인다 (최소 크기까지)
         // 매번 기본 크기로 되돌린 뒤 재므로, 짧은 글은 원래 모양으로 돌아온다
-        const float BoxMaxHeight = 400f;
-        const int LineMinFontSize = 26;
-        const float ChoiceMaxHeight = 140f;
-        const int ChoiceMinFontSize = 24;
+        // 상자는 아래 80px에서 시작한다 (조사 화면 아래 조작 안내 줄(0~65px)을 덮지 않게)
+        const float BoxMaxHeight = 330f;
+        const int LineMinFontSize = 22;
+        const float ChoiceMaxHeight = 120f;
+        const int ChoiceMinFontSize = 20;
         // 선택지 버튼 그림 네 귀퉁이 문양과 겹치지 않도록 글자를 띄운다
-        static readonly Vector2 ChoiceTextInset = new Vector2(40f, 6f);
+        static readonly Vector2 ChoiceTextInset = new Vector2(64f, 12f);
 
         float _boxBaseHeight = -1f;
         float _lineBaseFontSize;

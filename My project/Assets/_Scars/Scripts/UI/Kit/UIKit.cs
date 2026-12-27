@@ -24,8 +24,8 @@ namespace Scars.UI.Kit
             var scaler = go.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            // 화면 비율이 16:9가 아니어도 1920×1080 배치가 통째로 들어가도록 (남는 쪽으로 넓어진다)
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             EnsureEventSystem();
             return canvas;
         }
@@ -147,20 +147,72 @@ namespace Scars.UI.Kit
             return button;
         }
 
-        // 버튼 글자 왼쪽에 공식 아이콘을 붙이고 글자를 그만큼 오른쪽으로 민다
+        // 버튼 글자 왼쪽에 공식 아이콘을 붙인다 (아이콘과 글자를 한 묶음으로 가운데에)
         public static Image AddIcon(Button button, Sprite sprite, float size = 30f)
         {
             if (button == null) return null;
             var icon = Image("Icon", button.transform, sprite, Color.white);
             icon.preserveAspect = true;
-            var rt = icon.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
-            rt.pivot = new Vector2(0f, 0.5f);
-            rt.sizeDelta = new Vector2(size, size);
-            rt.anchoredPosition = new Vector2(14f, 0f);
-            var label = LabelOf(button);
-            if (label != null) label.rectTransform.offsetMin = new Vector2(14f + size + 4f, label.rectTransform.offsetMin.y);
+            LayoutIconLabel(button, icon, LabelOf(button), size);
             return icon;
+        }
+
+        // 버튼 그림 네 귀퉁이 문양(9-slice 테두리 28px)보다 안쪽에만 아이콘·글자를 놓는다
+        public const float ButtonOrnamentInset = 32f;
+        public const float IconLabelSpacing = 10f;
+
+        // 아이콘 + 글자 버튼: 'Content' 묶음(가로 배치) 안에 [아이콘][글자]를 넣고 묶음째 버튼 가운데에 놓는다.
+        // 글자가 길면 묶음 폭 안에서 글자 크기를 줄인다 (공백으로 자리를 맞추지 않는다)
+        public static RectTransform LayoutIconLabel(Button button, Image icon, TMP_Text label, float iconSize)
+        {
+            var content = button.transform.Find("Content") as RectTransform;
+            if (content == null)
+            {
+                content = (RectTransform)new GameObject("Content", typeof(RectTransform), typeof(HorizontalLayoutGroup)).transform;
+                content.SetParent(button.transform, false);
+            }
+            Stretch(content, ButtonOrnamentInset, 4f);
+            var layout = content.GetComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = IconLabelSpacing;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            icon.transform.SetParent(content, false);
+            icon.transform.SetAsFirstSibling();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            var iconSlot = GetOrAdd<LayoutElement>(icon.gameObject);
+            iconSlot.minWidth = iconSlot.preferredWidth = iconSize;
+            iconSlot.minHeight = iconSlot.preferredHeight = iconSize;
+            iconSlot.flexibleWidth = iconSlot.flexibleHeight = 0f;
+
+            if (label != null)
+            {
+                label.transform.SetParent(content, false);
+                label.transform.SetAsLastSibling();
+                label.alignment = TextAlignmentOptions.Center;
+                label.enableWordWrapping = false;
+                label.overflowMode = TextOverflowModes.Overflow;
+                float size = label.fontSize;
+                label.enableAutoSizing = true;
+                label.fontSizeMax = size;
+                label.fontSizeMin = Mathf.Max(12f, Mathf.Round(size * 0.7f));
+                // 글자 칸은 늘 남는 폭까지만 (긴 글은 위의 자동 크기로 줄어든다)
+                var labelSlot = GetOrAdd<LayoutElement>(label.gameObject);
+                labelSlot.minWidth = 0f;
+                labelSlot.flexibleWidth = 0f;
+            }
+            return content;
+        }
+
+        // (Unity 객체는 ?? 로 비교하면 안 된다: 없는 컴포넌트도 null이 아닌 것처럼 보일 수 있다)
+        static T GetOrAdd<T>(GameObject go) where T : Component
+        {
+            var c = go.GetComponent<T>();
+            return c != null ? c : go.AddComponent<T>();
         }
 
         public static TMP_Text LabelOf(Button button)

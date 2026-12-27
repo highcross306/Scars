@@ -92,10 +92,11 @@ namespace Scars.UI.Study
 
             var tip = UIKit.Image("Tooltip", area.transform, ScarsArt.ButtonNormal, Color.white);
             var tipRect = tip.rectTransform;
-            tipRect.anchorMin = tipRect.anchorMax = new Vector2(0.5f, 1f);
-            tipRect.pivot = new Vector2(0.5f, 0f);
+            // 안내 글은 영역 오른쪽에 (문 위·아래는 열쇠구멍 실·약병 조사 지점이라 가리지 않게)
+            tipRect.anchorMin = tipRect.anchorMax = new Vector2(1f, 0.5f);
+            tipRect.pivot = new Vector2(0f, 0.5f);
             tipRect.sizeDelta = new Vector2(220f, 52f);
-            tipRect.anchoredPosition = new Vector2(0f, 6f);
+            tipRect.anchoredPosition = new Vector2(6f, 0f);
             spot._tooltipText = UIKit.Text("Label", tip.transform, tooltip, 20, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
             UIKit.Stretch(spot._tooltipText.rectTransform, 8f, 2f);
             spot._tooltip = tip.gameObject;

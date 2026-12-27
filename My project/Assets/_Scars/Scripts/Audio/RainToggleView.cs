@@ -33,7 +33,8 @@ namespace Scars.Audio
             _frame = (Image)button.targetGraphic;
             _icon = UIKit.Image("Icon", button.transform, ScarsArt.IconRain, Color.white);
             _icon.preserveAspect = true;
-            UIKit.Stretch(_icon.rectTransform, 10f, 10f);
+            // 귀퉁이 문양에 가리지 않도록 테두리 안쪽에
+            UIKit.Stretch(_icon.rectTransform, 20f, 20f);
             Refresh();
         }
 
