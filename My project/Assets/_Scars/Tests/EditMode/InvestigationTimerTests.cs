@@ -241,7 +241,6 @@ namespace Scars.Tests
             Assert.AreEqual(0f, timer.Duration);
             Assert.AreEqual(TimerStage.Danger, timer.Stage);
         }
-    }
 
         // 마지막 10초: 시계 소리 (sfx-timeout-tick). 0이 되면 끝
         [Test]

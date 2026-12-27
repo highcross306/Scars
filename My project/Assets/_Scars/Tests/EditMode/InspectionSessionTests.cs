@@ -336,7 +336,6 @@ namespace Scars.Tests
             Assert.IsFalse(s.Judge("plain"), "결과 카드가 빈 답은 기본 카드 유지");
             Assert.IsTrue(s.IsBaseCardKept);
         }
-    }
 
         // 조작 순서 → 도구 (약병: 유리 조각 들기 → 시약, 손 흔적: 바닥 쓸기 → 줄 카드 대조)
         [Test]
