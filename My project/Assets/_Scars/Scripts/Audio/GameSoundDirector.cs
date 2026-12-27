@@ -77,10 +77,10 @@ namespace Scars.Audio
             AudioManager.SetTick(false, false);
             AudioManager.SetAmbienceLayer(null);
             // 시간초과로 들어온 가설 단계: 종료음이 이미 났으므로 단계 소리는 생략, 추론곡은 잔향 뒤에
-            if (!afterTimeout) AudioManager.Play(phase.enterSoundId);
-            AudioManager.PlayBgm(phase.bgmId, afterTimeout ? AfterTimeoutBgmDelay : 0f);
-            AudioManager.SetAmbience(phase.ambienceId, phase.ambienceVolume);
-            _pendingDialogueSound = string.IsNullOrEmpty(phase.startDialogueSoundId) ? null : phase.startDialogueSoundId;
+            if (!afterTimeout) AudioManager.Play(phase.EnterSoundId);
+            AudioManager.PlayBgm(phase.BgmId, afterTimeout ? AfterTimeoutBgmDelay : 0f);
+            AudioManager.SetAmbience(phase.AmbienceId, phase.AmbienceVolume);
+            _pendingDialogueSound = string.IsNullOrEmpty(phase.StartDialogueSoundId) ? null : phase.StartDialogueSoundId;
         }
 
         void OnTimedOut()

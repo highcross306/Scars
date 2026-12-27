@@ -10,7 +10,8 @@ namespace Scars.Data
         [SerializeField] List<DataAsset> assets = new List<DataAsset>();
 
         [Tooltip("편지 카드 id. 이 카드의 상태(못 찾음·찾음·숨김·공개·파기)를 GameState가 따로 관리한다")]
-        public string letterClueId;
+        [SerializeField] string letterClueId;
+        public string LetterClueId { get => letterClueId; internal set => letterClueId = value; }
 
         public IReadOnlyList<DataAsset> Assets => assets;
 

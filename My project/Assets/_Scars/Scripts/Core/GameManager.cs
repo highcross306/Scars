@@ -54,9 +54,9 @@ namespace Scars.Core
         // 단계의 씬이 지금 씬과 다를 때만 불러온다 (서재 조사 → 가설 조립처럼 같은 씬이면 그대로)
         static void LoadSceneOf(PhaseData phase)
         {
-            if (string.IsNullOrEmpty(phase.sceneName)) return;
-            if (SceneManager.GetActiveScene().name == phase.sceneName) return;
-            ScreenFader.LoadScene(phase.sceneName);   // 검게 어두워졌다가 밝아지는 전환
+            if (string.IsNullOrEmpty(phase.SceneName)) return;
+            if (SceneManager.GetActiveScene().name == phase.SceneName) return;
+            ScreenFader.LoadScene(phase.SceneName);   // 검게 어두워졌다가 밝아지는 전환
         }
     }
 }

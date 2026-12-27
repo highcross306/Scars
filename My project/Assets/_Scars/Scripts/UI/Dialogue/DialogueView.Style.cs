@@ -47,12 +47,12 @@ namespace Scars.UI
             if (evidenceMessage != null) evidenceMessage.color = ScarsPalette.Danger;
             if (presentButton != null)
             {
-                presentButton.Bind(skin.presentText, skin.choiceSprite, skin.evidenceChoiceColor, Present);
+                presentButton.Bind(skin.PresentText, skin.ChoiceSprite, skin.EvidenceChoiceColor, Present);
                 StyleButton(presentButton, ScarsPalette.Parchment);
             }
             if (cancelButton != null)
             {
-                cancelButton.Bind(skin.cancelText, skin.choiceSprite, skin.choiceColor, CancelEvidence);
+                cancelButton.Bind(skin.CancelText, skin.ChoiceSprite, skin.ChoiceColor, CancelEvidence);
                 StyleButton(cancelButton, ScarsPalette.Parchment);
             }
 
@@ -88,13 +88,13 @@ namespace Scars.UI
             if (portrait == null || !useKitStyle) return;
             var sprite = portrait.sprite;
             var rt = portrait.rectTransform;
-            float scale = speaker != null && speaker.portraitScale > 0f ? speaker.portraitScale : 1f;
+            float scale = speaker != null && speaker.PortraitScale > 0f ? speaker.PortraitScale : 1f;
             float height = PortraitBaseHeight * scale;
             float width = sprite != null && sprite.rect.height > 0f
                 ? height * sprite.rect.width / sprite.rect.height
                 : PortraitBaseWidth * scale;
             rt.sizeDelta = new Vector2(width, height);
-            rt.anchoredPosition = PortraitBasePosition + (speaker != null ? speaker.portraitOffset : Vector2.zero);
+            rt.anchoredPosition = PortraitBasePosition + (speaker != null ? speaker.PortraitOffset : Vector2.zero);
         }
 
         // ── 글자 길이 맞추기 (대사 상자 · 선택지) ──

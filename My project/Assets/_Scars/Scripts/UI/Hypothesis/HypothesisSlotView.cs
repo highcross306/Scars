@@ -26,7 +26,7 @@ namespace Scars.UI
         {
             _board = board;
             _skin = skin;
-            if (background != null && skin != null && skin.slotSprite != null) background.sprite = skin.slotSprite;
+            if (background != null && skin != null && skin.SlotSprite != null) background.sprite = skin.SlotSprite;
             SetHighlight(false);
         }
 
@@ -38,7 +38,7 @@ namespace Scars.UI
 
         public void SetHighlight(bool on)
         {
-            if (background != null && _skin != null) background.color = on ? _skin.slotHighlightColor : _skin.slotColor;
+            if (background != null && _skin != null) background.color = on ? _skin.SlotHighlightColor : _skin.SlotColor;
         }
 
         public void OnDrop(PointerEventData eventData)

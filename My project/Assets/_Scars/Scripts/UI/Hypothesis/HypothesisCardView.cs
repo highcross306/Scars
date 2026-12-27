@@ -27,8 +27,8 @@ namespace Scars.UI
             CardVisual.Apply(card, picture, label);
             if (background != null && skin != null)
             {
-                if (skin.cardSprite != null) background.sprite = skin.cardSprite;
-                background.color = skin.cardColor;
+                if (skin.CardSprite != null) background.sprite = skin.CardSprite;
+                background.color = skin.CardColor;
             }
         }
 
@@ -66,10 +66,10 @@ namespace Scars.UI
         {
             if (picture != null)
             {
-                picture.sprite = card != null ? card.image : null;
+                picture.sprite = card != null ? card.Image : null;
                 picture.enabled = picture.sprite != null;
             }
-            if (label != null) label.text = card != null ? card.label : "";
+            if (label != null) label.text = card != null ? card.Label : "";
         }
     }
 }

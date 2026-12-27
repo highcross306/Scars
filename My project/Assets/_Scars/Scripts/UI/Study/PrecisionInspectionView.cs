@@ -203,7 +203,7 @@ namespace Scars.UI.Study
             if (_session.UseItem(cardId))
             {
                 _status.text = "반응이 나타났다.";
-                AudioManager.Play(_target.itemSoundId);
+                AudioManager.Play(_target.ItemSoundId);
             }
             else
             {
@@ -270,7 +270,7 @@ namespace Scars.UI.Study
             bool brush = BrushStep;
             if (dx < 0f && !brush)
             {
-                _status.text = string.IsNullOrEmpty(_target.stepFailMessage) ? "각도가 맞지 않는다." : _target.stepFailMessage;
+                _status.text = string.IsNullOrEmpty(_target.StepFailMessage) ? "각도가 맞지 않는다." : _target.StepFailMessage;
                 AudioManager.Play(SoundIds.UiError);
                 return;
             }
@@ -307,7 +307,7 @@ namespace Scars.UI.Study
             int presses = _target.SplitPresses(step);
             if (presses > 1)
             {
-                AudioManager.Play(_target.splitSoundIds[_presses]);
+                AudioManager.Play(_target.SplitSoundIds[_presses]);
                 _presses++;
                 if (_presses < presses)
                 {
@@ -354,14 +354,14 @@ namespace Scars.UI.Study
         {
             _animating = true;
             ClearStepButtons();
-            AudioManager.Play(_target.batchSoundId);
+            AudioManager.Play(_target.BatchSoundId);
             bool stroke = IsStrokeStep(step);
             if (stroke)
             {
                 _strokeArea.gameObject.SetActive(true);
                 SetStrokeLabels(step);
             }
-            float seconds = Mathf.Max(0.1f, _target.batchSeconds);
+            float seconds = Mathf.Max(0.1f, _target.BatchSeconds);
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
             {
                 // 화면을 닫으면 연출도 멈춘다 (진행은 남지 않는다)
@@ -407,15 +407,15 @@ namespace Scars.UI.Study
 
         void OnExtraAction()
         {
-            if (_target == null || string.IsNullOrEmpty(_target.extraActionLabel)) return;
-            AudioManager.Play(_target.extraActionSoundId);
-            if (!string.IsNullOrEmpty(_target.extraActionMessage)) _status.text = _target.extraActionMessage;
+            if (_target == null || string.IsNullOrEmpty(_target.ExtraActionLabel)) return;
+            AudioManager.Play(_target.ExtraActionSoundId);
+            if (!string.IsNullOrEmpty(_target.ExtraActionMessage)) _status.text = _target.ExtraActionMessage;
         }
 
         void AfterAction()
         {
-            if (_session.CanDeepInspect() && _session.ItemReady && _session.StepsDone && _target.judgment != null)
-                _judgment.Ask(_target.judgment, answer =>
+            if (_session.CanDeepInspect() && _session.ItemReady && _session.StepsDone && _target.Judgment != null)
+                _judgment.Ask(_target.Judgment, answer =>
                 {
                     bool truth = _session.Judge(answer);
                     _status.text = truth ? "판단을 기록했다." : "겉보기 해석으로 기록했다.";
@@ -427,11 +427,11 @@ namespace Scars.UI.Study
             {
                 _status.text = "감식 결과를 수첩에 기록했다.";
                 // 판별 없이 끝나는 대상 (예: 비밀 서랍 → 편지 본문과 공개·은닉 선택)
-                if (_target.judgment == null && !_completePlayed)
+                if (_target.Judgment == null && !_completePlayed)
                 {
                     _completePlayed = true;
                     AudioManager.PlayFallback(SoundIds.StingInspectDone);
-                    PlayReaction(_target.completeNodeId);
+                    PlayReaction(_target.CompleteNodeId);
                 }
             }
             Refresh();
@@ -443,18 +443,18 @@ namespace Scars.UI.Study
         void PlayReaction(string nodeId)
         {
             var flow = Flow;
-            if (flow == null || string.IsNullOrEmpty(nodeId) || string.IsNullOrEmpty(_target.reactionDialogueId)) return;
+            if (flow == null || string.IsNullOrEmpty(nodeId) || string.IsNullOrEmpty(_target.ReactionDialogueId)) return;
             // 빈 반응(지나가는 노드)이면 바로 끝나므로 감식 화면은 그대로 둔다
-            if (flow.StartDialogueAt(_target.reactionDialogueId, nodeId) && flow.Dialogue != null) _screen.Hide();
+            if (flow.StartDialogueAt(_target.ReactionDialogueId, nodeId) && flow.Dialogue != null) _screen.Hide();
         }
 
         string CurrentStep
         {
             get
             {
-                var steps = _target != null ? _target.steps : null;
+                var steps = _target != null ? _target.Steps : null;
                 int i = _session.StepProgress;
-                return steps != null && i < steps.Length ? steps[i] : null;
+                return steps != null && i < steps.Count ? steps[i] : null;
             }
         }
 
@@ -463,38 +463,38 @@ namespace Scars.UI.Study
             var flow = Flow;
             if (_target == null || flow == null) return;
             var db = flow.Database;
-            var card = _session.IsUpgraded ? db.Find<ClueCardData>(_session.UpgradedClueId) : db.Find<ClueCardData>(_target.grantClueId);
-            var baseCard = db.Find<ClueCardData>(_target.grantClueId);
+            var card = _session.IsUpgraded ? db.Find<ClueCardData>(_session.UpgradedClueId) : db.Find<ClueCardData>(_target.GrantClueId);
+            var baseCard = db.Find<ClueCardData>(_target.GrantClueId);
 
-            _title.text = "정밀 감식  |  " + (baseCard != null ? baseCard.title : !string.IsNullOrEmpty(_target.title) ? _target.title : _target.Id);
+            _title.text = "정밀 감식  |  " + (baseCard != null ? baseCard.Title : !string.IsNullOrEmpty(_target.Title) ? _target.Title : _target.Id);
             // 카드 그림 → 기본 카드 그림 → 대상의 그림 (기본 카드가 없는 책상 서랍은 처음부터 편지 임시 그림)
-            var artCard = card != null && card.image != null ? card : baseCard != null && baseCard.image != null ? baseCard : null;
-            _art.sprite = artCard != null ? artCard.image : _target.image;
+            var artCard = card != null && card.Image != null ? card : baseCard != null && baseCard.Image != null ? baseCard : null;
+            _art.sprite = artCard != null ? artCard.Image : _target.Image;
             _art.enabled = _art.sprite != null;
-            _artTemporary.SetActive(_art.enabled && (artCard != null ? artCard.imageIsTemporary : _target.imageIsTemporary));
-            _overlay.sprite = _target.resultOverlay;
+            _artTemporary.SetActive(_art.enabled && (artCard != null ? artCard.ImageIsTemporary : _target.ImageIsTemporary));
+            _overlay.sprite = _target.ResultOverlay;
             // 보통은 업그레이드 뒤에, overlayBeforeJudgment면 도구·조작을 마친 순간부터 (판별 전·기본 카드 유지도)
-            bool revealed = _session.IsUpgraded || (_target.overlayBeforeJudgment
+            bool revealed = _session.IsUpgraded || (_target.OverlayBeforeJudgment
                 && (_session.IsBaseCardKept || (_session.CanDeepInspect() && _session.ItemReady && _session.StepsDone)));
-            _overlay.enabled = revealed && _target.resultOverlay != null;
-            if (_overlay.enabled && !_overlayShown && IsOpen && _target.overlayBeforeJudgment)
-                AudioManager.PlayDelayed(_target.revealSoundId, 0.5f);
+            _overlay.enabled = revealed && _target.ResultOverlay != null;
+            if (_overlay.enabled && !_overlayShown && IsOpen && _target.OverlayBeforeJudgment)
+                AudioManager.PlayDelayed(_target.RevealSoundId, 0.5f);
             _overlayShown = _overlay.enabled;
-            _record.text = card != null ? card.description : _target.observation ?? "";
+            _record.text = card != null ? card.Description : _target.Observation ?? "";
 
             bool deep = _session.CanDeepInspect();
             _instruction.text = _session.IsUpgraded ? "감식을 마쳤다."
                 : _session.IsBaseCardKept ? "판단을 마쳤다. 다시 감식할 수 없다."
                 : !_session.HasDeepInspection ? "더 감식할 것이 없다. 관찰 내용만 수첩에 남는다."
-                : deep ? _target.instruction : "먼저 현장에서 이 대상을 관찰해야 한다.";
+                : deep ? _target.Instruction : "먼저 현장에서 이 대상을 관찰해야 한다.";
 
             bool needCard = _session.AwaitingItem && !_animating;
             _toolTray.gameObject.SetActive(needCard);
             _toolTrayTitle.gameObject.SetActive(needCard);
             if (needCard) FillTools(flow);
 
-            _extra.gameObject.SetActive(!string.IsNullOrEmpty(_target.extraActionLabel));
-            UIKit.LabelOf(_extra).text = _target.extraActionLabel ?? "";
+            _extra.gameObject.SetActive(!string.IsNullOrEmpty(_target.ExtraActionLabel));
+            UIKit.LabelOf(_extra).text = _target.ExtraActionLabel ?? "";
             if (_animating) return;
 
             string step = deep && _session.StepsUnlocked && !_session.StepsDone ? CurrentStep : null;
@@ -515,7 +515,7 @@ namespace Scars.UI.Study
             {
                 var card = flow.Database.Find<ClueCardData>(id);
                 var token = UIKit.Image("Card_" + id, _toolTray, ScarsArt.ButtonNormal, Color.white, true);
-                var label = UIKit.Text("Label", token.transform, card != null ? card.title : id, 17, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
+                var label = UIKit.Text("Label", token.transform, card != null ? card.Title : id, 17, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
                 UIKit.Stretch(label.rectTransform, 10f, 2f);
                 token.gameObject.AddComponent<CardDragToken>().CardId = id;
             }
@@ -532,9 +532,9 @@ namespace Scars.UI.Study
         void AddStepButton(string step)
         {
             int i = _session.StepProgress;
-            var labels = _target.stepLabels;
-            string text = labels != null && i < labels.Length && !string.IsNullOrEmpty(labels[i]) ? labels[i] : step;
-            if (_target.IsBatchStep(step) && !string.IsNullOrEmpty(_target.batchLabel)) text = _target.batchLabel;
+            var labels = _target.StepLabels;
+            string text = labels != null && i < labels.Count && !string.IsNullOrEmpty(labels[i]) ? labels[i] : step;
+            if (_target.IsBatchStep(step) && !string.IsNullOrEmpty(_target.BatchLabel)) text = _target.BatchLabel;
             var button = UIKit.Button("Step_" + step, _stepArea, text, () => OnStepButton(step), 20);
             // 단계 소리가 따로 난다 (확인음 없음)
             UiButtonSound.SetClickSound(button, null);

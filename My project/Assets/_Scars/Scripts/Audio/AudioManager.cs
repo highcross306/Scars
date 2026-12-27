@@ -116,9 +116,9 @@ namespace Scars.Audio
         {
             if (string.IsNullOrEmpty(id)) return null;
             var entry = library != null ? library.Find(id) : null;
-            if ((entry == null || entry.clip == null) && _warned.Add(id))
+            if ((entry == null || entry.Clip == null) && _warned.Add(id))
                 Debug.LogWarning("[AudioManager] 소리를 찾지 못했다: " + id);
-            return entry != null && entry.clip != null ? entry : null;
+            return entry != null && entry.Clip != null ? entry : null;
         }
 
         // ── 효과음 ──
@@ -182,11 +182,11 @@ namespace Scars.Audio
             if (entry == null) return;
             if (Mathf.Approximately(pitch, 1f))
             {
-                sfxSource.PlayOneShot(entry.clip, entry.volume);
+                sfxSource.PlayOneShot(entry.Clip, entry.Volume);
                 return;
             }
             _sfxPitched.pitch = pitch;
-            _sfxPitched.PlayOneShot(entry.clip, entry.volume);
+            _sfxPitched.PlayOneShot(entry.Clip, entry.Volume);
         }
 
         // ── BGM: 같은 곡이면 그대로 이어서, 다른 곡이면 교차 전환. null이면 끈다 ──
@@ -363,13 +363,13 @@ namespace Scars.Audio
 
             public void Start(SoundEntry entry, float volume, float fade)
             {
-                Id = entry.id;
-                _gain = entry.volume;
+                Id = entry.Id;
+                _gain = entry.Volume;
                 _volume = Mathf.Clamp01(volume);
                 _paused = false;
                 Source.Stop();
-                Source.clip = entry.clip;
-                Source.loop = entry.loop;
+                Source.clip = entry.Clip;
+                Source.loop = entry.Loop;
                 Source.pitch = 1f;
                 _level = fade > 0f ? 0f : _volume;
                 _target = _volume;

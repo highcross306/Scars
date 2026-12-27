@@ -30,7 +30,7 @@ namespace Scars.Tests
             if (string.IsNullOrEmpty(id)) return;
             var entry = library.Find(id);
             Assert.IsNotNull(entry, where + ": 목록에 없는 소리 " + id);
-            Assert.IsNotNull(entry.clip, where + ": 파일이 연결되지 않은 소리 " + id);
+            Assert.IsNotNull(entry.Clip, where + ": 파일이 연결되지 않은 소리 " + id);
         }
 
         [Test]
@@ -57,7 +57,7 @@ namespace Scars.Tests
                 SoundIds.AmbStudyRoom, SoundIds.AmbWindowRain, SoundIds.TimeoutTick,
             };
             foreach (var entry in Library().Entries)
-                Assert.AreEqual(loops.Contains(entry.id), entry.loop, entry.id);
+                Assert.AreEqual(loops.Contains(entry.Id), entry.Loop, entry.Id);
         }
 
         [Test]
@@ -66,25 +66,25 @@ namespace Scars.Tests
             var library = Library();
             foreach (var phase in LoadAll<PhaseData>())
             {
-                AssertKnown(library, phase.bgmId, phase.name);
-                AssertKnown(library, phase.ambienceId, phase.name);
-                AssertKnown(library, phase.enterSoundId, phase.name);
-                AssertKnown(library, phase.startDialogueSoundId, phase.name);
+                AssertKnown(library, phase.BgmId, phase.name);
+                AssertKnown(library, phase.AmbienceId, phase.name);
+                AssertKnown(library, phase.EnterSoundId, phase.name);
+                AssertKnown(library, phase.StartDialogueSoundId, phase.name);
             }
             foreach (var target in LoadAll<InspectableData>())
             {
-                foreach (var id in target.stepSoundIds) AssertKnown(library, id, target.name);
-                foreach (var id in target.stepStartSoundIds) AssertKnown(library, id, target.name);
-                foreach (var id in target.splitSoundIds) AssertKnown(library, id, target.name);
-                AssertKnown(library, target.batchSoundId, target.name);
-                AssertKnown(library, target.itemSoundId, target.name);
-                AssertKnown(library, target.revealSoundId, target.name);
-                AssertKnown(library, target.extraActionSoundId, target.name);
-                AssertKnown(library, target.nearAmbienceId, target.name);
+                foreach (var id in target.StepSoundIds) AssertKnown(library, id, target.name);
+                foreach (var id in target.StepStartSoundIds) AssertKnown(library, id, target.name);
+                foreach (var id in target.SplitSoundIds) AssertKnown(library, id, target.name);
+                AssertKnown(library, target.BatchSoundId, target.name);
+                AssertKnown(library, target.ItemSoundId, target.name);
+                AssertKnown(library, target.RevealSoundId, target.name);
+                AssertKnown(library, target.ExtraActionSoundId, target.name);
+                AssertKnown(library, target.NearAmbienceId, target.name);
             }
             foreach (var dialogue in LoadAll<DialogueData>())
-                foreach (var node in dialogue.nodes)
-                    AssertKnown(library, node.soundId, dialogue.name + "/" + node.id);
+                foreach (var node in dialogue.Nodes)
+                    AssertKnown(library, node.SoundId, dialogue.name + "/" + node.Id);
         }
 
         static IEnumerable<T> LoadAll<T>() where T : Object

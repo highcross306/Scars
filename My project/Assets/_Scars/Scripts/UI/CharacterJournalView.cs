@@ -115,12 +115,12 @@ namespace Scars.UI
             foreach (var profile in profiles)
             {
                 var p = profile;
-                var button = UIKit.Button("Entry", _list, p.displayName, () => Select(p), 20);
+                var button = UIKit.Button("Entry", _list, p.DisplayName, () => Select(p), 20);
                 var text = UIKit.LabelOf(button);
                 text.alignment = TextAnchor.MiddleLeft;
                 UIKit.Height(button, 72f);
                 // 왼쪽 얼굴 사진 (공식 인물 원본 = 얼굴 클로즈업)
-                var faceSprite = p.face != null ? p.face : p.portrait;
+                var faceSprite = p.Face != null ? p.Face : p.Portrait;
                 if (faceSprite != null)
                 {
                     var frame = UIKit.Image("FaceFrame", button.transform, (Sprite)null, new Color(0f, 0f, 0f, 0.35f));
@@ -168,23 +168,23 @@ namespace Scars.UI
             _selected = profile.Id;
             _detail.SetActive(true);
             _empty.gameObject.SetActive(false);
-            _portrait.sprite = profile.portrait;
-            _portrait.enabled = profile.portrait != null;
-            _name.text = profile.displayName;
-            _role.text = profile.role;
+            _portrait.sprite = profile.Portrait;
+            _portrait.enabled = profile.Portrait != null;
+            _name.text = profile.DisplayName;
+            _role.text = profile.Role;
 
             var flow = Flow;
             var state = flow != null ? flow.State : null;
             var sb = new System.Text.StringBuilder();
-            Paragraph(sb, "신원", profile.identity);
-            Paragraph(sb, "인상", profile.impression);
+            Paragraph(sb, "신원", profile.Identity);
+            Paragraph(sb, "인상", profile.Impression);
             bool memoHeader = false;
-            foreach (var memo in profile.memos)
+            foreach (var memo in profile.Memos)
             {
-                if (memo == null || string.IsNullOrEmpty(memo.text)) continue;
-                if (memo.condition != null && !memo.condition.IsMet(state)) continue;
+                if (memo == null || string.IsNullOrEmpty(memo.Text)) continue;
+                if (memo.Condition != null && !memo.Condition.IsMet(state)) continue;
                 if (!memoHeader) { sb.Append("<b>메모</b>\n"); memoHeader = true; }
-                sb.Append("· ").Append(memo.text).Append('\n');
+                sb.Append("· ").Append(memo.Text).Append('\n');
             }
             _body.text = sb.Length > 0 ? sb.ToString().TrimEnd() : "아직 알아낸 것이 없다.";
         }

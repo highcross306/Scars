@@ -52,7 +52,7 @@ namespace Scars.Controls
             get
             {
                 var phase = GameManager.Instance != null ? GameManager.Instance.Flow.CurrentPhase : null;
-                return phase != null && phase.kind == PhaseKind.Hypothesis;
+                return phase != null && phase.Kind == PhaseKind.Hypothesis;
             }
         }
     }

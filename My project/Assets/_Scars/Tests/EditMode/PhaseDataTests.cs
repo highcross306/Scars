@@ -17,7 +17,7 @@ namespace Scars.Tests
         [Test]
         public void New_NoTimeLimit()
         {
-            Assert.AreEqual(0f, _phase.timeLimitSeconds);
+            Assert.AreEqual(0f, _phase.TimeLimitSeconds);
             Assert.IsFalse(_phase.HasTimeLimit);
         }
 
@@ -26,7 +26,7 @@ namespace Scars.Tests
         [TestCase(-1f, false)]
         public void HasTimeLimit_OnlyWhenPositive(float seconds, bool expected)
         {
-            _phase.timeLimitSeconds = seconds;
+            _phase.TimeLimitSeconds = seconds;
             Assert.AreEqual(expected, _phase.HasTimeLimit);
         }
     }

@@ -24,7 +24,7 @@ namespace Scars.Audio
             {
                 _byId = new Dictionary<string, SoundEntry>();
                 foreach (var e in entries)
-                    if (e != null && !string.IsNullOrEmpty(e.id) && !_byId.ContainsKey(e.id)) _byId.Add(e.id, e);
+                    if (e != null && !string.IsNullOrEmpty(e.Id) && !_byId.ContainsKey(e.Id)) _byId.Add(e.Id, e);
             }
             return _byId.TryGetValue(id, out var entry) ? entry : null;
         }
@@ -35,10 +35,14 @@ namespace Scars.Audio
     [Serializable]
     public class SoundEntry
     {
-        public string id;
-        public AudioClip clip;
+        [SerializeField] string id;
+        public string Id { get => id; internal set => id = value; }
+        [SerializeField] AudioClip clip;
+        public AudioClip Clip { get => clip; internal set => clip = value; }
         [Tooltip("manifest.csv의 loop. 켜진 소리만 반복한다 (BGM 탐색·추론, 환경음 4개, 시간 경고)")]
-        public bool loop;
-        [Range(0f, 1f)] public float volume = 1f;
+        [SerializeField] bool loop;
+        public bool Loop { get => loop; internal set => loop = value; }
+        [SerializeField] [Range(0f, 1f)] float volume = 1f;
+        public float Volume { get => volume; internal set => volume = value; }
     }
 }

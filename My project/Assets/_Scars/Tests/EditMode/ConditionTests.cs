@@ -7,7 +7,7 @@ namespace Scars.Tests
     {
         static Condition Make(string[] flags = null, string[] clues = null)
         {
-            return new Condition { requiredFlags = flags ?? new string[0], requiredClueIds = clues ?? new string[0] };
+            return new Condition { RequiredFlags = flags ?? new string[0], RequiredClueIds = clues ?? new string[0] };
         }
 
         [Test]
@@ -63,7 +63,7 @@ namespace Scars.Tests
         [Test]
         public void NullArrays_AreTreatedAsEmpty()
         {
-            var c = new Condition { requiredFlags = null, requiredClueIds = null };
+            var c = new Condition { RequiredFlags = null, RequiredClueIds = null };
 
             Assert.IsTrue(c.IsMet(new GameState()));
         }
@@ -78,7 +78,7 @@ namespace Scars.Tests
         [Test]
         public void AnyOfClueIds_NeedsOne()
         {
-            var c = new Condition { anyOfClueIds = new[] { "will", "will-damaged", "" } };
+            var c = new Condition { AnyOfClueIds = new[] { "will", "will-damaged", "" } };
             var state = new GameState();
             Assert.IsFalse(c.IsMet(state));
             state.Clues.Add("will-damaged");
@@ -88,13 +88,13 @@ namespace Scars.Tests
         [Test]
         public void AnyOfClueIds_OnlyBlanks_Ignored()
         {
-            Assert.IsTrue(new Condition { anyOfClueIds = new[] { "" } }.IsMet(new GameState()));
+            Assert.IsTrue(new Condition { AnyOfClueIds = new[] { "" } }.IsMet(new GameState()));
         }
 
         [Test]
         public void ForbiddenClueIdsAndFlags_Block()
         {
-            var c = new Condition { forbiddenClueIds = new[] { "wire-deep" }, forbiddenFlags = new[] { "f" } };
+            var c = new Condition { ForbiddenClueIds = new[] { "wire-deep" }, ForbiddenFlags = new[] { "f" } };
             var state = new GameState();
             Assert.IsTrue(c.IsMet(state));
             Assert.IsTrue(c.IsMet(null));
@@ -108,7 +108,7 @@ namespace Scars.Tests
         [Test]
         public void LetterStates_MatchAny()
         {
-            var c = new Condition { letterStates = new[] { LetterState.Hidden, LetterState.Public } };
+            var c = new Condition { LetterStates = new[] { LetterState.Hidden, LetterState.Public } };
             var state = new GameState("letter");
             Assert.IsFalse(c.IsMet(state));
             Assert.IsFalse(c.IsMet(null));
@@ -124,9 +124,9 @@ namespace Scars.Tests
         {
             var a = new Condition
             {
-                requiredClueIds = new[] { "clue-pianowire" },
-                anyOfClueIds = new[] { "clue-will", "clue-will-damaged" },
-                forbiddenClueIds = new[] { "clue-pianowire-friction" },
+                RequiredClueIds = new[] { "clue-pianowire" },
+                AnyOfClueIds = new[] { "clue-will", "clue-will-damaged" },
+                ForbiddenClueIds = new[] { "clue-pianowire-friction" },
             };
             var state = new GameState();
             state.Clues.Add("clue-pianowire");

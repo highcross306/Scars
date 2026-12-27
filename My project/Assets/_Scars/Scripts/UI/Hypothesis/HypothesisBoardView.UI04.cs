@@ -180,13 +180,13 @@ namespace Scars.UI
                 for (int i = 0; i < held.Count; i++)
                 {
                     var card = db.Find<ClueCardData>(held[i]);
-                    if (card != null && card.kind == ClueKind.Clue) cards.Add(card);
+                    if (card != null && card.Kind == ClueKind.Clue) cards.Add(card);
                 }
             }
             foreach (var card in cards)
             {
                 var c = card;
-                var button = UIKit.Button("Evidence", _evidenceList, c.title, () => ShowEvidence(c), 18);
+                var button = UIKit.Button("Evidence", _evidenceList, c.Title, () => ShowEvidence(c), 18);
                 button.image.color = EvidenceItem;
                 var label = UIKit.LabelOf(button);
                 label.alignment = TextAnchor.MiddleLeft;
@@ -206,12 +206,12 @@ namespace Scars.UI
         void ShowEvidence(ClueCardData card)
         {
             _evidenceSelected = card != null ? card.Id : null;
-            _evidenceTitle.text = card != null ? card.title : "선택한 증거 없음";
+            _evidenceTitle.text = card != null ? card.Title : "선택한 증거 없음";
             _evidenceStatus.text = card == null ? "" : IsUpgradeCard(card.Id) ? "감식 완료" : "관찰";
-            _evidenceBody.text = card != null ? card.description : "";
-            _evidenceImage.sprite = card != null ? card.image : null;
+            _evidenceBody.text = card != null ? card.Description : "";
+            _evidenceImage.sprite = card != null ? card.Image : null;
             _evidenceImage.enabled = _evidenceImage.sprite != null;
-            _evidenceTemporary.SetActive(_evidenceImage.enabled && card.imageIsTemporary);
+            _evidenceTemporary.SetActive(_evidenceImage.enabled && card.ImageIsTemporary);
         }
 
         bool IsUpgradeCard(string clueId)
@@ -235,7 +235,7 @@ namespace Scars.UI
             var rt = (RectTransform)slot.transform;
             rt.sizeDelta = new Vector2(SlotWidth, 190f);
             var image = slot.GetComponent<Image>();
-            if (image != null && skin != null && skin.slotSprite != null) { image.sprite = skin.slotSprite; Slice(image); }
+            if (image != null && skin != null && skin.SlotSprite != null) { image.sprite = skin.SlotSprite; Slice(image); }
             foreach (var text in slot.GetComponentsInChildren<Text>(true))
             {
                 text.color = text.name == "Title" ? ScarsPalette.Burgundy : ScarsPalette.Ink;

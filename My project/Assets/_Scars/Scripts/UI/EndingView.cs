@@ -109,7 +109,7 @@ namespace Scars.UI
         void OnEndingReached(string endingId)
         {
             _ending = _flow != null && _flow.Database != null ? _flow.Database.Find<EndingData>(endingId) : null;
-            _title.text = _ending != null && !string.IsNullOrEmpty(_ending.title) ? _ending.title : endingId;
+            _title.text = _ending != null && !string.IsNullOrEmpty(_ending.Title) ? _ending.Title : endingId;
             _paragraph = 0;
             _shownAt = Time.unscaledTime;
             _group.alpha = 0f;
@@ -128,8 +128,8 @@ namespace Scars.UI
         // 문단을 하나씩 쌓아 보인다. 다 보이면 버튼
         void ShowParagraph()
         {
-            var lines = _ending != null ? _ending.epilogue : null;
-            int count = lines != null ? lines.Length : 0;
+            var lines = _ending != null ? _ending.Epilogue : null;
+            int count = lines != null ? lines.Count : 0;
             int shown = Mathf.Min(_paragraph + 1, count);
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < shown; i++) sb.Append(lines[i]).Append("\n\n");

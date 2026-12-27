@@ -92,7 +92,7 @@ namespace Scars.UI.Study
         void Update()
         {
             var flow = Flow;
-            bool investigating = flow != null && flow.CurrentPhase != null && flow.CurrentPhase.kind == PhaseKind.Investigation;
+            bool investigating = flow != null && flow.CurrentPhase != null && flow.CurrentPhase.Kind == PhaseKind.Investigation;
             if (_hud.activeSelf != investigating) _hud.SetActive(investigating);
             foreach (var spot in _spots) spot.gameObject.SetActive(investigating && !flow.IsTimedOut);
             _doorSpot.gameObject.SetActive(investigating && !flow.IsTimedOut);
@@ -116,7 +116,7 @@ namespace Scars.UI.Study
             {
                 var target = _inspection != null && _inspection.IsOpen ? _inspection.Target
                     : _observation != null && _observation.IsOpen ? _observed : null;
-                if (target != null && !string.IsNullOrEmpty(target.nearAmbienceId)) id = target.nearAmbienceId;
+                if (target != null && !string.IsNullOrEmpty(target.NearAmbienceId)) id = target.NearAmbienceId;
             }
             if (id == _nearAmbience) return;
             _nearAmbience = id;
@@ -263,14 +263,14 @@ namespace Scars.UI.Study
             _session.Begin(inspectable, flow.State);
             var card = CurrentCard(inspectable, flow.State);
             // 기본 카드가 없는 대상(책상 서랍 등)은 심층 검식 전까지 대상의 이름·관찰 글을 보여 준다
-            bool hasTitle = !string.IsNullOrEmpty(inspectable.title);
-            _obTitle.text = card != null ? card.title : hasTitle ? inspectable.title : inspectable.Id;
-            _obBody.text = card != null ? card.description : inspectable.observation ?? "";
+            bool hasTitle = !string.IsNullOrEmpty(inspectable.Title);
+            _obTitle.text = card != null ? card.Title : hasTitle ? inspectable.Title : inspectable.Id;
+            _obBody.text = card != null ? card.Description : inspectable.Observation ?? "";
             // 카드 그림이 없으면 대상의 그림 (예: 책상 서랍 → 편지 임시 그림)
-            bool cardArt = card != null && card.image != null;
-            _obImage.sprite = cardArt ? card.image : inspectable.image;
+            bool cardArt = card != null && card.Image != null;
+            _obImage.sprite = cardArt ? card.Image : inspectable.Image;
             _obImage.enabled = _obImage.sprite != null;
-            _obTemporary.SetActive(_obImage.enabled && (cardArt ? card.imageIsTemporary : inspectable.imageIsTemporary));
+            _obTemporary.SetActive(_obImage.enabled && (cardArt ? card.ImageIsTemporary : inspectable.ImageIsTemporary));
             _obStatus.text = first ? "새로운 현장 관찰을 수첩에 기록했다."
                 : _session.IsUpgraded ? "감식을 마친 대상이다."
                 : _session.IsBaseCardKept ? "판단을 마친 대상이다."
@@ -300,7 +300,7 @@ namespace Scars.UI.Study
             if (db == null) return null;
             var upgraded = inspectable.HeldUpgradeClueId(state.Clues);
             if (upgraded != null) return db.Find<ClueCardData>(upgraded);
-            return db.Find<ClueCardData>(inspectable.grantClueId);
+            return db.Find<ClueCardData>(inspectable.GrantClueId);
         }
 
         void RefreshCount()
@@ -312,7 +312,7 @@ namespace Scars.UI.Study
                 var i = spot.Inspectable;
                 if (i.IsObservationOnly) continue;
                 total++;
-                if (state.Clues.Has(i.grantClueId) || i.HeldUpgradeClueId(state.Clues) != null) found++;
+                if (state.Clues.Has(i.GrantClueId) || i.HeldUpgradeClueId(state.Clues) != null) found++;
             }
             _count.text = $"발견 {found} / {total}";
         }

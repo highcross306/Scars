@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 
 namespace Scars.Core
@@ -6,13 +7,18 @@ namespace Scars.Core
     [Serializable]
     public class GameEffect
     {
-        public string[] giveClueIds = new string[0];
-        public string[] setFlags = new string[0];
+        [UnityEngine.SerializeField] string[] giveClueIds = new string[0];
+        public IReadOnlyList<string> GiveClueIds { get => giveClueIds; internal set => giveClueIds = DataCopy.ToArray(value); }
+        [UnityEngine.SerializeField] string[] setFlags = new string[0];
+        public IReadOnlyList<string> SetFlags { get => setFlags; internal set => setFlags = DataCopy.ToArray(value); }
         [UnityEngine.Tooltip("편지 상태 바꾸기. 허용되지 않는 전이는 무시된다")]
-        public LetterEvent letterEvent;
-        public string endingId;
+        [UnityEngine.SerializeField] LetterEvent letterEvent;
+        public LetterEvent LetterEvent { get => letterEvent; internal set => letterEvent = value; }
+        [UnityEngine.SerializeField] string endingId;
+        public string EndingId { get => endingId; internal set => endingId = value; }
         [UnityEngine.Tooltip("지금 대화를 끝내고 이 대화 묶음을 시작한다 (예: 심문 → E3 원고 진술). 엔딩이 있으면 엔딩이 먼저")]
-        public string nextDialogueId;
+        [UnityEngine.SerializeField] string nextDialogueId;
+        public string NextDialogueId { get => nextDialogueId; internal set => nextDialogueId = value; }
 
         public bool HasEnding => !string.IsNullOrEmpty(endingId);
 

@@ -19,7 +19,7 @@ namespace Scars.Hypothesis
         public event Action Changed;
 
         // 카드를 잡았을 때 들어갈 수 있는 슬롯만 하이라이트·드롭 허용
-        public bool CanPlace(HypothesisCardData card, HypothesisSlot slot) { return card != null && card.slot == slot && IsValid(slot); }
+        public bool CanPlace(HypothesisCardData card, HypothesisSlot slot) { return card != null && card.Slot == slot && IsValid(slot); }
 
         // 놓을 수 없으면 false. 같은 슬롯에 있던 카드는 replaced로 돌려준다 (자동 반환 후 교체)
         public bool Place(HypothesisCardData card, HypothesisSlot slot, out HypothesisCardData replaced)
@@ -82,7 +82,7 @@ namespace Scars.Hypothesis
             var unlocked = new List<HypothesisCardData>();
             if (cards == null) return unlocked;
             foreach (var card in cards)
-                if (card != null && (card.unlock == null || card.unlock.IsMet(state))) unlocked.Add(card);
+                if (card != null && (card.Unlock == null || card.Unlock.IsMet(state))) unlocked.Add(card);
             return unlocked;
         }
 
@@ -96,10 +96,10 @@ namespace Scars.Hypothesis
             return new HypothesisResult
             {
                 Rule = rule,
-                Kind = rule.kind,
-                ResultKey = rule.resultKey,
-                Sentence = string.IsNullOrEmpty(rule.sentence) ? BuildSentence() : rule.sentence,
-                Warning = rule.warning,
+                Kind = rule.Kind,
+                ResultKey = rule.ResultKey,
+                Sentence = string.IsNullOrEmpty(rule.Sentence) ? BuildSentence() : rule.Sentence,
+                Warning = rule.Warning,
             };
         }
 
@@ -119,7 +119,7 @@ namespace Scars.Hypothesis
         string Phrase(HypothesisSlot slot)
         {
             var card = _slots[(int)slot];
-            return string.IsNullOrEmpty(card.phrase) ? card.label : card.phrase;
+            return string.IsNullOrEmpty(card.Phrase) ? card.Label : card.Phrase;
         }
 
         HypothesisRuleData FindRule(IEnumerable<HypothesisRuleData> rules)
@@ -129,7 +129,7 @@ namespace Scars.Hypothesis
             string means = _slots[(int)HypothesisSlot.Means].Id;
             string motive = _slots[(int)HypothesisSlot.Motive].Id;
             foreach (var rule in rules)
-                if (rule != null && rule.actorCardId == actor && rule.meansCardId == means && rule.motiveCardId == motive)
+                if (rule != null && rule.ActorCardId == actor && rule.MeansCardId == means && rule.MotiveCardId == motive)
                     return rule;
             return null;
         }

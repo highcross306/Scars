@@ -8,12 +8,17 @@ namespace Scars.Data
     [CreateAssetMenu(menuName = "Scars/Hypothesis Card")]
     public class HypothesisCardData : DataAsset
     {
-        public HypothesisSlot slot;
-        public string label;
+        [SerializeField] HypothesisSlot slot;
+        public HypothesisSlot Slot { get => slot; internal set => slot = value; }
+        [SerializeField] string label;
+        public string Label { get => label; internal set => label = value; }
         [Tooltip("문장에 들어갈 표현 (조사 은/는·을/를은 자동으로 붙음)")]
-        public string phrase;
-        public Condition unlock = new Condition();
+        [SerializeField] string phrase;
+        public string Phrase { get => phrase; internal set => phrase = value; }
+        [SerializeField] Condition unlock = new Condition();
+        public Condition Unlock { get => unlock; internal set => unlock = value; }
         [Tooltip("카드 그림. 비우면 글자(label)만 나온다")]
-        public Sprite image;
+        [SerializeField] Sprite image;
+        public Sprite Image { get => image; internal set => image = value; }
     }
 }

@@ -44,11 +44,11 @@ namespace Scars.Tests
             var so = new SerializedObject(target);
             so.FindProperty("id").stringValue = "target";
             so.ApplyModifiedPropertiesWithoutUndo();
-            target.grantClueId = grant;
-            target.requiredItemId = item;
-            target.steps = steps ?? new string[0];
-            target.judgment = judgment;
-            target.upgradeClueId = upgrade;
+            target.GrantClueId = grant;
+            target.RequiredItemId = item;
+            target.Steps = steps ?? new string[0];
+            target.Judgment = judgment;
+            target.UpgradeClueId = upgrade;
             _created.Add(target);
             return target;
         }
@@ -224,7 +224,7 @@ namespace Scars.Tests
         {
             var state = new GameState();
             var target = MakeTarget(item: "wire");
-            target.alternativeItemIds = new[] { "wire-deep" };
+            target.AlternativeItemIds = new[] { "wire-deep" };
             var s = Start(target, state);
             state.Clues.Add("base");
             state.Clues.Add("wire");
@@ -239,7 +239,7 @@ namespace Scars.Tests
         {
             var state = new GameState();
             var target = MakeTarget(item: "wire");
-            target.alternativeItemIds = new[] { "wire-deep" };
+            target.AlternativeItemIds = new[] { "wire-deep" };
             var s = Start(target, state);
             state.Clues.Add("base");
 
@@ -250,10 +250,10 @@ namespace Scars.Tests
         InspectableData MakeOutcomeTarget()
         {
             var target = MakeTarget(judgment: MakeJudgment("a", "a", "b", "plain"), upgrade: null);
-            target.judgmentOutcomes = new[]
+            target.JudgmentOutcomes = new[]
             {
-                new JudgmentOutcome { answer = "a", clueId = "will-a" },
-                new JudgmentOutcome { answer = "b", clueId = "will-b" },
+                new JudgmentOutcome { Answer = "a", ClueId = "will-a" },
+                new JudgmentOutcome { Answer = "b", ClueId = "will-b" },
             };
             return target;
         }
@@ -320,10 +320,10 @@ namespace Scars.Tests
         public void ReactionNodeFor_ByAnswer()
         {
             var target = MakeOutcomeTarget();
-            target.judgmentOutcomes = new[]
+            target.JudgmentOutcomes = new[]
             {
-                new JudgmentOutcome { answer = "a", clueId = "will-a", reactionNodeId = "ok" },
-                new JudgmentOutcome { answer = "plain", clueId = "", reactionNodeId = "wrong" },
+                new JudgmentOutcome { Answer = "a", ClueId = "will-a", ReactionNodeId = "ok" },
+                new JudgmentOutcome { Answer = "plain", ClueId = "", ReactionNodeId = "wrong" },
             };
             Assert.AreEqual("ok", target.ReactionNodeFor("a"));
             Assert.AreEqual("wrong", target.ReactionNodeFor("plain"));
@@ -344,7 +344,7 @@ namespace Scars.Tests
             var state = new GameState();
             state.Clues.Add("tool");
             var target = MakeTarget(item: "tool", steps: new[] { "s1" });
-            target.itemAfterSteps = true;
+            target.ItemAfterSteps = true;
             var s = Start(target, state);
             s.Collect();
 
@@ -377,16 +377,16 @@ namespace Scars.Tests
         public void StepStyle_AppliesOnlyToStyledStep()
         {
             var target = MakeTarget(steps: new[] { "drawer-open", "drawer-switch" });
-            target.styledStepId = "drawer-open";
-            target.splitSoundIds = new[] { "a", "b", "c" };
-            target.stepSoundIds = new[] { "", "switch" };
+            target.StyledStepId = "drawer-open";
+            target.SplitSoundIds = new[] { "a", "b", "c" };
+            target.StepSoundIds = new[] { "", "switch" };
 
-            target.stepStyle = StepStyle.Split;
+            target.StepStyle = StepStyle.Split;
             Assert.AreEqual(3, target.SplitPresses("drawer-open"));
             Assert.AreEqual(1, target.SplitPresses("drawer-switch"));
             Assert.IsFalse(target.IsBatchStep("drawer-open"));
 
-            target.stepStyle = StepStyle.Batch;
+            target.StepStyle = StepStyle.Batch;
             Assert.IsTrue(target.IsBatchStep("drawer-open"));
             Assert.IsFalse(target.IsBatchStep("drawer-switch"));
             Assert.AreEqual(1, target.SplitPresses("drawer-open"));

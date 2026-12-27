@@ -42,18 +42,18 @@ namespace Scars.Tests
         PhaseData Phase(string id, PhaseKind kind = PhaseKind.Dialogue, string next = null, string dialogue = null)
         {
             var phase = Make<PhaseData>(id);
-            phase.kind = kind;
-            phase.nextPhaseId = next;
-            phase.startDialogueId = dialogue;
+            phase.Kind = kind;
+            phase.NextPhaseId = next;
+            phase.StartDialogueId = dialogue;
             return phase;
         }
 
         PhaseData TimedPhase(string id, float seconds, string next = "next", string timeoutDialogue = null, string timeoutPhase = "hypo")
         {
             var phase = Phase(id, PhaseKind.Investigation, next);
-            phase.timeLimitSeconds = seconds;
-            phase.timeoutDialogueId = timeoutDialogue;
-            phase.timeoutPhaseId = timeoutPhase;
+            phase.TimeLimitSeconds = seconds;
+            phase.TimeoutDialogueId = timeoutDialogue;
+            phase.TimeoutPhaseId = timeoutPhase;
             return phase;
         }
 
@@ -61,10 +61,10 @@ namespace Scars.Tests
         DialogueData Talk(string id, string ending = null)
         {
             var dialogue = Make<DialogueData>(id);
-            dialogue.startNodeId = "n";
-            var node = new DialogueNode { id = "n" };
-            node.onEnter.endingId = ending;
-            dialogue.nodes.Add(node);
+            dialogue.StartNodeId = "n";
+            var node = new DialogueNode { Id = "n" };
+            node.OnEnter.EndingId = ending;
+            dialogue.AddNodes(node);
             return dialogue;
         }
 
@@ -110,7 +110,7 @@ namespace Scars.Tests
         public void GoTo_AppliesOnEnter()
         {
             var phase = Phase("p1");
-            phase.onEnter.giveClueIds = new[] { "arthur" };
+            phase.OnEnter.GiveClueIds = new[] { "arthur" };
             var flow = Flow();
             flow.NewGame("p1");
             Assert.IsTrue(flow.State.Clues.Has("arthur"));
@@ -120,7 +120,7 @@ namespace Scars.Tests
         public void GoTo_OnEnterEnding_ReachesEnding()
         {
             var phase = Phase("p1");
-            phase.onEnter.endingId = "e1";
+            phase.OnEnter.EndingId = "e1";
             var flow = Flow();
             flow.NewGame("p1");
             Assert.AreEqual("e1", flow.EndingId);
@@ -631,9 +631,9 @@ namespace Scars.Tests
         HypothesisResult Consistent(string key, Condition evidence)
         {
             var rule = Make<HypothesisRuleData>("rule-" + key);
-            rule.kind = HypothesisKind.Consistent;
-            rule.resultKey = key;
-            rule.evidence = evidence;
+            rule.Kind = HypothesisKind.Consistent;
+            rule.ResultKey = key;
+            rule.Evidence = evidence;
             return new HypothesisResult { Kind = HypothesisKind.Consistent, ResultKey = key, Rule = rule };
         }
 
@@ -644,7 +644,7 @@ namespace Scars.Tests
             Phase("interro", PhaseKind.Interrogation);
             var flow = Flow();
             flow.NewGame("hypo");
-            var result = Consistent("h08", new Condition { requiredClueIds = new[] { "vial-deep" } });
+            var result = Consistent("h08", new Condition { RequiredClueIds = new[] { "vial-deep" } });
 
             Assert.IsTrue(flow.IsEvidenceShort(result));
             Assert.IsTrue(flow.ConfirmHypothesis(result));
@@ -664,7 +664,7 @@ namespace Scars.Tests
             var flow = Flow();
             flow.NewGame("hypo");
             flow.State.Clues.Add("vial-deep");
-            var result = Consistent("h08", new Condition { requiredClueIds = new[] { "vial-deep" } });
+            var result = Consistent("h08", new Condition { RequiredClueIds = new[] { "vial-deep" } });
 
             Assert.IsFalse(flow.IsEvidenceShort(result));
             flow.ConfirmHypothesis(result);
@@ -695,7 +695,7 @@ namespace Scars.Tests
         [Test]
         public void Letter_NewGameUsesDatabaseLetterId()
         {
-            _db.letterClueId = "letter";
+            _db.LetterClueId = "letter";
             TimedPhase("study", 10f);
             var flow = Flow();
             flow.NewGame("study");
@@ -713,7 +713,7 @@ namespace Scars.Tests
         public void NextDialogue_StartsNextBundle()
         {
             var first = Talk("d1");
-            first.nodes[0].onEnter.nextDialogueId = "d2";
+            first.Nodes[0].OnEnter.NextDialogueId = "d2";
             Talk("d2");
             Phase("p1", PhaseKind.Interrogation, dialogue: "d1");
             var flow = Flow();
@@ -730,10 +730,10 @@ namespace Scars.Tests
         public void NextDialogue_FromTimeoutDialogue_ThenHypothesis()
         {
             var first = Talk("t1");
-            first.nodes[0].onEnter.nextDialogueId = "t2";
+            first.Nodes[0].OnEnter.NextDialogueId = "t2";
             var second = Make<DialogueData>("t2");
-            second.startNodeId = "n";
-            second.nodes.Add(new DialogueNode { id = "n" });
+            second.StartNodeId = "n";
+            second.AddNodes(new DialogueNode { Id = "n" });
             TimedPhase("study", 10f, timeoutDialogue: "t1");
             Phase("hypo", PhaseKind.Hypothesis);
             var flow = Flow();
@@ -753,10 +753,10 @@ namespace Scars.Tests
         public void NextDialogue_InDialoguePhase_CompletesAfterLastBundle()
         {
             var first = Talk("d1");
-            first.nodes[0].onEnter.nextDialogueId = "d2";
+            first.Nodes[0].OnEnter.NextDialogueId = "d2";
             var second = Make<DialogueData>("d2");
-            second.startNodeId = "n";
-            second.nodes.Add(new DialogueNode { id = "n" });
+            second.StartNodeId = "n";
+            second.AddNodes(new DialogueNode { Id = "n" });
             Phase("p1", PhaseKind.Dialogue, next: "p2", dialogue: "d1");
             Phase("p2");
             var flow = Flow();
@@ -775,16 +775,16 @@ namespace Scars.Tests
         public void StartDialogueAt_StartsAtNode_PausesTimer()
         {
             var dialogue = Make<DialogueData>("react");
-            dialogue.startNodeId = "a";
-            dialogue.nodes.Add(new DialogueNode { id = "a" });
-            dialogue.nodes.Add(new DialogueNode { id = "b" });
+            dialogue.StartNodeId = "a";
+            dialogue.AddNodes(new DialogueNode { Id = "a" });
+            dialogue.AddNodes(new DialogueNode { Id = "b" });
             TimedPhase("study", 10f);
             var flow = Flow();
             flow.NewGame("study");
             flow.Timer.Start();
 
             Assert.IsTrue(flow.StartDialogueAt("react", "b"));
-            Assert.AreEqual("b", flow.Dialogue.Current.id);
+            Assert.AreEqual("b", flow.Dialogue.Current.Id);
             Assert.IsTrue(flow.Timer.IsPaused);
             flow.Dialogue.Advance();
             flow.Tick(0f);

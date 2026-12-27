@@ -25,9 +25,9 @@ namespace Scars.Tests
             var so = new SerializedObject(card);
             so.FindProperty("id").stringValue = id;
             so.ApplyModifiedPropertiesWithoutUndo();
-            card.slot = slot;
-            card.phrase = phrase;
-            card.label = label ?? phrase;
+            card.Slot = slot;
+            card.Phrase = phrase;
+            card.Label = label ?? phrase;
             _created.Add(card);
             return card;
         }
@@ -36,20 +36,20 @@ namespace Scars.Tests
             string sentence = null, string warning = null)
         {
             var rule = ScriptableObject.CreateInstance<HypothesisRuleData>();
-            rule.actorCardId = actor;
-            rule.meansCardId = means;
-            rule.motiveCardId = motive;
-            rule.kind = kind;
-            rule.resultKey = key;
-            rule.sentence = sentence;
-            rule.warning = warning;
+            rule.ActorCardId = actor;
+            rule.MeansCardId = means;
+            rule.MotiveCardId = motive;
+            rule.Kind = kind;
+            rule.ResultKey = key;
+            rule.Sentence = sentence;
+            rule.Warning = warning;
             _created.Add(rule);
             return rule;
         }
 
         static void Put(HypothesisBoard board, HypothesisCardData card)
         {
-            Assert.IsTrue(board.Place(card, card.slot, out _));
+            Assert.IsTrue(board.Place(card, card.Slot, out _));
         }
 
         HypothesisBoard FullBoard(string actor, string means, string motive)
@@ -344,7 +344,7 @@ namespace Scars.Tests
         {
             var open = Card("open", HypothesisSlot.Actor, "고양이");
             var locked = Card("locked", HypothesisSlot.Means, "비밀 통로");
-            locked.unlock = new Condition { requiredClueIds = new[] { "clue" } };
+            locked.Unlock = new Condition { RequiredClueIds = new[] { "clue" } };
             var state = new GameState();
 
             CollectionAssert.AreEqual(new[] { open }, HypothesisBoard.UnlockedCards(new[] { open, locked }, state));

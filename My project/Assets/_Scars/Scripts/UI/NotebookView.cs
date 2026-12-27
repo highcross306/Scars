@@ -153,14 +153,14 @@ namespace Scars.UI
                 {
                     var card = db.Find<ClueCardData>(held[i]);
                     if (card == null) continue;
-                    (card.kind == ClueKind.Item ? items : clues).Add(card);
+                    (card.Kind == ClueKind.Item ? items : clues).Add(card);
                 }
             }
 
             for (int i = 0; i < clues.Count; i++)
             {
                 var card = clues[i];
-                IndexButton($"{i + 1:00}  {card.title}", () => Select(card.Id, clues));
+                IndexButton($"{i + 1:00}  {card.Title}", () => Select(card.Id, clues));
             }
 
             int missing = MissingHere(flow);
@@ -175,7 +175,7 @@ namespace Scars.UI
             {
                 var head = UIKit.Text("ToolsTitle", _index, "도구", 22, ScarsPalette.Gold, TextAnchor.LowerLeft, true);
                 UIKit.Height(head, 46f);
-                foreach (var item in items) IndexButton(item.title, () => Select(item.Id, clues, item));
+                foreach (var item in items) IndexButton(item.Title, () => Select(item.Id, clues, item));
             }
 
             if (!string.IsNullOrEmpty(_selected) && flow != null && flow.State.Clues.Has(_selected))
@@ -208,8 +208,8 @@ namespace Scars.UI
             int missing = 0;
             foreach (var inspectable in explore.Inspectables)
             {
-                if (string.IsNullOrEmpty(inspectable.grantClueId)) continue;
-                if (!flow.State.Clues.Has(inspectable.grantClueId) && inspectable.HeldUpgradeClueId(flow.State.Clues) == null) missing++;
+                if (string.IsNullOrEmpty(inspectable.GrantClueId)) continue;
+                if (!flow.State.Clues.Has(inspectable.GrantClueId) && inspectable.HeldUpgradeClueId(flow.State.Clues) == null) missing++;
             }
             return missing;
         }
@@ -232,16 +232,16 @@ namespace Scars.UI
             _empty.gameObject.SetActive(false);
 
             int no = clues.IndexOf(card);
-            _evidenceNo.text = card.kind == ClueKind.Item ? "TOOL" : $"EVIDENCE {no + 1:00}";
-            _title.text = card.title;
-            _art.sprite = card.image;
-            _art.enabled = card.image != null;
-            _artTemporary.SetActive(_art.enabled && card.imageIsTemporary);
-            _facts.text = string.IsNullOrEmpty(card.description) ? "—" : card.description;
+            _evidenceNo.text = card.Kind == ClueKind.Item ? "TOOL" : $"EVIDENCE {no + 1:00}";
+            _title.text = card.Title;
+            _art.sprite = card.Image;
+            _art.enabled = card.Image != null;
+            _artTemporary.SetActive(_art.enabled && card.ImageIsTemporary);
+            _facts.text = string.IsNullOrEmpty(card.Description) ? "—" : card.Description;
 
             var source = SourceOf(db, card.Id, out bool isUpgrade);
             _deepTarget = null;
-            if (card.kind == ClueKind.Item)
+            if (card.Kind == ClueKind.Item)
             {
                 _findings.text = "조사 도구. 정밀 감식 화면에서 끌어다 쓴다.";
                 _questions.text = "—";
@@ -307,7 +307,7 @@ namespace Scars.UI
             foreach (var inspectable in db.All<InspectableData>())
             {
                 if (inspectable.IsUpgradeClue(clueId)) { isUpgrade = true; return inspectable; }
-                if (inspectable.grantClueId == clueId) return inspectable;
+                if (inspectable.GrantClueId == clueId) return inspectable;
             }
             return null;
         }

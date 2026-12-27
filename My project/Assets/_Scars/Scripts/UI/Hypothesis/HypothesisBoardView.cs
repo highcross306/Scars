@@ -66,7 +66,7 @@ namespace Scars.UI
         void OnPhaseChanged(PhaseData phase)
         {
             _board = null;
-            if (phase.kind == PhaseKind.Hypothesis) Flow.Screens.Push(this);
+            if (phase.Kind == PhaseKind.Hypothesis) Flow.Screens.Push(this);
         }
 
         public void Open()
@@ -85,7 +85,7 @@ namespace Scars.UI
         // 클릭: 카드마다 들어갈 슬롯이 정해져 있다
         public void PlaceCard(HypothesisCardData card)
         {
-            if (card != null) PlaceCard(card, card.slot);
+            if (card != null) PlaceCard(card, card.Slot);
         }
 
         // 같은 슬롯에 있던 카드는 손패로 돌아간다
@@ -154,7 +154,7 @@ namespace Scars.UI
             if (database == null || hand == null || cardPrefab == null) return;
             foreach (var card in HypothesisBoard.UnlockedCards(database.All<HypothesisCardData>(), Flow.State))
             {
-                if (_board.Get(card.slot) == card) continue;
+                if (_board.Get(card.Slot) == card) continue;
                 var view = Instantiate(cardPrefab, hand);
                 view.Bind(card, this, skin, dragLayer != null ? dragLayer : transform);
                 if (useUI04Layout) StyleCard(view);
@@ -171,12 +171,12 @@ namespace Scars.UI
             bool consistent = _preview.Kind == HypothesisKind.Consistent;
             if (submitImage != null)
             {
-                var sprite = consistent ? skin.confirmSprite : skin.pushSprite;
+                var sprite = consistent ? skin.ConfirmSprite : skin.PushSprite;
                 if (sprite != null) submitImage.sprite = sprite;
-                submitImage.color = consistent ? skin.confirmColor : skin.pushColor;
+                submitImage.color = consistent ? skin.ConfirmColor : skin.PushColor;
             }
             if (submitLabel != null)
-                submitLabel.text = _preview.Incomplete ? skin.incompleteText : consistent ? skin.confirmText : skin.pushText;
+                submitLabel.text = _preview.Incomplete ? skin.IncompleteText : consistent ? skin.ConfirmText : skin.PushText;
         }
 
         void Submit()

@@ -38,7 +38,7 @@ namespace Scars.Core
 
             var phase = flow.CurrentPhase;
             GUILayout.Label($"씬: {SceneManager.GetActiveScene().name}");
-            GUILayout.Label(phase == null ? "단계: 없음" : $"단계: {phase.Id} ({phase.kind})");
+            GUILayout.Label(phase == null ? "단계: 없음" : $"단계: {phase.Id} ({phase.Kind})");
             var clues = flow.State.Clues;
             GUILayout.Label($"보유 단서 {clues.Count}개" + (clues.Count > 0 ? ": " + string.Join(", ", clues.All) : ""));
             GUILayout.Space(10f);
@@ -67,7 +67,7 @@ namespace Scars.Core
 
         static void DrawPhase(GameManager manager, GameFlow flow, PhaseData phase)
         {
-            switch (phase.kind)
+            switch (phase.Kind)
             {
                 case PhaseKind.Investigation:
                     // 타이머 시작·서재 문은 서재 탐색 화면(StudyExploreView)이 맡는다

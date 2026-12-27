@@ -20,27 +20,27 @@ namespace Scars.Tests
         DialogueData MakeDialogue(string start, params DialogueNode[] nodes)
         {
             var dialogue = ScriptableObject.CreateInstance<DialogueData>();
-            dialogue.startNodeId = start;
-            dialogue.nodes.AddRange(nodes);
+            dialogue.StartNodeId = start;
+            dialogue.AddNodes(nodes);
             _created.Add(dialogue);
             return dialogue;
         }
 
         static DialogueNode Node(string id, string next = null, params DialogueChoice[] choices)
         {
-            var node = new DialogueNode { id = id, nextId = next };
-            node.choices.AddRange(choices);
+            var node = new DialogueNode { Id = id, NextId = next };
+            node.AddChoices(choices);
             return node;
         }
 
         static DialogueChoice Choice(string next, string[] flags = null, string[] present = null,
             string ending = null, string[] needFlags = null)
         {
-            var choice = new DialogueChoice { nextId = next };
-            choice.effect.setFlags = flags ?? new string[0];
-            choice.effect.endingId = ending;
-            choice.presentClueIds = present ?? new string[0];
-            choice.condition.requiredFlags = needFlags ?? new string[0];
+            var choice = new DialogueChoice { NextId = next };
+            choice.Effect.SetFlags = flags ?? new string[0];
+            choice.Effect.EndingId = ending;
+            choice.PresentClueIds = present ?? new string[0];
+            choice.Condition.RequiredFlags = needFlags ?? new string[0];
             return choice;
         }
 
@@ -67,7 +67,7 @@ namespace Scars.Tests
         {
             var bg = MakeSprite();
             var d = MakeDialogue("a", Node("a", "b"), Node("b"));
-            d.background = bg;
+            d.Background = bg;
             var r = Run(d, new GameState());
 
             Assert.AreSame(bg, r.CurrentBackground);
@@ -81,9 +81,9 @@ namespace Scars.Tests
             var first = MakeSprite();
             var second = MakeSprite();
             var b = Node("b", "c");
-            b.background = second;
+            b.Background = second;
             var d = MakeDialogue("a", Node("a", "b"), b, Node("c"));
-            d.background = first;
+            d.Background = first;
             var r = Run(d, new GameState());
 
             Assert.AreSame(first, r.CurrentBackground);
@@ -100,7 +100,7 @@ namespace Scars.Tests
             var r = Run(d, new GameState());
             Assert.IsNull(r.CurrentBackground);
 
-            d.background = MakeSprite();
+            d.Background = MakeSprite();
             r = Run(d, new GameState());
             r.Advance();
             Assert.IsTrue(r.IsFinished);
@@ -112,7 +112,7 @@ namespace Scars.Tests
         {
             var r = Run(MakeDialogue("b", Node("a"), Node("b")), new GameState());
 
-            Assert.AreEqual("b", r.Current.id);
+            Assert.AreEqual("b", r.Current.Id);
             Assert.IsFalse(r.IsFinished);
         }
 
@@ -129,7 +129,7 @@ namespace Scars.Tests
             var r = Run(MakeDialogue("a", Node("a", "b"), Node("b")), new GameState());
 
             Assert.IsTrue(r.Advance());
-            Assert.AreEqual("b", r.Current.id);
+            Assert.AreEqual("b", r.Current.Id);
             Assert.IsTrue(r.Advance());
             Assert.IsTrue(r.IsFinished);
             Assert.IsFalse(r.Advance());
@@ -141,15 +141,15 @@ namespace Scars.Tests
             var r = Run(MakeDialogue("a", Node("a", "b", Choice("b")), Node("b")), new GameState());
 
             Assert.IsFalse(r.Advance());
-            Assert.AreEqual("a", r.Current.id);
+            Assert.AreEqual("a", r.Current.Id);
         }
 
         [Test]
         public void OnEnter_AppliesEffect()
         {
             var node = Node("a");
-            node.onEnter.giveClueIds = new[] { "card" };
-            node.onEnter.setFlags = new[] { "met" };
+            node.OnEnter.GiveClueIds = new[] { "card" };
+            node.OnEnter.SetFlags = new[] { "met" };
             var state = new GameState();
 
             Run(MakeDialogue("a", node), state);
@@ -185,7 +185,7 @@ namespace Scars.Tests
                 new GameState());
 
             Assert.IsTrue(r.Advance());
-            Assert.AreEqual("b", r.Current.id);
+            Assert.AreEqual("b", r.Current.Id);
         }
 
         [Test]
@@ -196,7 +196,7 @@ namespace Scars.Tests
                 Node("x"), Node("y")), new GameState());
 
             Assert.IsTrue(r.Choose(0));
-            Assert.AreEqual("y", r.Current.id);
+            Assert.AreEqual("y", r.Current.Id);
         }
 
         [Test]
@@ -208,7 +208,7 @@ namespace Scars.Tests
             r.Choose(0);
 
             Assert.IsTrue(state.HasFlag("asked"));
-            Assert.AreEqual("b", r.Current.id);
+            Assert.AreEqual("b", r.Current.Id);
         }
 
         [Test]
@@ -218,7 +218,7 @@ namespace Scars.Tests
 
             Assert.IsFalse(r.Choose(-1));
             Assert.IsFalse(r.Choose(1));
-            Assert.AreEqual("a", r.Current.id);
+            Assert.AreEqual("a", r.Current.Id);
         }
 
         [Test]
@@ -230,9 +230,9 @@ namespace Scars.Tests
                 Node("reaction", "q"), Node("answer")), new GameState());
 
             r.Choose(1);
-            Assert.AreEqual("reaction", r.Current.id);
+            Assert.AreEqual("reaction", r.Current.Id);
             r.Advance();
-            Assert.AreEqual("q", r.Current.id);
+            Assert.AreEqual("q", r.Current.Id);
         }
 
         [Test]
@@ -255,7 +255,7 @@ namespace Scars.Tests
         public void OnEnterWithEnding_RaisesEndingAndFinishes()
         {
             var node = Node("b", "c");
-            node.onEnter.endingId = "e2";
+            node.OnEnter.EndingId = "e2";
             var r = Run(MakeDialogue("a", Node("a", "b"), node, Node("c")), new GameState());
             string reached = null;
             r.EndingReached += id => reached = id;
@@ -274,7 +274,7 @@ namespace Scars.Tests
             var r = Run(MakeDialogue("a", Node("a", null, Choice("b", present: new[] { "letter" })), Node("b")), state);
 
             Assert.IsFalse(r.Choose(0));
-            Assert.AreEqual("a", r.Current.id);
+            Assert.AreEqual("a", r.Current.Id);
         }
 
         [Test]
@@ -286,7 +286,7 @@ namespace Scars.Tests
                 Node("a", null, Choice("b", flags: new[] { "shown" }, present: new[] { "letter" })), Node("b")), state);
 
             Assert.IsTrue(r.Present(new[] { "letter" }));
-            Assert.AreEqual("b", r.Current.id);
+            Assert.AreEqual("b", r.Current.Id);
             Assert.IsTrue(state.HasFlag("shown"));
         }
 
@@ -310,7 +310,7 @@ namespace Scars.Tests
                 Node("a", null, Choice("b", present: new[] { "c1", "", "c2", "c1" })), Node("b")), state);
 
             Assert.IsTrue(r.Present(new[] { "c2", "c1", "c2", null }));
-            Assert.AreEqual("b", r.Current.id);
+            Assert.AreEqual("b", r.Current.Id);
         }
 
         [Test]
@@ -335,7 +335,7 @@ namespace Scars.Tests
                 Node("b")), state);
 
             Assert.IsFalse(r.Present(given.Split(',')));
-            Assert.AreEqual("a", r.Current.id);
+            Assert.AreEqual("a", r.Current.Id);
             Assert.IsFalse(state.HasFlag("shown"));
         }
 
@@ -346,7 +346,7 @@ namespace Scars.Tests
                 new GameState());
 
             Assert.IsFalse(r.Present(new[] { "letter" }));
-            Assert.AreEqual("a", r.Current.id);
+            Assert.AreEqual("a", r.Current.Id);
         }
 
         [Test]
@@ -360,7 +360,7 @@ namespace Scars.Tests
                 Node("bx"), Node("by")), state);
 
             Assert.IsTrue(r.Present(new[] { "y" }));
-            Assert.AreEqual("by", r.Current.id);
+            Assert.AreEqual("by", r.Current.Id);
         }
 
         [Test]
@@ -419,7 +419,7 @@ namespace Scars.Tests
         public void NextDialogue_EndsAndRemembersBundle()
         {
             var choice = Choice("after");
-            choice.effect.nextDialogueId = "ms";
+            choice.Effect.NextDialogueId = "ms";
             var runner = new DialogueRunner();
             runner.Start(MakeDialogue("a", Node("a", null, choice), Node("after")), new GameState());
 
@@ -432,7 +432,7 @@ namespace Scars.Tests
         public void NextDialogue_EndingWins()
         {
             var choice = Choice("after", ending: "e3");
-            choice.effect.nextDialogueId = "ms";
+            choice.Effect.NextDialogueId = "ms";
             var runner = new DialogueRunner();
             string ending = null;
             runner.EndingReached += e => ending = e;
@@ -451,7 +451,7 @@ namespace Scars.Tests
             state.InvestigationOpen = true;
             state.ApplyLetter(LetterEvent.Hide);
             var choice = Choice("b");
-            choice.effect.letterEvent = LetterEvent.Accept;
+            choice.Effect.LetterEvent = LetterEvent.Accept;
             var runner = new DialogueRunner();
             runner.Start(MakeDialogue("a", Node("a", null, choice), Node("b")), state);
 
@@ -467,33 +467,33 @@ namespace Scars.Tests
         public void Branches_FirstMetConditionWins_ElseNextId()
         {
             var gate = Node("gate", "else");
-            gate.branches.Add(new DialogueBranch { condition = new Condition { requiredFlags = new[] { "h01" } }, nextId = "e1" });
-            gate.branches.Add(new DialogueBranch { condition = new Condition { requiredFlags = new[] { "h08" } }, nextId = "truth" });
+            gate.AddBranch(new DialogueBranch { Condition = new Condition { RequiredFlags = new[] { "h01" } }, NextId = "e1" });
+            gate.AddBranch(new DialogueBranch { Condition = new Condition { RequiredFlags = new[] { "h08" } }, NextId = "truth" });
             var dialogue = MakeDialogue("gate", gate, Node("e1"), Node("truth"), Node("else"));
 
             var state = new GameState();
             state.SetFlag("h08");
             var r = Run(dialogue, state);
             r.Advance();
-            Assert.AreEqual("truth", r.Current.id);
+            Assert.AreEqual("truth", r.Current.Id);
 
             r = Run(dialogue, new GameState());
             r.Advance();
-            Assert.AreEqual("else", r.Current.id);
+            Assert.AreEqual("else", r.Current.Id);
         }
 
         [Test]
         public void PassThrough_AppliesOnEnterAndSkips()
         {
             var route = Node("route", "line");
-            route.passThrough = true;
-            route.onEnter.setFlags = new[] { "seen" };
+            route.PassThrough = true;
+            route.OnEnter.SetFlags = new[] { "seen" };
             var dialogue = MakeDialogue("start", Node("start", "route"), route, Node("line"));
             var state = new GameState();
             var r = Run(dialogue, state);
 
             r.Advance();
-            Assert.AreEqual("line", r.Current.id);
+            Assert.AreEqual("line", r.Current.Id);
             Assert.IsTrue(state.HasFlag("seen"));
         }
 
@@ -501,21 +501,21 @@ namespace Scars.Tests
         public void PassThrough_AtStart_WithBranch()
         {
             var route = Node("route", "generic");
-            route.passThrough = true;
-            route.branches.Add(new DialogueBranch { condition = new Condition { requiredFlags = new[] { "h03" } }, nextId = "h03" });
+            route.PassThrough = true;
+            route.AddBranch(new DialogueBranch { Condition = new Condition { RequiredFlags = new[] { "h03" } }, NextId = "h03" });
             var dialogue = MakeDialogue("route", route, Node("h03", "generic"), Node("generic"));
             var state = new GameState();
             state.SetFlag("h03");
 
-            Assert.AreEqual("h03", Run(dialogue, state).Current.id);
-            Assert.AreEqual("generic", Run(dialogue, new GameState()).Current.id);
+            Assert.AreEqual("h03", Run(dialogue, state).Current.Id);
+            Assert.AreEqual("generic", Run(dialogue, new GameState()).Current.Id);
         }
 
         [Test]
         public void PassThrough_EmptyEnd_FinishesDialogue()
         {
             var end = Node("end");
-            end.passThrough = true;
+            end.PassThrough = true;
             var r = Run(MakeDialogue("end", end), new GameState());
             Assert.IsTrue(r.IsFinished);
         }
@@ -524,18 +524,18 @@ namespace Scars.Tests
         public void PassThrough_StopsWhenItHasVisibleChoice()
         {
             var node = Node("pick", null, Choice("a"));
-            node.passThrough = true;
+            node.PassThrough = true;
             var r = Run(MakeDialogue("pick", node, Node("a")), new GameState());
-            Assert.AreEqual("pick", r.Current.id);
+            Assert.AreEqual("pick", r.Current.Id);
         }
 
         [Test]
         public void PassThrough_Loop_EndsSafely()
         {
             var a = Node("a", "b");
-            a.passThrough = true;
+            a.PassThrough = true;
             var b = Node("b", "a");
-            b.passThrough = true;
+            b.PassThrough = true;
             var r = Run(MakeDialogue("a", a, b), new GameState());
             Assert.IsTrue(r.IsFinished);
         }
@@ -544,8 +544,8 @@ namespace Scars.Tests
         public void PassThrough_NextDialogue_EndsWithNextId()
         {
             var to = Node("to");
-            to.passThrough = true;
-            to.onEnter.nextDialogueId = "dlg-next";
+            to.PassThrough = true;
+            to.OnEnter.NextDialogueId = "dlg-next";
             var r = Run(MakeDialogue("start", Node("start", "to"), to), new GameState());
             r.Advance();
             Assert.IsTrue(r.IsFinished);
@@ -558,9 +558,9 @@ namespace Scars.Tests
             var dialogue = MakeDialogue("first", Node("first", "second"), Node("second"), Node("third"));
             var r = new DialogueRunner();
             r.Start(dialogue, new GameState(), "third");
-            Assert.AreEqual("third", r.Current.id);
+            Assert.AreEqual("third", r.Current.Id);
             r.Start(dialogue, new GameState(), null);
-            Assert.AreEqual("first", r.Current.id);
+            Assert.AreEqual("first", r.Current.Id);
         }
     }
 }

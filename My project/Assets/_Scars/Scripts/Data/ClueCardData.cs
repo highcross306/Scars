@@ -8,12 +8,17 @@ namespace Scars.Data
     [CreateAssetMenu(menuName = "Scars/Clue Card")]
     public class ClueCardData : DataAsset
     {
-        public ClueKind kind;
-        public string title;
-        [TextArea] public string description;
+        [SerializeField] ClueKind kind;
+        public ClueKind Kind { get => kind; internal set => kind = value; }
+        [SerializeField] string title;
+        public string Title { get => title; internal set => title = value; }
+        [SerializeField] [TextArea] string description;
+        public string Description { get => description; internal set => description = value; }
         [Tooltip("사건 수첩·단서 상세에 보이는 원화. 비우면 글자만")]
-        public Sprite image;
+        [SerializeField] Sprite image;
+        public Sprite Image { get => image; internal set => image = value; }
         [Tooltip("그림이 아직 임시 그림이면 켠다. 그림 위에 '임시 이미지'가 작게 붙는다")]
-        public bool imageIsTemporary;
+        [SerializeField] bool imageIsTemporary;
+        public bool ImageIsTemporary { get => imageIsTemporary; internal set => imageIsTemporary = value; }
     }
 }

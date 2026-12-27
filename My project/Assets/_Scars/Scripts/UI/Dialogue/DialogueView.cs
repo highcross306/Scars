@@ -62,17 +62,17 @@ namespace Scars.UI
         {
             if (skin == null) skin = ScriptableObject.CreateInstance<DialogueSkin>();
             if (advanceArea != null) advanceArea.onClick.AddListener(Advance);
-            if (presentButton != null) presentButton.Bind(skin.presentText, null, skin.evidenceSelectedColor, Present);
-            if (cancelButton != null) cancelButton.Bind(skin.cancelText, null, skin.choiceColor, CancelEvidence);
+            if (presentButton != null) presentButton.Bind(skin.PresentText, null, skin.EvidenceSelectedColor, Present);
+            if (cancelButton != null) cancelButton.Bind(skin.CancelText, null, skin.ChoiceColor, CancelEvidence);
             if (box != null)
             {
-                if (skin.boxSprite != null) box.sprite = skin.boxSprite;
-                box.color = skin.boxColor;
+                if (skin.BoxSprite != null) box.sprite = skin.BoxSprite;
+                box.color = skin.BoxColor;
             }
             if (nameBackground != null)
             {
-                if (skin.nameSprite != null) nameBackground.sprite = skin.nameSprite;
-                nameBackground.color = skin.nameColor;
+                if (skin.NameSprite != null) nameBackground.sprite = skin.NameSprite;
+                nameBackground.color = skin.NameColor;
             }
             if (useKitStyle) ApplyKitStyle();
             if (root != null) root.SetActive(false);
@@ -173,19 +173,19 @@ namespace Scars.UI
             if (node != _shownNode) PlayNodeSound(node);
             _shownNode = node;
 
-            var speaker = string.IsNullOrEmpty(node.speakerId) || Flow.Database == null ? null : Flow.Database.Find<CharacterProfileData>(node.speakerId);
-            bool narration = string.IsNullOrEmpty(node.speakerId);
+            var speaker = string.IsNullOrEmpty(node.SpeakerId) || Flow.Database == null ? null : Flow.Database.Find<CharacterProfileData>(node.SpeakerId);
+            bool narration = string.IsNullOrEmpty(node.SpeakerId);
             if (namePlate != null) namePlate.SetActive(!narration);
-            if (nameText != null) nameText.text = speaker != null ? speaker.displayName : node.speakerId;
+            if (nameText != null) nameText.text = speaker != null ? speaker.DisplayName : node.SpeakerId;
             if (portrait != null)
             {
-                portrait.sprite = speaker != null ? speaker.portrait : null;
+                portrait.sprite = speaker != null ? speaker.Portrait : null;
                 portrait.enabled = portrait.sprite != null;
                 PlacePortrait(speaker);
             }
-            if (lineText != null) lineText.text = node.text;
+            if (lineText != null) lineText.text = node.Text;
             FitLine();
-            if (nextMarker != null) nextMarker.text = _runner.HasChoices ? "" : skin.nextMarker;
+            if (nextMarker != null) nextMarker.text = _runner.HasChoices ? "" : skin.NextMarker;
             RedrawChoices();
         }
 
@@ -195,10 +195,10 @@ namespace Scars.UI
         {
             bool advanced = _advanced;
             _advanced = false;
-            if (!string.IsNullOrEmpty(node.soundId)) Scars.Audio.AudioManager.Play(node.soundId);
+            if (!string.IsNullOrEmpty(node.SoundId)) Scars.Audio.AudioManager.Play(node.SoundId);
             else if (advanced) Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.DialogueBlip);
-            var gives = node.onEnter != null ? node.onEnter.giveClueIds : null;
-            if (gives != null && gives.Length > 0)
+            var gives = node.OnEnter != null ? node.OnEnter.GiveClueIds : null;
+            if (gives != null && gives.Count > 0)
             {
                 Scars.Audio.AudioManager.PlayDelayed(Scars.Audio.SoundIds.UiRecordStamp, 0.15f);
                 RecordToast.Show("수첩에 기록됨");
@@ -216,7 +216,7 @@ namespace Scars.UI
                 int index = i;
                 bool evidence = DialogueRunner.IsEvidenceChoice(choices[i]);
                 var button = Instantiate(choicePrefab, choiceList);
-                button.Bind(choices[i].text, skin.choiceSprite, evidence ? skin.evidenceChoiceColor : skin.choiceColor,
+                button.Bind(choices[i].Text, skin.ChoiceSprite, evidence ? skin.EvidenceChoiceColor : skin.ChoiceColor,
                     evidence ? (System.Action)OpenEvidence : () => Choose(index));
                 if (useKitStyle) StyleButton(button, ScarsPalette.Parchment);
                 FitChoice(button);
@@ -244,17 +244,17 @@ namespace Scars.UI
             _selected.Clear();
             foreach (var b in _evidence.Values) if (b != null) Destroy(b.gameObject);
             _evidence.Clear();
-            if (evidenceTitle != null) evidenceTitle.text = skin.evidenceTitle;
+            if (evidenceTitle != null) evidenceTitle.text = skin.EvidenceTitle;
 
             var clues = Flow.State.Clues.All;
-            if (evidenceMessage != null) evidenceMessage.text = clues.Count == 0 ? skin.noEvidenceText : "";
+            if (evidenceMessage != null) evidenceMessage.text = clues.Count == 0 ? skin.NoEvidenceText : "";
             if (evidenceList == null || evidencePrefab == null) return;
             foreach (var id in clues)
             {
                 var clueId = id;
                 var card = Flow.Database != null ? Flow.Database.Find<ClueCardData>(clueId) : null;
                 var button = Instantiate(evidencePrefab, evidenceList);
-                button.Bind(card != null && !string.IsNullOrEmpty(card.title) ? card.title : clueId, skin.evidenceSprite, skin.evidenceColor,
+                button.Bind(card != null && !string.IsNullOrEmpty(card.Title) ? card.Title : clueId, skin.EvidenceSprite, skin.EvidenceColor,
                     () => ToggleEvidence(clueId));
                 if (useKitStyle) StyleButton(button, ScarsPalette.Ink);
                 _evidence[clueId] = button;
@@ -265,7 +265,7 @@ namespace Scars.UI
         {
             if (!_selected.Remove(clueId)) _selected.Add(clueId);
             Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiConfirm);
-            _evidence[clueId].SetColor(_selected.Contains(clueId) ? skin.evidenceSelectedColor : skin.evidenceColor);
+            _evidence[clueId].SetColor(_selected.Contains(clueId) ? skin.EvidenceSelectedColor : skin.EvidenceColor);
             if (evidenceMessage != null) evidenceMessage.text = "";
         }
 
@@ -283,7 +283,7 @@ namespace Scars.UI
             else
             {
                 Scars.Audio.AudioManager.PlayDelayed(Scars.Audio.SoundIds.QuizWrong, 0.5f);
-                if (evidenceMessage != null) evidenceMessage.text = skin.noReactionText;
+                if (evidenceMessage != null) evidenceMessage.text = skin.NoReactionText;
             }
         }
 

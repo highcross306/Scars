@@ -57,7 +57,7 @@ namespace Scars.Core
         public bool IsTimedOut { get; private set; }
 
         // 단서를 모을 수 있는 상태. 시간 초과 뒤에는 false
-        public bool CanInvestigate => !IsEnded && CurrentPhase != null && CurrentPhase.kind == PhaseKind.Investigation && !IsTimedOut;
+        public bool CanInvestigate => !IsEnded && CurrentPhase != null && CurrentPhase.Kind == PhaseKind.Investigation && !IsTimedOut;
 
         public string EndingId { get; private set; }
 
@@ -66,7 +66,7 @@ namespace Scars.Core
         // 상태를 새로 만들고 첫 단계로 간다
         public bool NewGame(string firstPhaseId)
         {
-            State = new GameState(_database != null ? _database.letterClueId : null);
+            State = new GameState(_database != null ? _database.LetterClueId : null);
             CurrentPhase = null;
             Dialogue = null;
             Timer = null;
@@ -97,20 +97,20 @@ namespace Scars.Core
 
             if (phase.HasTimeLimit)
             {
-                Timer = new InvestigationTimer(phase.timeLimitSeconds);
+                Timer = new InvestigationTimer(phase.TimeLimitSeconds);
                 Timer.Expired += OnTimerExpired;
             }
             // 일지·가설·메뉴 등 화면이 열린 동안 멈춘다 (화면의 PauseReason)
             Screens.Timer = Timer;
 
-            phase.onEnter?.Apply(State);
+            phase.OnEnter?.Apply(State);
             PhaseChanged?.Invoke(phase);
-            if (phase.onEnter != null && phase.onEnter.HasEnding)
+            if (phase.OnEnter != null && phase.OnEnter.HasEnding)
             {
-                ReachEnding(phase.onEnter.endingId);
+                ReachEnding(phase.OnEnter.EndingId);
                 return true;
             }
-            StartDialogue(phase.startDialogueId, true);
+            StartDialogue(phase.StartDialogueId, true);
             return true;
         }
 
@@ -118,7 +118,7 @@ namespace Scars.Core
         public bool CompletePhase()
         {
             if (CurrentPhase == null || IsTimedOut) return false;
-            return GoTo(CurrentPhase.nextPhaseId);
+            return GoTo(CurrentPhase.NextPhaseId);
         }
 
         // 대화 시작. 제한 시간 중이면 대화하는 동안 멈춘다
@@ -155,7 +155,7 @@ namespace Scars.Core
         }
 
         // 시간 초과로 들어온 가설 단계. 창을 닫을 수 없고(가설 View의 IScreen.CanClose = !IsForcedHypothesis), 빈 칸이 있어도 제출(HypothesisBoard.EvaluateForced)할 수 있다
-        public bool IsForcedHypothesis => !IsEnded && CurrentPhase != null && CurrentPhase.kind == PhaseKind.Hypothesis && State.HasFlag(TimeoutFlag);
+        public bool IsForcedHypothesis => !IsEnded && CurrentPhase != null && CurrentPhase.Kind == PhaseKind.Hypothesis && State.HasFlag(TimeoutFlag);
 
         // 가설 확정 (정합이든 모순 밀어붙이기든). 결과를 플래그로 남기고 다음 단계(심문)로 간다
         // 빈 칸 제출은 강제 가설 단계에서만 받는다
@@ -175,7 +175,7 @@ namespace Scars.Core
                 if (result.Incomplete) State.SetFlag(HypothesisFlagPrefix + "Incomplete");
                 if (!string.IsNullOrEmpty(result.ResultKey)) State.SetFlag(HypothesisFlagPrefix + result.ResultKey);
             }
-            GoTo(CurrentPhase.nextPhaseId);
+            GoTo(CurrentPhase.NextPhaseId);
             return true;
         }
 
@@ -183,7 +183,7 @@ namespace Scars.Core
         public bool IsEvidenceShort(HypothesisResult result)
         {
             return result != null && result.Kind == HypothesisKind.Consistent && result.Rule != null
-                && result.Rule.evidence != null && !result.Rule.evidence.IsMet(State);
+                && result.Rule.Evidence != null && !result.Rule.Evidence.IsMet(State);
         }
 
         // 편지 상태 바꾸기 (화면의 숨김·공개 버튼 등). 대화에서는 GameEffect.letterEvent로 바꾼다
@@ -214,9 +214,9 @@ namespace Scars.Core
             if (IsEnded) return;
             // 타임아웃 대화가 없으면 바로 가설 단계로
             _inTimeoutDialogue = true;
-            if (StartDialogue(CurrentPhase.timeoutDialogueId)) return;
+            if (StartDialogue(CurrentPhase.TimeoutDialogueId)) return;
             _inTimeoutDialogue = false;
-            GoTo(CurrentPhase.timeoutPhaseId);
+            GoTo(CurrentPhase.TimeoutPhaseId);
         }
 
         void FinishDialogue()
@@ -232,12 +232,12 @@ namespace Scars.Core
             if (wasPhaseDialogue)
             {
                 _phaseDialogue = null;
-                if (!IsEnded && CurrentPhase != null && CurrentPhase.kind == PhaseKind.Dialogue) CompletePhase();
+                if (!IsEnded && CurrentPhase != null && CurrentPhase.Kind == PhaseKind.Dialogue) CompletePhase();
                 return;
             }
             if (!_inTimeoutDialogue || IsEnded) return;
             _inTimeoutDialogue = false;
-            GoTo(CurrentPhase.timeoutPhaseId);
+            GoTo(CurrentPhase.TimeoutPhaseId);
         }
     }
 }
