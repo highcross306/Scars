@@ -5,8 +5,8 @@ using UnityEngine.UI;
 
 namespace Scars.UI.Kit
 {
-    // 화면을 코드로 만드는 도구. 씬에는 View 컴포넌트 하나만 두고, 그 View가 Awake에서 자기 UI를 만든다
-    // (씬·프리팹 YAML을 손으로 고치지 않아도 그림·배치가 바뀐다. 배치는 1920×1080 기준 비율 좌표)
+    // 화면을 코드로 만드는 도구 (대화·가설·엔딩 등 아직 코드로 짓는 화면과 실행 중에 생기는 칸에 쓴다)
+    // 사건 수첩·인물 일지·일시정지·서재·정밀 감식은 프리팹으로 옮겼다 (Prefabs/UI). 배치는 1920×1080 기준 비율 좌표
     public static class UIKit
     {
         public const float ReferenceWidth = 1920f;
@@ -202,25 +202,6 @@ namespace Scars.UI.Kit
                 child.SetActive(false);
                 UnityEngine.Object.Destroy(child);
             }
-        }
-
-        // 씬에 미리 놓인 자리 표시 패널(검은 반투명 + 이름 글자)을 코드 화면의 뿌리로 쓴다
-        // 자리 표시 그림·글자를 지우고, 화면 전체로 늘리고, 다른 Canvas 위에 그려지도록 정렬 순서를 준다
-        public static RectTransform ClaimPlaceholder(GameObject placeholder, int sortingOrder)
-        {
-            var rt = (RectTransform)placeholder.transform;
-            var image = placeholder.GetComponent<Image>();
-            if (image != null) image.enabled = false;
-            var text = placeholder.GetComponent<Text>();
-            if (text != null) text.enabled = false;
-            for (int i = rt.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(rt.GetChild(i).gameObject);
-            Stretch(rt);
-            var canvas = placeholder.GetComponent<Canvas>();
-            if (canvas == null) canvas = placeholder.AddComponent<Canvas>();
-            canvas.overrideSorting = true;
-            canvas.sortingOrder = sortingOrder;
-            if (placeholder.GetComponent<GraphicRaycaster>() == null) placeholder.AddComponent<GraphicRaycaster>();
-            return rt;
         }
 
         // 클릭을 막는 반투명 배경 (팝업 뒤)

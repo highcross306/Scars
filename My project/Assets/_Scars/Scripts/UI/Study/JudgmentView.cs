@@ -12,38 +12,18 @@ namespace Scars.UI.Study
     // 우클릭으로 닫을 수 없다 (답을 골라야 카드가 확정된다)
     public class JudgmentView : MonoBehaviour
     {
-        CodeScreen _screen;
-        Text _question;
-        RectTransform _options;
+        // 화면은 프리팹(Prefabs/UI/PrecisionInspection 안 JudgmentCanvas)에서 꾸민다
+        [SerializeField] CodeScreen screen;
+        [SerializeField] Text question;
+        [SerializeField] RectTransform options;
+        [Tooltip("선택지 버튼 견본 (Templates 아래 꺼진 칸)")]
+        [SerializeField] Button optionTemplate;
         Action<string> _answered;
         bool _canClose;
 
-        public static JudgmentView Create(Transform parent)
+        void Awake()
         {
-            var canvas = UIKit.Canvas("JudgmentCanvas", parent, 20);
-            var view = canvas.gameObject.AddComponent<JudgmentView>();
-            view.Build((RectTransform)canvas.transform);
-            return view;
-        }
-
-        void Build(RectTransform root)
-        {
-            var layer = UIKit.Rect("Judgment", root);
-            UIKit.Stretch(layer);
-            UIKit.Dimmer(layer, 0.6f);
-            var card = UIKit.Image("Card", layer, ScarsArt.PanelPaper, Color.white, true);
-            UIKit.Anchor(card, 0.28f, 0.22f, 0.72f, 0.78f);
-            var head = UIKit.Text("Head", card.transform, "판별", 24, ScarsPalette.Burgundy, TextAnchor.MiddleCenter, true);
-            UIKit.Anchor(head, 0.08f, 0.86f, 0.92f, 0.95f);
-            _question = UIKit.Text("Question", card.transform, "", 24, ScarsPalette.Ink, TextAnchor.MiddleCenter);
-            UIKit.Anchor(_question, 0.08f, 0.6f, 0.92f, 0.85f);
-            var note = UIKit.Text("Note", card.transform, "한 번 고르면 바꿀 수 없다.", 17, ScarsPalette.InkFaint, TextAnchor.MiddleCenter);
-            UIKit.Anchor(note, 0.08f, 0.53f, 0.92f, 0.6f);
-            _options = UIKit.Rect("Options", card.transform);
-            UIKit.Anchor(_options, 0.1f, 0.06f, 0.9f, 0.52f);
-            UIKit.VerticalList(_options, 10f);
-            _screen = CodeScreen.Create(layer.gameObject, "judgment");
-            _screen.CanCloseCheck = () => _canClose;
+            screen.CanCloseCheck = () => _canClose;
         }
 
         public void Ask(QuizData quiz, Action<string> answered)
@@ -51,22 +31,23 @@ namespace Scars.UI.Study
             if (quiz == null) return;
             _answered = answered;
             _canClose = false;
-            _question.text = quiz.question;
-            UIKit.DestroyChildren(_options);
-            IReadOnlyList<string> options = quiz.Options;
-            foreach (var option in options)
+            question.text = quiz.question;
+            UIKit.DestroyChildren(options);
+            foreach (var option in quiz.Options)
             {
                 string value = option;
-                var button = UIKit.Button("Option", _options, value, () => Choose(value), 21);
-                UIKit.Height(button, 64f);
+                var button = Instantiate(optionTemplate, options);
+                button.name = "Option";
+                UIKit.LabelOf(button).text = value;
+                button.onClick.AddListener(() => Choose(value));
             }
-            _screen.Show();
+            screen.Show();
         }
 
         void Choose(string value)
         {
             _canClose = true;
-            _screen.Hide();
+            screen.Hide();
             var callback = _answered;
             _answered = null;
             callback?.Invoke(value);

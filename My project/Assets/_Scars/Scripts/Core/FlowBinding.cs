@@ -38,7 +38,10 @@ namespace Scars.Core
         void Set(GameFlow flow)
         {
             if (flow == Flow) return;
-            if (Flow != null) _detach?.Invoke(Flow);
+            // 떼는 동안에는 Flow가 비어 있다 (떼기 처리에서 화면을 갱신해도 옛 게임을 보지 않는다)
+            var old = Flow;
+            Flow = null;
+            if (old != null) _detach?.Invoke(old);
             Flow = flow;
             if (Flow != null) _attach?.Invoke(Flow);
         }

@@ -120,6 +120,23 @@ namespace Scars.Tests
         }
 
         [Test]
+        public void Binding_DuringDetach_FlowIsEmpty()
+        {
+            // 떼기 처리에서 화면을 갱신해도 끝난 게임을 보지 않는다 (서재 화면의 발견 수)
+            var flow = NewFlow();
+            GameSession.Register(A, flow);
+            FlowBinding binding = null;
+            GameFlow seen = flow;
+            GameFlow detached = null;
+            binding = new FlowBinding(null, f => { detached = f; seen = binding.Flow; });
+            binding.Enable();
+            GameSession.Unregister(A);
+            Assert.AreSame(flow, detached, "뗄 때는 옛 게임을 넘겨준다");
+            Assert.IsNull(seen);
+            binding.Disable();
+        }
+
+        [Test]
         public void Binding_EnableTwice_AttachesOnce()
         {
             GameSession.Register(A, NewFlow());
