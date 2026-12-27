@@ -56,7 +56,7 @@ namespace Scars.UI
         bool _advanced;
         System.Func<bool> _readyCheck;
 
-        static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
+        static GameFlow Flow => GameSession.Flow;
 
         void Awake()
         {

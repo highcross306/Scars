@@ -30,7 +30,7 @@ namespace Scars.UI
         Text _body;
         string _selected;
 
-        static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
+        static GameFlow Flow => GameSession.Flow;
 
         public void Open()
         {

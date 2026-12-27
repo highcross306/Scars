@@ -24,7 +24,7 @@ namespace Scars.UI
         System.Action _confirmAction;
         Text _soundLabel;
 
-        static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
+        static GameFlow Flow => GameSession.Flow;
 
         public void Open()
         {
@@ -117,7 +117,7 @@ namespace Scars.UI
         {
             var flow = Flow;
             if (flow != null) flow.Screens.Clear();
-            if (GameManager.Instance != null) GameManager.Instance.NewGame();
+            GameSession.NewGame();
         }
 
         static InputRouter _router;

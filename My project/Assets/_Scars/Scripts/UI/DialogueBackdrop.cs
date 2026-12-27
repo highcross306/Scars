@@ -49,7 +49,7 @@ namespace Scars.UI
 
         static Sprite CurrentSprite()
         {
-            var flow = GameManager.Instance != null ? GameManager.Instance.Flow : null;
+            var flow = GameSession.Flow;
             var runner = flow != null ? flow.Dialogue : null;
             return runner != null ? runner.CurrentBackground : null;
         }

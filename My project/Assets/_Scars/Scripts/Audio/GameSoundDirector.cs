@@ -23,10 +23,10 @@ namespace Scars.Audio
 
         void Bind()
         {
-            var manager = GameManager.Instance;
-            if (manager == null || manager.Flow == null || _flow == manager.Flow) return;
+            var flow = GameSession.Flow;
+            if (flow == null || _flow == flow) return;
             Unbind();
-            _flow = manager.Flow;
+            _flow = flow;
             _flow.PhaseChanged += OnPhaseChanged;
             _flow.TimedOut += OnTimedOut;
             _flow.EndingReached += OnEndingReached;
@@ -49,7 +49,7 @@ namespace Scars.Audio
 
         void Update()
         {
-            if (_flow == null || (GameManager.Instance != null && GameManager.Instance.Flow != _flow)) Bind();
+            if (_flow != GameSession.Flow) Bind();
             if (_flow == null) return;
             UpdateTick();
             // 시작 대화의 첫 줄이 화면에 나오는 순간 (장소 전환이 끝난 뒤): 심문 시작

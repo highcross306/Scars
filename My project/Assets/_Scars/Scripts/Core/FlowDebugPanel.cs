@@ -24,9 +24,8 @@ namespace Scars.Core
         void OnGUI()
         {
             if (!_visible) return;
-            var manager = GameManager.Instance;
-            if (manager == null || manager.Flow == null) return;
-            var flow = manager.Flow;
+            var flow = GameSession.Flow;
+            if (flow == null) return;
 
             float scale = Screen.height / ReferenceHeight;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -46,7 +45,7 @@ namespace Scars.Core
             if (flow.IsEnded)
             {
                 GUILayout.Label($"엔딩: {flow.EndingId}");
-                if (GUILayout.Button("새 게임")) manager.NewGame();
+                if (GUILayout.Button("새 게임")) GameSession.NewGame();
             }
             else if (phase == null)
             {
@@ -58,14 +57,14 @@ namespace Scars.Core
             }
             else
             {
-                DrawPhase(manager, flow, phase);
+                DrawPhase(flow, phase);
             }
 
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
 
-        static void DrawPhase(GameManager manager, GameFlow flow, PhaseData phase)
+        static void DrawPhase(GameFlow flow, PhaseData phase)
         {
             switch (phase.Kind)
             {
@@ -78,7 +77,7 @@ namespace Scars.Core
                     break;
 
                 default:
-                    if (GUILayout.Button("단계 마치기")) manager.CompletePhase();
+                    if (GUILayout.Button("단계 마치기")) flow.CompletePhase();
                     break;
             }
         }

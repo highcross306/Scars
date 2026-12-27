@@ -19,9 +19,9 @@ namespace Scars.Controls
 
         void Start()
         {
-            var manager = GameManager.Instance;
-            if (manager == null) return;
-            _commands = new InputCommands(manager.Flow.Screens)
+            var screens = GameSession.Screens;
+            if (screens == null) return;
+            _commands = new InputCommands(screens)
             {
                 CaseJournal = caseJournal as IScreen,
                 CharacterJournal = characterJournal as IScreen,
@@ -51,7 +51,7 @@ namespace Scars.Controls
         {
             get
             {
-                var phase = GameManager.Instance != null ? GameManager.Instance.Flow.CurrentPhase : null;
+                var phase = GameSession.IsActive ? GameSession.Flow.CurrentPhase : null;
                 return phase != null && phase.Kind == PhaseKind.Hypothesis;
             }
         }

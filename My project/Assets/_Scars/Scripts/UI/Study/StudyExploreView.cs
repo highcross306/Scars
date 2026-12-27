@@ -44,7 +44,7 @@ namespace Scars.UI.Study
         PrecisionInspectionView _inspection;
         string _nearAmbience;
 
-        static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
+        static GameFlow Flow => GameSession.Flow;
 
         // 이 장소의 조사 대상 (사건 수첩의 '미확인 단서' 칸 수)
         public IEnumerable<InspectableData> Inspectables
@@ -290,7 +290,7 @@ namespace Scars.UI.Study
         void LeaveStudy()
         {
             _exitConfirm.Hide();
-            if (GameManager.Instance != null) GameManager.Instance.CompletePhase();
+            GameSession.Flow?.CompletePhase();
         }
 
         // 지금 가진 카드: 업그레이드 카드가 있으면 그것, 아니면 기본 카드

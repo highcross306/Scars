@@ -50,7 +50,7 @@ namespace Scars.UI.Study
 
         public InspectableData Target => IsOpen ? _target : null;
 
-        static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
+        static GameFlow Flow => GameSession.Flow;
 
         public static PrecisionInspectionView Create(Transform parent)
         {

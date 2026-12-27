@@ -40,7 +40,7 @@ namespace Scars.UI
 
         public string PauseReason => "hypothesis";
 
-        static GameFlow Flow => GameManager.Instance != null ? GameManager.Instance.Flow : null;
+        static GameFlow Flow => GameSession.Flow;
 
         void Awake()
         {
@@ -181,10 +181,11 @@ namespace Scars.UI
 
         void Submit()
         {
-            if (_preview == null || GameManager.Instance == null) return;
+            var flow = Flow;
+            if (_preview == null || flow == null) return;
             // 단계가 넘어가면 그 단계의 진입음이 대신한다
             Scars.Audio.AudioManager.PlayFallback(Scars.Audio.SoundIds.UiConfirm);
-            GameManager.Instance.ConfirmHypothesis(_preview);
+            flow.ConfirmHypothesis(_preview);
         }
     }
 }

@@ -41,7 +41,7 @@ namespace Scars.UI.Kit
             Closed?.Invoke();
         }
 
-        // ScreenStack을 거쳐 연다 (멈춤 이유가 함께 처리된다). GameManager가 없으면 그냥 켠다
+        // ScreenStack을 거쳐 연다 (멈춤 이유가 함께 처리된다). 게임이 없으면(GameSession) 그냥 켠다
         public void Show()
         {
             var screens = Screens;
@@ -56,6 +56,6 @@ namespace Scars.UI.Kit
             else Close();
         }
 
-        static ScreenStack Screens => GameManager.Instance != null ? GameManager.Instance.Flow.Screens : null;
+        static ScreenStack Screens => GameSession.Screens;
     }
 }

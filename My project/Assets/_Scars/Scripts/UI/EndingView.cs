@@ -56,10 +56,10 @@ namespace Scars.UI
             if (_flow != null) _flow.EndingReached -= OnEndingReached;
         }
 
-        // GameManager는 씬마다 늦게 생길 수 있어서 매 프레임 붙어 있는지 본다
+        // GameSession(GameManager)은 씬마다 늦게 생길 수 있어서 매 프레임 붙어 있는지 본다
         void Update()
         {
-            var flow = GameManager.Instance != null ? GameManager.Instance.Flow : null;
+            var flow = GameSession.Flow;
             if (flow != _flow)
             {
                 if (_flow != null) _flow.EndingReached -= OnEndingReached;
@@ -149,7 +149,7 @@ namespace Scars.UI
         {
             Close();
             if (_flow != null) _flow.Screens.Clear();
-            if (GameManager.Instance != null) GameManager.Instance.NewGame();
+            GameSession.NewGame();
         }
     }
 }

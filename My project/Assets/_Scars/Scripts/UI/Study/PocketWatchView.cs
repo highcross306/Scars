@@ -53,9 +53,9 @@ namespace Scars.UI.Study
 
         void Update()
         {
-            var manager = GameManager.Instance;
-            var timer = manager != null ? manager.Flow.Timer : null;
-            bool timedOut = manager != null && manager.Flow.IsTimedOut;
+            var flow = GameSession.Flow;
+            var timer = flow != null ? flow.Timer : null;
+            bool timedOut = flow != null && flow.IsTimedOut;
             if (timedOut && !_wasTimedOut) _timedOutAt = Time.unscaledTime;
             _wasTimedOut = timedOut;
             UpdateTimeoutBanner(timedOut);

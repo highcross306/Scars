@@ -19,13 +19,13 @@ namespace Scars.UI
 
         void Start()
         {
-            if (GameManager.Instance != null) GameManager.Instance.NewGame();
+            GameSession.NewGame();
         }
 
         // 씬의 플레이 버튼에 연결돼 있던 함수. 버튼은 보이지 않지만 연결이 깨지지 않도록 남긴다
         public void OnPlay()
         {
-            if (GameManager.Instance != null) GameManager.Instance.NewGame();
+            GameSession.NewGame();
         }
     }
 }
