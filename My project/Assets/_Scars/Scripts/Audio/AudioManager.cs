@@ -48,6 +48,7 @@ namespace Scars.Audio
         int _fallbackFrame = -1;
         int _bgmRequest;
         bool _rainOn;
+        bool _rainAllowed;
 
         void Awake()
         {
@@ -290,7 +291,8 @@ namespace Scars.Audio
             if (entry != null) m._layer.Start(entry, 1f, LayerFade);
         }
 
-        // ── 비 (테스트용 버튼으로 켜고 끈다. 장소를 옮겨도 유지) ──
+        // ── 비 (버튼으로 켜고 끈다. 장소를 옮겨도 버튼 상태는 유지) ──
+        // 소리는 버튼이 켜져 있고(RainOn) 지금 단계가 비를 허락할 때(RainAllowed, PhaseData.RainAudible)만 난다
 
         public static bool RainOn
         {
@@ -300,14 +302,35 @@ namespace Scars.Audio
                 var m = Instance;
                 if (m == null || m._rainOn == value) return;
                 m._rainOn = value;
-                if (!value)
-                {
-                    m._rain.FadeOut(AmbienceFade);
-                    return;
-                }
-                var entry = m.Entry(SoundIds.AmbWindowRain);
-                if (entry != null) m._rain.Start(entry, RainVolume, LayerFade);
+                m.ApplyRain();
             }
+        }
+
+        public static bool RainAllowed
+        {
+            get => Instance != null && Instance._rainAllowed;
+            set
+            {
+                var m = Instance;
+                if (m == null || m._rainAllowed == value) return;
+                m._rainAllowed = value;
+                m.ApplyRain();
+            }
+        }
+
+        // 실제로 비 소리가 나는 중인가
+        public static bool RainAudible => Instance != null && Instance._rain.IsOn;
+
+        void ApplyRain()
+        {
+            if (!(_rainOn && _rainAllowed))
+            {
+                if (_rain.IsOn) _rain.FadeOut(AmbienceFade);
+                return;
+            }
+            if (_rain.IsOn) return;
+            var entry = Entry(SoundIds.AmbWindowRain);
+            if (entry != null) _rain.Start(entry, RainVolume, LayerFade);
         }
 
         // ── 시간 경고 (남은 10초). 멈춤 동안은 일시정지, 끝나면 바로 끈다 ──
@@ -332,7 +355,7 @@ namespace Scars.Audio
             else m._tick.Resume();
         }
 
-        // 엔딩: 탐색·추론곡, 환경음, 경고음을 모두 끈다 (비는 테스트 버튼 상태 그대로)
+        // 엔딩: 탐색·추론곡, 환경음, 경고음을 모두 끈다 (비는 단계가 허락하지 않으면 GameSoundDirector가 끈다)
         public static void StopScene()
         {
             var m = Instance;

@@ -30,5 +30,6 @@ MonoBehaviour:
   bgmId: bgm-explore
   ambienceId: amb-corridor
   ambienceVolume: 1
+  rainAudible: 0
   enterSoundId: sfx-sting-phase
   startDialogueSoundId: 

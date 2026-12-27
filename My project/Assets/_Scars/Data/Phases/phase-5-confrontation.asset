@@ -30,5 +30,6 @@ MonoBehaviour:
   bgmId: bgm-deduction
   ambienceId: amb-corridor
   ambienceVolume: 0.5
+  rainAudible: 0
   enterSoundId: sfx-door-open
   startDialogueSoundId: sfx-sting-interrogation

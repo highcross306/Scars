@@ -44,6 +44,9 @@ namespace Scars.Data
         public string AmbienceId { get => ambienceId; internal set => ambienceId = value; }
         [SerializeField] [Range(0f, 1f)] float ambienceVolume = 1f;
         public float AmbienceVolume { get => ambienceVolume; internal set => ambienceVolume = value; }
+        [Tooltip("이 단계에서만 비 소리가 들린다 (비 버튼이 켜져 있을 때). 다른 단계에서는 버튼을 켜도 조용하다")]
+        [SerializeField] bool rainAudible;
+        public bool RainAudible { get => rainAudible; internal set => rainAudible = value; }
         [Tooltip("단계에 들어올 때 한 번 (단계 변경 sfx-sting-phase, 문 이동 sfx-door-open, 게임 시작 sfx-transition-paper)")]
         [SerializeField] string enterSoundId;
         public string EnterSoundId { get => enterSoundId; internal set => enterSoundId = value; }

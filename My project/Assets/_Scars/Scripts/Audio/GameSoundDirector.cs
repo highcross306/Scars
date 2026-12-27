@@ -44,6 +44,7 @@ namespace Scars.Audio
             flow.Screens.Opened -= OnScreenOpened;
             flow.Screens.Closed -= OnScreenClosed;
             _flow = null;
+            AudioManager.RainAllowed = false;
         }
 
         // 시계 경고는 남은 시간이 매 프레임 바뀌어서, 시작 대화 소리는 장소 전환(페이드)이 끝나는 순간을 기다려서 매 프레임 본다
@@ -79,6 +80,7 @@ namespace Scars.Audio
             if (!afterTimeout) AudioManager.Play(phase.EnterSoundId);
             AudioManager.PlayBgm(phase.BgmId, afterTimeout ? AfterTimeoutBgmDelay : 0f);
             AudioManager.SetAmbience(phase.AmbienceId, phase.AmbienceVolume);
+            AudioManager.RainAllowed = phase.RainAudible;
             _pendingDialogueSound = string.IsNullOrEmpty(phase.StartDialogueSoundId) ? null : phase.StartDialogueSoundId;
         }
 
@@ -92,6 +94,7 @@ namespace Scars.Audio
         void OnEndingReached(string endingId)
         {
             _pendingDialogueSound = null;
+            AudioManager.RainAllowed = false;
             AudioManager.StopScene();
             AudioManager.PlayBgm(SoundIds.BgmEnding);
         }

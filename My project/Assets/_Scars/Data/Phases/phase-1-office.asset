@@ -30,5 +30,6 @@ MonoBehaviour:
   bgmId: 
   ambienceId: 
   ambienceVolume: 1
+  rainAudible: 0
   enterSoundId: sfx-transition-paper
   startDialogueSoundId: 

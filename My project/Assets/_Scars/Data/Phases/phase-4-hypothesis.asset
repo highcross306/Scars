@@ -30,5 +30,6 @@ MonoBehaviour:
   bgmId: bgm-deduction
   ambienceId: amb-study-room
   ambienceVolume: 0.5
+  rainAudible: 0
   enterSoundId: sfx-sting-phase
   startDialogueSoundId: 

@@ -30,5 +30,6 @@ MonoBehaviour:
   bgmId: bgm-explore
   ambienceId: amb-study-room
   ambienceVolume: 1
+  rainAudible: 1
   enterSoundId: sfx-door-open
   startDialogueSoundId: 
