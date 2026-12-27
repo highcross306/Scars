@@ -17,6 +17,7 @@ namespace Scars.UI
         static EndingView _instance;
 
         GameFlow _flow;
+        FlowBinding _binding;
         Canvas _canvas;
         CanvasGroup _group;
         Text _heading;
@@ -46,27 +47,43 @@ namespace Scars.UI
                 return;
             }
             _instance = this;
+            _binding = new FlowBinding(Attach, Detach);
             Build();
             Close();
         }
 
+        void OnEnable() { _binding?.Enable(); }
+
+        void OnDisable() { _binding?.Disable(); }
+
         void OnDestroy()
         {
             if (_instance == this) _instance = null;
-            if (_flow != null) _flow.EndingReached -= OnEndingReached;
         }
 
-        // GameSession(GameManager)은 씬마다 늦게 생길 수 있어서 매 프레임 붙어 있는지 본다
+        void Attach(GameFlow flow)
+        {
+            _flow = flow;
+            _flow.EndingReached += OnEndingReached;
+            _flow.PhaseChanged += OnPhaseChanged;
+        }
+
+        void Detach(GameFlow flow)
+        {
+            flow.EndingReached -= OnEndingReached;
+            flow.PhaseChanged -= OnPhaseChanged;
+            _flow = null;
+        }
+
+        // 처음부터 다시 하면 (새 게임의 첫 단계) 엔딩 화면을 닫는다
+        void OnPhaseChanged(PhaseData phase)
+        {
+            if (_flow != null && !_flow.IsEnded && _canvas.enabled) Close();
+        }
+
+        // 엔딩이 보이는 동안만: 어두워지는 연출 · Space·Enter로 다음 문단
         void Update()
         {
-            var flow = GameSession.Flow;
-            if (flow != _flow)
-            {
-                if (_flow != null) _flow.EndingReached -= OnEndingReached;
-                _flow = flow;
-                if (_flow != null) _flow.EndingReached += OnEndingReached;
-            }
-            if (_flow != null && !_flow.IsEnded && _canvas.enabled) Close();
             if (!_canvas.enabled) return;
 
             _group.alpha = Mathf.Clamp01((Time.unscaledTime - _shownAt) / FadeSeconds);

@@ -22,6 +22,7 @@ namespace Scars.UI
             _instance._text.text = message;
             _instance._left = Hold + Fade;
             _instance._group.alpha = 1f;
+            _instance.enabled = true;   // 떠 있는 동안만 Update가 돈다
         }
 
         static RecordToast Create()
@@ -40,6 +41,7 @@ namespace Scars.UI
             toast._group = plate.gameObject.AddComponent<CanvasGroup>();
             toast._group.blocksRaycasts = false;
             toast._group.alpha = 0f;
+            toast.enabled = false;
             toast._text = UIKit.Text("Label", plate.transform, "", 22, ScarsPalette.Gold, TextAnchor.MiddleCenter, true);
             toast._text.raycastTarget = false;
             UIKit.Stretch(toast._text.rectTransform, 10f, 2f);
@@ -48,9 +50,9 @@ namespace Scars.UI
 
         void Update()
         {
-            if (_left <= 0f) return;
             _left -= Time.unscaledDeltaTime;
             _group.alpha = Mathf.Clamp01(_left / Fade);
+            if (_left <= 0f) enabled = false;
         }
     }
 }

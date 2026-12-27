@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Scars.Audio;
+using Scars.Clues;
 using Scars.Controls;
 using Scars.Core;
 using Scars.Data;
@@ -43,6 +44,9 @@ namespace Scars.UI.Study
         CodeScreen _exitConfirm;
         PrecisionInspectionView _inspection;
         string _nearAmbience;
+        FlowBinding _binding;
+        ClueInventory _clues;
+        bool _investigating;
 
         static GameFlow Flow => GameSession.Flow;
 
@@ -87,25 +91,90 @@ namespace Scars.UI.Study
         void Awake()
         {
             Build();
+            _binding = new FlowBinding(Attach, Detach);
         }
 
+        void OnEnable()
+        {
+            _binding.Enable();
+            if (_binding.Flow == null) RefreshVisibility();   // 게임 없이 씬만 Play: 조사 화면을 숨긴다
+        }
+
+        void OnDisable()
+        {
+            _binding.Disable();
+            BindClues(null);
+        }
+
+        void Attach(GameFlow flow)
+        {
+            flow.PhaseChanged += OnPhaseChanged;
+            flow.TimedOut += RefreshVisibility;
+            OnPhaseChanged(flow.CurrentPhase);
+        }
+
+        void Detach(GameFlow flow)
+        {
+            flow.PhaseChanged -= OnPhaseChanged;
+            flow.TimedOut -= RefreshVisibility;
+            BindClues(null);
+            RefreshVisibility();
+        }
+
+        // 새 게임이면 GameState(카드 목록)가 새로 생기므로 단계가 바뀔 때마다 다시 붙는다
+        void OnPhaseChanged(PhaseData phase)
+        {
+            var flow = _binding.Flow;
+            BindClues(flow != null && flow.State != null ? flow.State.Clues : null);
+            RefreshVisibility();
+        }
+
+        void BindClues(ClueInventory clues)
+        {
+            if (clues == _clues) return;
+            if (_clues != null)
+            {
+                _clues.Added -= OnClueChanged;
+                _clues.Upgraded -= OnClueUpgraded;
+                _clues.Removed -= OnClueChanged;
+            }
+            _clues = clues;
+            if (_clues != null)
+            {
+                _clues.Added += OnClueChanged;
+                _clues.Upgraded += OnClueUpgraded;
+                _clues.Removed += OnClueChanged;
+            }
+        }
+
+        void OnClueChanged(string clueId) { if (_investigating) RefreshCount(); }
+
+        void OnClueUpgraded(string from, string to) { if (_investigating) RefreshCount(); }
+
+        // 조사 단계에서만 HUD·조사 원·서재 문이 보인다. 시간 초과 뒤에는 조사 원·문을 숨긴다
+        void RefreshVisibility()
+        {
+            var flow = _binding.Flow;
+            _investigating = flow != null && flow.CurrentPhase != null && flow.CurrentPhase.Kind == PhaseKind.Investigation;
+            bool open = _investigating && !flow.IsTimedOut;
+            if (_hud.activeSelf != _investigating) _hud.SetActive(_investigating);
+            foreach (var spot in _spots) spot.gameObject.SetActive(open);
+            _doorSpot.gameObject.SetActive(open);
+            if (_investigating) RefreshCount();
+        }
+
+        // 매 프레임 보는 것: 근접 환경음(열린 화면), 7분 시작 순간, Space 누르는 동안 고리 표시
         void Update()
         {
-            var flow = Flow;
-            bool investigating = flow != null && flow.CurrentPhase != null && flow.CurrentPhase.Kind == PhaseKind.Investigation;
-            if (_hud.activeSelf != investigating) _hud.SetActive(investigating);
-            foreach (var spot in _spots) spot.gameObject.SetActive(investigating && !flow.IsTimedOut);
-            _doorSpot.gameObject.SetActive(investigating && !flow.IsTimedOut);
-            UpdateNearAmbience(investigating);
-            if (!investigating) return;
+            UpdateNearAmbience(_investigating);
+            if (!_investigating) return;
 
             // 마우스로 서재를 조작할 수 있게 되는 순간 7분이 흐르기 시작한다 (확정 10-06)
-            var timer = flow.Timer;
+            var timer = Flow.Timer;
             if (timer != null && !timer.IsStarted && CanInteract) timer.Start();
 
             bool hint = CanInteract && Input.GetKey(KeyCode.Space);
             foreach (var spot in _spots) spot.SetHint(hint);
-            RefreshCount();
         }
 
         // 관찰 카드·정밀 감식 화면이 열린 동안 그 대상의 근접 환경음 (벽난로 앞 = amb_fireplace)

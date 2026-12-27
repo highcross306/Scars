@@ -42,6 +42,8 @@ namespace Scars.UI
 
         static GameFlow Flow => GameSession.Flow;
 
+        FlowBinding _binding;
+
         void Awake()
         {
             foreach (var s in slots) s.Bind(this, skin);
@@ -50,16 +52,22 @@ namespace Scars.UI
             if (root != null) root.SetActive(false);
         }
 
+        // 화면이 닫혀 있어도 단계 변경은 들어야 해서 처음과 끝에 붙고 뗀다 (게임이 늦게 생겨도 FlowBinding이 따라간다)
         void Start()
         {
-            if (Flow == null) return;
-            Flow.PhaseChanged += OnPhaseChanged;
-            if (Flow.CurrentPhase != null) OnPhaseChanged(Flow.CurrentPhase);
+            _binding = new FlowBinding(
+                flow =>
+                {
+                    flow.PhaseChanged += OnPhaseChanged;
+                    if (flow.CurrentPhase != null) OnPhaseChanged(flow.CurrentPhase);
+                },
+                flow => flow.PhaseChanged -= OnPhaseChanged);
+            _binding.Enable();
         }
 
         void OnDestroy()
         {
-            if (Flow != null) Flow.PhaseChanged -= OnPhaseChanged;
+            _binding?.Disable();
         }
 
         // 가설 단계에 들어오면 새 조립판으로 연다

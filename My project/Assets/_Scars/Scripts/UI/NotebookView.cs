@@ -108,6 +108,7 @@ namespace Scars.UI
             colors.disabledColor = Color.white;   // 누를 수 없을 때도 글자는 그대로
             _questionsButton.colors = colors;
             _questionsButton.onClick.AddListener(StartDeepInspection);
+            _questionsButton.interactable = false;
 
             _empty = UIKit.Text("Empty", paper.transform, "아직 기록한 증거가 없다.", 26, ScarsPalette.InkFaint, TextAnchor.MiddleCenter);
             UIKit.Stretch(_empty.rectTransform, 40f, 40f);
@@ -273,6 +274,8 @@ namespace Scars.UI
                 _findings.text = "추가 감식 없음.";
                 _questions.text = "—";
             }
+            // 미해결 질문은 정밀 감식으로 바로 갈 수 있을 때만 누를 수 있다
+            _questionsButton.interactable = _deepTarget != null;
 
             // 편지: 공식 증거로 등록했는지, 품속에 숨겼는지
             if (flow != null && card.Id == flow.State.LetterClueId)
@@ -280,11 +283,6 @@ namespace Scars.UI
                 if (flow.State.Letter == LetterState.Hidden) _findings.text += "\n<b>품속에 숨겨 두었다. 공식 증거로 등록하지 않았다.</b>";
                 else if (flow.State.Letter == LetterState.Public) _findings.text += "\n공식 증거로 등록했다.";
             }
-        }
-
-        void LateUpdate()
-        {
-            if (_questionsButton != null) _questionsButton.interactable = _deepTarget != null;
         }
 
         static StudyExploreView Explore => FindObjectOfType<StudyExploreView>();

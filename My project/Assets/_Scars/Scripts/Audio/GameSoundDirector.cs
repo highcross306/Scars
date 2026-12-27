@@ -14,18 +14,18 @@ namespace Scars.Audio
         const float AfterTimeoutBgmDelay = 3f;
 
         GameFlow _flow;
+        FlowBinding _binding;
         string _pendingDialogueSound;
         bool _timedOutBeforePhase;
 
-        void Start() { Bind(); }
+        void Awake() { _binding = new FlowBinding(Attach, Detach); }
 
-        void OnDestroy() { Unbind(); }
+        void OnEnable() { _binding.Enable(); }
 
-        void Bind()
+        void OnDisable() { _binding.Disable(); }
+
+        void Attach(GameFlow flow)
         {
-            var flow = GameSession.Flow;
-            if (flow == null || _flow == flow) return;
-            Unbind();
             _flow = flow;
             _flow.PhaseChanged += OnPhaseChanged;
             _flow.TimedOut += OnTimedOut;
@@ -36,20 +36,19 @@ namespace Scars.Audio
             if (_flow.CurrentPhase != null) OnPhaseChanged(_flow.CurrentPhase);
         }
 
-        void Unbind()
+        void Detach(GameFlow flow)
         {
-            if (_flow == null) return;
-            _flow.PhaseChanged -= OnPhaseChanged;
-            _flow.TimedOut -= OnTimedOut;
-            _flow.EndingReached -= OnEndingReached;
-            _flow.Screens.Opened -= OnScreenOpened;
-            _flow.Screens.Closed -= OnScreenClosed;
+            flow.PhaseChanged -= OnPhaseChanged;
+            flow.TimedOut -= OnTimedOut;
+            flow.EndingReached -= OnEndingReached;
+            flow.Screens.Opened -= OnScreenOpened;
+            flow.Screens.Closed -= OnScreenClosed;
             _flow = null;
         }
 
+        // 시계 경고는 남은 시간이 매 프레임 바뀌어서, 시작 대화 소리는 장소 전환(페이드)이 끝나는 순간을 기다려서 매 프레임 본다
         void Update()
         {
-            if (_flow != GameSession.Flow) Bind();
             if (_flow == null) return;
             UpdateTick();
             // 시작 대화의 첫 줄이 화면에 나오는 순간 (장소 전환이 끝난 뒤): 심문 시작

@@ -17,14 +17,16 @@ namespace Scars.Core
 
         void Awake()
         {
-            if (!GameSession.Register(this))
+            // 씬 전환을 먼저 붙여 둔다 (등록하는 순간 화면들이 붙는다)
+            var flow = new GameFlow(database);
+            flow.PhaseChanged += LoadSceneOf;
+            if (!GameSession.Register(this, flow))
             {
                 Destroy(gameObject);
                 return;
             }
             DontDestroyOnLoad(gameObject);
-            Flow = new GameFlow(database);
-            Flow.PhaseChanged += LoadSceneOf;
+            Flow = flow;
         }
 
         void OnDestroy()

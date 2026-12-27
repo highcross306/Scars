@@ -58,6 +58,8 @@ namespace Scars.UI
 
         static GameFlow Flow => GameSession.Flow;
 
+        FlowBinding _binding;
+
         void Awake()
         {
             if (skin == null) skin = ScriptableObject.CreateInstance<DialogueSkin>();
@@ -89,17 +91,23 @@ namespace Scars.UI
         }
 
         // 씬이 바뀌는 단계의 시작 대화는 이 씬이 로드되기 전에 시작된다 → 처음에 지금 대화를 읽는다
+        // 화면이 닫혀 있어도 대화 시작은 들어야 해서 켜고 끌 때가 아니라 처음과 끝에 붙고 뗀다 (게임이 늦게 생겨도 FlowBinding이 따라간다)
         void Start()
         {
-            if (Flow == null) return;
-            Flow.DialogueStarted += OnDialogueStarted;
-            if (Flow.Dialogue != null) OnDialogueStarted(Flow.Dialogue);
+            _binding = new FlowBinding(
+                flow =>
+                {
+                    flow.DialogueStarted += OnDialogueStarted;
+                    if (flow.Dialogue != null) OnDialogueStarted(flow.Dialogue);
+                },
+                flow => flow.DialogueStarted -= OnDialogueStarted);
+            _binding.Enable();
         }
 
         void OnDestroy()
         {
             ScreenFader.ReadyChecks.Remove(_readyCheck);
-            if (Flow != null) Flow.DialogueStarted -= OnDialogueStarted;
+            _binding?.Disable();
         }
 
         // 이 알림은 첫 대사에 들어가기 전에 온다 → 그리기는 프레임 끝에

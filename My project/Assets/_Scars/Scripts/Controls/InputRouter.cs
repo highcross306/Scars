@@ -16,23 +16,44 @@ namespace Scars.Controls
         [SerializeField] MonoBehaviour hypothesisBoard;
 
         InputCommands _commands;
+        FlowBinding _binding;
 
-        void Start()
+        void Awake() { _binding = new FlowBinding(Attach, Detach); }
+
+        void OnEnable() { _binding.Enable(); }
+
+        void OnDisable() { _binding.Disable(); }
+
+        void Attach(GameFlow flow)
         {
-            var screens = GameSession.Screens;
-            if (screens == null) return;
-            _commands = new InputCommands(screens)
+            _commands = new InputCommands(flow.Screens)
             {
                 CaseJournal = caseJournal as IScreen,
                 CharacterJournal = characterJournal as IScreen,
                 PauseMenu = pauseMenu as IScreen,
             };
+            flow.PhaseChanged += OnPhaseChanged;
+            OnPhaseChanged(flow.CurrentPhase);
         }
 
+        void Detach(GameFlow flow)
+        {
+            flow.PhaseChanged -= OnPhaseChanged;
+            _commands = null;
+        }
+
+        // 가설 단계에서는 Tab이 사건 수첩 대신 가설 조립 창을 연다
+        void OnPhaseChanged(PhaseData phase)
+        {
+            if (_commands == null) return;
+            bool hypothesis = phase != null && phase.Kind == PhaseKind.Hypothesis;
+            _commands.CaseJournal = hypothesis && hypothesisBoard is IScreen board ? board : caseJournal as IScreen;
+        }
+
+        // 키·마우스 입력만 매 프레임 읽는다
         void Update()
         {
             if (_commands == null) return;
-            _commands.CaseJournal = IsHypothesisPhase && hypothesisBoard is IScreen board ? board : caseJournal as IScreen;
             if (Input.GetMouseButtonDown(1) && !RightClick.IsOverTarget()) Back();
             if (Input.GetKeyDown(KeyCode.Tab)) ToggleCaseJournal();
             if (Input.GetKeyDown(KeyCode.C)) ToggleCharacterJournal();
@@ -46,14 +67,5 @@ namespace Scars.Controls
         public void TogglePauseMenu() { _commands?.TogglePauseMenu(); }
 
         public void Back() { _commands?.Back(); }
-
-        static bool IsHypothesisPhase
-        {
-            get
-            {
-                var phase = GameSession.IsActive ? GameSession.Flow.CurrentPhase : null;
-                return phase != null && phase.Kind == PhaseKind.Hypothesis;
-            }
-        }
     }
 }
