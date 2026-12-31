@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: dlg-p1-brief
   startNodeId: p1_01
-  background: {fileID: 0}
+  background: {fileID: 21300000, guid: c4fcfdadd96450e1a8bda18732f30c78, type: 3}
   nodes:
   - id: p1_01
     speakerId: char-lestrade

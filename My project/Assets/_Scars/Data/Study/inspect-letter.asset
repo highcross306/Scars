@@ -18,7 +18,7 @@ MonoBehaviour:
   observation: "\uB2EB\uD78C \uCC45\uC0C1 \uC11C\uB78D\uC774 \uBCF4\uC778\uB2E4.
     \uB0B4\uBD80 \uAD6C\uC870\uB294 \uC5F4\uC5B4\uBCF4\uAE30 \uC804\uAE4C\uC9C0 \uC54C
     \uC218 \uC5C6\uB2E4."
-  image: {fileID: 21300000, guid: cb2d1d2d3d32bfa49b14998ca89b0196, type: 2}
+  image: {fileID: 21300000, guid: 4bf5f420113175b19148507af834d7e2, type: 3}
   imageIsTemporary: 0
   requiredItemId: 
   alternativeItemIds: []
