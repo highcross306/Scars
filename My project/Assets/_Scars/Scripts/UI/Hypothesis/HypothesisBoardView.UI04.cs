@@ -74,24 +74,32 @@ namespace Scars.UI
             }
             foreach (var s in slots) StyleSlot(s);
             BuildSlotQuestions(r);
+            BuildLinks(r);
 
             if (sentenceText != null)
             {
                 Place(sentenceText.rectTransform, 598, 340, 1199, 58);
                 sentenceText.color = ScarsPalette.Parchment;
+                FitText(sentenceText, 20f);
                 sentenceText.alignment = UIKit.Align(TextAnchor.MiddleCenter);
             }
             if (warningText != null)
             {
                 Place(warningText.rectTransform, 598, 302, 1199, 36);
                 warningText.color = ScarsPalette.Danger;
+                FitText(warningText, 18f);
                 warningText.alignment = UIKit.Align(TextAnchor.MiddleCenter);
             }
             if (submitButton != null)
             {
-                Place((RectTransform)submitButton.transform, 1017, 240, 360, 60);
+                Place((RectTransform)submitButton.transform, 957, 240, 480, 60);
                 if (submitImage != null) Slice(submitImage);
-                if (submitLabel != null) submitLabel.color = ScarsPalette.Parchment;
+                if (submitLabel != null)
+                {
+                    submitLabel.color = ScarsPalette.Parchment;
+                    submitLabel.margin = new Vector4(28f, 4f, 28f, 4f);
+                    FitText(submitLabel, 18f);
+                }
             }
             var handRect = hand as RectTransform;
             if (handRect != null)
@@ -101,16 +109,16 @@ namespace Scars.UI
                 if (group != null) group.spacing = 10f;
             }
 
-            var hint = UIKit.Text("UI04_HandHint", r, "카드를 끌어 슬롯에 놓거나 클릭한다 · 채운 슬롯을 클릭하면 뺀다", 16,
+            var hint = UIKit.Text("UI04_HandHint", r, "카드를 끌어 슬롯에 놓거나, 카드를 클릭한 뒤 밝아진 슬롯을 클릭한다 · 채운 슬롯을 클릭하면 뺀다", 16,
                 ScarsPalette.Gold, TextAnchor.MiddleRight);
-            Place(hint.rectTransform, 1300, 78, 497, 24);
+            Place(hint.rectTransform, 900, 78, 897, 24);
 
             ApplyFont(r);
             if (dragLayer != null) dragLayer.SetAsLastSibling();
         }
 
-        const float SlotWidth = 380f;
-        const float SlotSpacing = 26f;
+        const float SlotWidth = 340f;
+        const float SlotSpacing = 88f;   // 사이에 연결선과 [?]가 들어간다
 
         // 슬롯마다 위에 붙는 질문 (UI04: 행위자 · 수단 · 동기)
         static readonly string[] SlotQuestions =
@@ -129,6 +137,16 @@ namespace Scars.UI
             {
                 var question = UIKit.Text("UI04_SlotQuestion" + i, r, SlotQuestions[i], 17, ScarsPalette.Gold, TextAnchor.LowerCenter);
                 Place(question.rectTransform, x + i * (SlotWidth + SlotSpacing), 594, SlotWidth, 40);
+            }
+        }
+
+        void BuildLinks(RectTransform r)
+        {
+            float x = 598f + (1199f - SlotWidth * 3f - SlotSpacing * 2f) / 2f + SlotWidth;
+            for (int i = 0; i < _links.Length; i++)
+            {
+                _links[i] = HypothesisLinkView.Create("UI04_Link" + i, r, i);
+                Place((RectTransform)_links[i].transform, x + i * (SlotWidth + SlotSpacing), 445, SlotSpacing, 100);
             }
         }
 
@@ -241,6 +259,10 @@ namespace Scars.UI
             {
                 text.color = text.name == "Title" ? ScarsPalette.Burgundy : ScarsPalette.Ink;
                 text.font = text.name == "Title" ? ScarsArt.Bold : ScarsArt.Regular;
+                if (text.name == "Title") continue;
+                // 제목 아래에 긴 표현이 들어가도록
+                text.margin = new Vector4(24f, 58f, 24f, 20f);
+                FitText(text, 20f);
             }
         }
 
@@ -254,6 +276,14 @@ namespace Scars.UI
                 text.font = ScarsArt.Regular;
                 text.color = ScarsPalette.Ink;
             }
+        }
+
+        // 칸을 넘으면 지금 크기에서 min까지 줄인다
+        static void FitText(TMP_Text text, float min)
+        {
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = min;
+            text.enableAutoSizing = true;
         }
 
         static void Slice(Image image)

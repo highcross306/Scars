@@ -1,4 +1,5 @@
 using Scars.Core;
+using Scars.Dialogue;
 using Scars.UI.Kit;
 using UnityEngine;
 using UnityEngine.UI;
@@ -47,11 +48,18 @@ namespace Scars.UI
         // 화면 전환: 지금 대사의 배경을 깔아 둔 뒤에야 밝아진다
         bool IsShowingCurrent() { return CurrentSprite() == _shown; }
 
-        static Sprite CurrentSprite()
+        Sprite CurrentSprite()
         {
             var flow = GameSession.Flow;
-            var runner = flow != null ? flow.Dialogue : null;
-            return runner != null ? runner.CurrentBackground : null;
+            return SpriteFor(flow != null ? flow.Dialogue : null, _shown);
+        }
+
+        // 대사는 끝났지만 진행(GameFlow)이 아직 정리하지 않은 동안에는 깔려 있던 배경을 그대로 둔다
+        // (장소 전환 · 다음 대화 묶음 · 엔딩으로 이어질 때 배경이 먼저 사라지지 않도록, DialogueView의 대사 상자와 같은 규칙)
+        internal static Sprite SpriteFor(DialogueRunner runner, Sprite shown)
+        {
+            if (runner == null) return null;
+            return runner.IsFinished ? shown : runner.CurrentBackground;
         }
 
         void OnDestroy()

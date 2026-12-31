@@ -27,12 +27,16 @@ namespace Scars.Core
             }
             DontDestroyOnLoad(gameObject);
             Flow = flow;
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         void OnDestroy()
         {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             GameSession.Unregister(this);
         }
+
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode) { Flow.Screens.RemoveDestroyed(); }
 
         void Update()
         {

@@ -273,6 +273,28 @@ namespace Scars.UI.Kit
             return element;
         }
 
+        // 상자 테두리를 따라 번지는 흰 빛 (9-slice, 색은 Image에서). 바깥에서 14px 안쪽이 가장 진하므로 상자보다 사방 14 크게 놓는다
+        public static Sprite GlowBorder => _glowBorder != null ? _glowBorder : _glowBorder = GlowBorderSprite();
+        static Sprite _glowBorder;
+
+        static Sprite GlowBorderSprite()
+        {
+            const int size = 72, border = 30;
+            const float line = 14f, outside = 13f, inside = 9f;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Mathf.Min(Mathf.Min(x, size - 1 - x), Mathf.Min(y, size - 1 - y));
+                float a = Mathf.Clamp01(1f - Mathf.Abs(d - line) / (d < line ? outside : inside));
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(a * a * 255));
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, Vector4.one * border);
+        }
+
         public static void DestroyChildren(Transform parent)
         {
             // Destroy는 프레임 끝에 지우므로 먼저 꺼서 같은 프레임의 배치에서 빠지게 한다

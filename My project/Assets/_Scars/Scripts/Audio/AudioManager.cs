@@ -39,6 +39,7 @@ namespace Scars.Audio
 
         Channel _bgmA, _bgmB, _ambA, _ambB, _layer, _rain, _tick;
         AudioSource _sfxPitched;
+        AudioSource _held;
         readonly HashSet<string> _warned = new HashSet<string>();
         readonly HashSet<string> _playedThisFrame = new HashSet<string>();
         int _playedFrame = -1;
@@ -71,6 +72,7 @@ namespace Scars.Audio
             _rain = new Channel(NewSource());
             _tick = new Channel(NewSource());
             _sfxPitched = NewSource();
+            _held = NewSource();
             if (GetComponent<GameSoundDirector>() == null) gameObject.AddComponent<GameSoundDirector>();
             RainToggleView.Create(transform);
         }
@@ -157,12 +159,36 @@ namespace Scars.Audio
             m._fallbackPriority = priority;
         }
 
-        // seconds 뒤에 한 번 (실제 시간 기준)
-        public static void PlayDelayed(string id, float seconds)
+        // seconds 뒤에 한 번 (실제 시간 기준). 돌려준 예약은 CancelDelayed로 취소할 수 있다
+        public static Coroutine PlayDelayed(string id, float seconds)
+        {
+            var m = Instance;
+            if (m == null || string.IsNullOrEmpty(id)) return null;
+            return m.StartCoroutine(m.PlayAfter(id, seconds));
+        }
+
+        public static void CancelDelayed(Coroutine delayed)
+        {
+            if (Instance != null && delayed != null) Instance.StopCoroutine(delayed);
+        }
+
+        // 중간에 끊을 수 있는 긴 효과음 한 줄 (감식 일괄 연출: 서랍 3초). 새로 틀면 앞의 것은 멈춘다
+        public static void PlayHeld(string id)
         {
             var m = Instance;
             if (m == null || string.IsNullOrEmpty(id)) return;
-            m.StartCoroutine(m.PlayAfter(id, seconds));
+            m._lastSpecificFrame = Time.frameCount;
+            m._held.Stop();
+            var entry = m.Entry(id);
+            if (entry == null) return;
+            m._held.clip = entry.Clip;
+            m._held.volume = entry.Volume;
+            m._held.Play();
+        }
+
+        public static void StopHeld()
+        {
+            if (Instance != null) Instance._held.Stop();
         }
 
         IEnumerator PlayAfter(string id, float seconds)

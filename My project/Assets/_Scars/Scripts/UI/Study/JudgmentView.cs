@@ -37,6 +37,7 @@ namespace Scars.UI.Study
             foreach (var option in quiz.Options)
             {
                 string value = option;
+                // 견본 버튼은 확인음이 없다 (고르면 감식 완료음이 난다)
                 var button = Instantiate(optionTemplate, options);
                 button.name = "Option";
                 UIKit.LabelOf(button).text = value;

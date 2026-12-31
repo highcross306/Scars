@@ -110,6 +110,23 @@ namespace Scars.Hypothesis
             return new HypothesisResult { Kind = HypothesisKind.Contradiction, Incomplete = true };
         }
 
+        // 두 슬롯의 카드가 서로 맞는지: 정합 규칙 가운데 두 카드가 함께 들어 있는 것이 있으면 맞다 (연결선을 끊을 자리). 빈 칸이면 false
+        public bool Agree(IEnumerable<HypothesisRuleData> rules, HypothesisSlot a, HypothesisSlot b)
+        {
+            var first = Get(a);
+            var second = Get(b);
+            if (first == null || second == null || rules == null) return false;
+            foreach (var rule in rules)
+                if (rule != null && rule.Kind == HypothesisKind.Consistent && CardIdOf(rule, a) == first.Id && CardIdOf(rule, b) == second.Id)
+                    return true;
+            return false;
+        }
+
+        static string CardIdOf(HypothesisRuleData rule, HypothesisSlot slot)
+        {
+            return slot == HypothesisSlot.Actor ? rule.ActorCardId : slot == HypothesisSlot.Means ? rule.MeansCardId : rule.MotiveCardId;
+        }
+
         string Part(HypothesisSlot slot, string blank, string withBatchim, string withoutBatchim)
         {
             if (ReferenceEquals(_slots[(int)slot], null)) return blank + " " + withBatchim + "/" + withoutBatchim;

@@ -4181,7 +4181,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80213bb002154a7c9535c66bb5aeee7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  clickSoundId: sfx-ui-confirm
+  clickSoundId: 
 --- !u!114 &3542466109938852529
 MonoBehaviour:
   m_ObjectHideFlags: 0

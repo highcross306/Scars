@@ -15,7 +15,7 @@ MonoBehaviour:
   id: hcard-motive-frame
   slot: 2
   label: "\uB204\uBA85 \uC124\uACC4"
-  phrase: "\uB204\uBA85 \uC124\uACC4"
+  phrase: "\uC790\uC2E0\uC744 \uB3C5\uC0B4\uD558\uB824 \uD55C \uC870\uCE74\uB97C \uC0AC\uD615\uB300\uB85C \uBCF4\uB0B4\uB824\uB294 \uBAA9\uC801"
   unlock:
     requiredFlags: []
     requiredClueIds: []

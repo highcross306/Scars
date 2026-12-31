@@ -16,6 +16,12 @@ namespace Scars.Core
         Vector2 _scroll;
         bool _visible;
 
+        // 점검용이라 에디터와 개발 빌드(Development Build)에서만 쓴다
+        void Awake()
+        {
+            if (!Debug.isDebugBuild) Destroy(this);
+        }
+
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.F1)) _visible = !_visible;

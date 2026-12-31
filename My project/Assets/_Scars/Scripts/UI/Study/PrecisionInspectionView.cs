@@ -75,6 +75,22 @@ namespace Scars.UI.Study
             strokeTrack.Began += OnStepGrabbed;
             extra.onClick.AddListener(OnExtraAction);
             closeButton.onClick.AddListener(() => screen.Hide());
+            screen.Closed += OnClosed;
+        }
+
+        // 시간이 다 된 순간: 하던 조작과 연출을 끊고 닫는다 (같은 프레임에 끝난 조작으로 카드를 얻지 않도록)
+        public void CloseForTimeout()
+        {
+            StopBatch();
+            if (IsOpen) screen.Hide();
+        }
+
+        // 어떻게 닫히든 진행 중이던 일괄 연출과 그 소리를 끊는다 (진행은 남지 않는다)
+        void OnClosed()
+        {
+            if (_batch == null) return;
+            StopBatch();
+            AudioManager.StopHeld();
         }
 
         public bool IsOpen => screen != null && screen.IsOpen;
@@ -272,7 +288,7 @@ namespace Scars.UI.Study
         {
             _animating = true;
             ClearStepButtons();
-            AudioManager.Play(_target.BatchSoundId);
+            AudioManager.PlayHeld(_target.BatchSoundId);
             bool stroke = IsStrokeStep(step);
             if (stroke)
             {
@@ -296,6 +312,9 @@ namespace Scars.UI.Study
             }
             _animating = false;
             _batch = null;
+            // 마지막 프레임 사이에 닫혔거나 시간이 다 됐으면 결과를 남기지 않는다
+            var flow = Flow;
+            if (!IsOpen || flow == null || !flow.CanInvestigate) yield break;
             if (!_session.ClickStep(step)) { Refresh(); yield break; }
             status.text = stroke ? "줄이 지나간 홈의 각도와 맞아떨어진다." : "서랍이 끝까지 열렸다.";
             AfterAction();
@@ -385,8 +404,10 @@ namespace Scars.UI.Study
             var baseCard = db.Find<ClueCardData>(_target.GrantClueId);
 
             title.text = "정밀 감식  |  " + (baseCard != null ? baseCard.Title : !string.IsNullOrEmpty(_target.Title) ? _target.Title : _target.Id);
-            // 카드 그림 → 기본 카드 그림 → 대상의 그림 (기본 카드가 없는 책상 서랍은 처음부터 편지 임시 그림)
+            // 카드 그림 → 기본 카드 그림 → 대상의 그림 (기본 카드가 없는 책상 서랍은 닫힌 서랍)
+            // 서랍은 꺼내기만 남으면 안에 든 것이 드러났으므로 그때부터 얻을 카드의 그림
             var artCard = card != null && card.Image != null ? card : baseCard != null && baseCard.Image != null ? baseCard : null;
+            if (artCard == null && _session.OnlyLastStepLeft) artCard = db.Find<ClueCardData>(_target.UpgradeClueId);
             art.sprite = artCard != null ? artCard.Image : _target.Image;
             art.enabled = art.sprite != null;
             artTemporary.SetActive(art.enabled && (artCard != null ? artCard.ImageIsTemporary : _target.ImageIsTemporary));

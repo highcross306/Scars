@@ -339,6 +339,24 @@ namespace Scars.Tests
             Assert.IsFalse(result.Incomplete);
         }
 
+        // 모순 가설에서 끊어질 자리: 두 카드가 함께 든 정합 규칙이 없는 사이
+        [Test]
+        public void Agree_OnlyWhenAConsistentRuleHasBothCards()
+        {
+            var rules = new[]
+            {
+                Rule("a", "m", "other", HypothesisKind.Consistent, "k1"),
+                Rule("a", "m", "o", HypothesisKind.Contradiction, "k2"),
+            };
+            var board = FullBoard("고양이", "비밀 통로", "생선 독차지");
+
+            Assert.IsTrue(board.Agree(rules, HypothesisSlot.Actor, HypothesisSlot.Means));
+            Assert.IsFalse(board.Agree(rules, HypothesisSlot.Means, HypothesisSlot.Motive));
+            Assert.IsFalse(board.Agree(null, HypothesisSlot.Actor, HypothesisSlot.Means));
+            board.Remove(HypothesisSlot.Actor);
+            Assert.IsFalse(board.Agree(rules, HypothesisSlot.Actor, HypothesisSlot.Means));
+        }
+
         [Test]
         public void UnlockedCards_OnlyCardsWhoseConditionIsMet()
         {

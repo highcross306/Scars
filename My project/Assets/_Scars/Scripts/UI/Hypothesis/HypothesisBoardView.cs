@@ -3,6 +3,7 @@ using Scars.Controls;
 using Scars.Core;
 using Scars.Data;
 using Scars.Hypothesis;
+using Scars.UI.Kit;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine;
@@ -35,6 +36,11 @@ namespace Scars.UI
         HypothesisBoard _board;
         HypothesisResult _preview;
         bool _dirty;
+        Button _reopen;
+        // 클릭으로 고른 카드 (들어갈 슬롯이 반짝인다)
+        HypothesisCardData _selected;
+        // [행위자]–[수단], [수단]–[동기] 사이 (UI04 배치에서 만든다)
+        readonly HypothesisLinkView[] _links = new HypothesisLinkView[2];
 
         // 시간 초과 뒤 강제 가설 단계에서는 닫을 수 없다
         public bool CanClose => Flow == null || !Flow.IsForcedHypothesis;
@@ -50,6 +56,7 @@ namespace Scars.UI
             foreach (var s in slots) s.Bind(this, skin);
             if (submitButton != null) submitButton.onClick.AddListener(Submit);
             if (useUI04Layout) ApplyUI04Layout();
+            BuildReopenButton();
             if (root != null) root.SetActive(false);
         }
 
@@ -76,6 +83,7 @@ namespace Scars.UI
         {
             _board = null;
             if (phase.Kind == PhaseKind.Hypothesis) Flow.Screens.Push(this);
+            RefreshReopenButton();
         }
 
         public void Open()
@@ -84,17 +92,64 @@ namespace Scars.UI
             if (root != null) root.SetActive(true);
             if (useUI04Layout) RefreshEvidence();
             _dirty = true;
+            RefreshReopenButton();
         }
 
         public void Close()
         {
+            // 카드를 끄는 중에 닫히면 놓기 알림이 오지 않는다
+            Deselect();
             if (root != null) root.SetActive(false);
+            RefreshReopenButton();
         }
 
-        // 클릭: 카드마다 들어갈 슬롯이 정해져 있다
-        public void PlaceCard(HypothesisCardData card)
+        // 가설 단계에서 창을 닫으면 화면에 아무것도 남지 않아, 다시 여는 버튼을 보여 준다
+        void BuildReopenButton()
         {
-            if (card != null) PlaceCard(card, card.Slot);
+            var canvas = GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+            _reopen = UIKit.Button("ReopenBoard", canvas.rootCanvas.transform, "가설 보드 열기  (Tab)", () => Flow?.Screens.Push(this), 22);
+            UIKit.Anchor((RectTransform)_reopen.transform, 0.4f, 0.08f, 0.6f, 0.14f);
+            _reopen.gameObject.SetActive(false);
+        }
+
+        void RefreshReopenButton()
+        {
+            if (_reopen == null) return;
+            var flow = Flow;
+            bool closed = root != null && !root.activeSelf;
+            _reopen.gameObject.SetActive(closed && flow != null && flow.CurrentPhase != null && flow.CurrentPhase.Kind == PhaseKind.Hypothesis);
+        }
+
+        // 손패 카드 클릭: 고르고 들어갈 슬롯을 반짝인다. 고른 카드를 다시 클릭하면 취소
+        public void SelectCard(HypothesisCardData card)
+        {
+            bool again = _selected == card;
+            Deselect();
+            if (again || _board == null || card == null) return;
+            _selected = card;
+            HighlightFor(card);
+        }
+
+        // 고른 카드를 이 슬롯에 넣는다. 고른 카드가 없으면 false
+        public bool PlaceSelected(HypothesisSlot slot)
+        {
+            if (_selected == null) return false;
+            var card = _selected;
+            if (_board != null && _board.CanPlace(card, slot)) Deselect();   // 맞지 않는 슬롯이면 고른 채로 둔다
+            PlaceCard(card, slot);
+            return true;
+        }
+
+        void Deselect()
+        {
+            _selected = null;
+            foreach (var s in slots) s.SetHighlight(false);
+        }
+
+        void HighlightFor(HypothesisCardData card)
+        {
+            foreach (var s in slots) s.SetHighlight(_board != null && _board.CanPlace(card, s.Slot));
         }
 
         // 같은 슬롯에 있던 카드는 손패로 돌아간다
@@ -122,12 +177,13 @@ namespace Scars.UI
         // 잡은 카드가 들어갈 수 있는 슬롯만 하이라이트
         public void BeginDrag(HypothesisCardData card)
         {
-            foreach (var s in slots) s.SetHighlight(_board != null && _board.CanPlace(card, s.Slot));
+            Deselect();
+            HighlightFor(card);
         }
 
         public void EndDrag()
         {
-            foreach (var s in slots) s.SetHighlight(false);
+            Deselect();
             _dirty = true;
             // 슬롯에 놓지 못하고 손패로 돌아감 (놓았으면 같은 프레임의 연결음이 대신한다)
             Scars.Audio.AudioManager.PlayFallback(Scars.Audio.SoundIds.UiCancel);
@@ -147,28 +203,61 @@ namespace Scars.UI
             RedrawHand();
 
             var database = Flow.Database;
-            _preview = _board.Preview(database != null ? database.All<HypothesisRuleData>() : null, Flow.IsForcedHypothesis);
-            if (sentenceText != null) sentenceText.text = _board.BuildDraftSentence();
+            var rules = database != null ? database.All<HypothesisRuleData>() : null;
+            _preview = _board.Preview(rules, Flow.IsForcedHypothesis);
+            RedrawLinks(rules);
+            // 세 칸이 다 차면 제출될 문장이 따옴표 안에 굵게 나온다
+            bool done = _board.IsComplete && _preview != null;
+            if (sentenceText != null)
+            {
+                sentenceText.text = done ? "“" + _preview.Sentence + "”" : _board.BuildDraftSentence();
+                if (useUI04Layout) sentenceText.font = done ? ScarsArt.Bold : ScarsArt.Regular;
+            }
             if (warningText != null)
                 warningText.text = _preview != null && _preview.Kind == HypothesisKind.Contradiction ? _preview.Warning ?? "" : "";
             RedrawSubmit();
         }
 
-        // 조건을 만족한 카드 중 슬롯에 없는 것
+        // 세 칸이 다 차면: 정합 = 모두 황금 실선, 모순 = 서로 맞지 않는 두 슬롯 사이만 붉은 점선 + [?]
+        void RedrawLinks(IEnumerable<HypothesisRuleData> rules)
+        {
+            for (int i = 0; i < _links.Length; i++)
+            {
+                if (_links[i] == null) continue;
+                var link = HypothesisLinkView.Link.None;
+                if (_board.IsComplete && _preview != null)
+                {
+                    if (_preview.Kind == HypothesisKind.Consistent) link = HypothesisLinkView.Link.Consistent;
+                    else if (!_board.Agree(rules, (HypothesisSlot)i, (HypothesisSlot)(i + 1))) link = HypothesisLinkView.Link.Broken;
+                }
+                _links[i].Show(link);
+            }
+        }
+
+        // 조건을 만족한 카드 중 슬롯에 없는 것. 카드 오브젝트는 한 번 만들어 두고 켜고 끈다
         void RedrawHand()
         {
-            foreach (var card in _cards) if (card != null) Destroy(card.gameObject);
-            _cards.Clear();
             var database = Flow.Database;
             if (database == null || hand == null || cardPrefab == null) return;
+            foreach (var view in _cards) view.gameObject.SetActive(false);
+            int index = 0;
             foreach (var card in HypothesisBoard.UnlockedCards(database.All<HypothesisCardData>(), Flow.State))
             {
                 if (_board.Get(card.Slot) == card) continue;
-                var view = Instantiate(cardPrefab, hand);
-                view.Bind(card, this, skin, dragLayer != null ? dragLayer : transform);
-                if (useUI04Layout) StyleCard(view);
-                _cards.Add(view);
+                CardOf(card).ShowInHand(hand, index++);
             }
+            // 끌다 놓은 카드도 제자리로
+            LayoutRebuilder.MarkLayoutForRebuild((RectTransform)hand);
+        }
+
+        HypothesisCardView CardOf(HypothesisCardData card)
+        {
+            foreach (var made in _cards) if (made.Card == card) return made;
+            var view = Instantiate(cardPrefab, hand);
+            view.Bind(card, this, skin, dragLayer != null ? dragLayer : transform);
+            if (useUI04Layout) StyleCard(view);
+            _cards.Add(view);
+            return view;
         }
 
         // 정합 = 황금 [가설 확정], 모순 = 붉은 [밀어붙이기], 시간 초과 뒤 빈 칸 = [이대로 제출]. 제출할 수 없으면 숨긴다

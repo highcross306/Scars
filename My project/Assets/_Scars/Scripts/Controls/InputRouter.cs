@@ -60,12 +60,16 @@ namespace Scars.Controls
             if (Input.GetKeyDown(KeyCode.Escape)) TogglePauseMenu();
         }
 
-        public void ToggleCaseJournal() { _commands?.ToggleCaseJournal(); }
+        // 장소가 바뀌는 동안(어두워졌다 밝아질 때까지)에는 받지 않는다: 이때 연 화면은 씬과 함께 사라진다
+        // 엔딩 화면이 나온 뒤에도 받지 않는다 (가려진 뒤쪽에 화면이 열리고 소리가 난다)
+        InputCommands Commands => ScreenFader.IsFading || _binding.Flow == null || _binding.Flow.IsEnded ? null : _commands;
 
-        public void ToggleCharacterJournal() { _commands?.ToggleCharacterJournal(); }
+        public void ToggleCaseJournal() { Commands?.ToggleCaseJournal(); }
 
-        public void TogglePauseMenu() { _commands?.TogglePauseMenu(); }
+        public void ToggleCharacterJournal() { Commands?.ToggleCharacterJournal(); }
 
-        public void Back() { _commands?.Back(); }
+        public void TogglePauseMenu() { Commands?.TogglePauseMenu(); }
+
+        public void Back() { Commands?.Back(); }
     }
 }

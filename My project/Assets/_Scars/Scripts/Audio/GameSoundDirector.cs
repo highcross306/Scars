@@ -10,13 +10,13 @@ namespace Scars.Audio
     // 단계: PhaseData의 소리 칸 (BGM·환경음·들어올 때 소리·시작 대화 소리) / 시간 경고·시간초과 / 엔딩 / 수첩·인물 일지 창
     public class GameSoundDirector : MonoBehaviour
     {
-        // 시간초과 종료음(3초)의 잔향이 끝난 뒤 추론곡을 시작한다
+        // 시간초과 종료음(3초)의 잔향이 끝난 뒤 추론곡을 시작한다 (종료음이 난 순간부터 센다: 시간 초과 대사를 읽는 동안에도 흐른다)
         const float AfterTimeoutBgmDelay = 3f;
 
         GameFlow _flow;
         FlowBinding _binding;
         string _pendingDialogueSound;
-        bool _timedOutBeforePhase;
+        float _timedOutAt;
 
         void Awake() { _binding = new FlowBinding(Attach, Detach); }
 
@@ -72,13 +72,14 @@ namespace Scars.Audio
         void OnPhaseChanged(PhaseData phase)
         {
             if (phase == null) return;
-            bool afterTimeout = _timedOutBeforePhase;
-            _timedOutBeforePhase = false;
+            // 이번 판의 기록(플래그)으로 본다: 시간 초과 대사 중에 처음부터 다시 하면 새 판에는 남지 않는다
+            bool timedOut = _flow.State.HasFlag(GameFlow.TimeoutFlag);
+            bool afterTimeout = timedOut && phase.Kind == PhaseKind.Hypothesis;
             AudioManager.SetTick(false, false);
             AudioManager.SetAmbienceLayer(null);
             // 시간초과로 들어온 가설 단계: 종료음이 이미 났으므로 단계 소리는 생략, 추론곡은 잔향 뒤에
             if (!afterTimeout) AudioManager.Play(phase.EnterSoundId);
-            AudioManager.PlayBgm(phase.BgmId, afterTimeout ? AfterTimeoutBgmDelay : 0f);
+            AudioManager.PlayBgm(phase.BgmId, timedOut ? BgmDelay(Time.realtimeSinceStartup - _timedOutAt) : 0f);
             AudioManager.SetAmbience(phase.AmbienceId, phase.AmbienceVolume);
             AudioManager.RainAllowed = phase.RainAudible;
             _pendingDialogueSound = string.IsNullOrEmpty(phase.StartDialogueSoundId) ? null : phase.StartDialogueSoundId;
@@ -88,8 +89,11 @@ namespace Scars.Audio
         {
             AudioManager.SetTick(false, false);
             AudioManager.Play(SoundIds.StingTimeout);
-            _timedOutBeforePhase = true;
+            _timedOutAt = Time.realtimeSinceStartup;
         }
+
+        // 종료음이 난 뒤 지난 시간 → 추론곡까지 남은 시간
+        internal static float BgmDelay(float sinceTimeout) { return Mathf.Clamp(AfterTimeoutBgmDelay - sinceTimeout, 0f, AfterTimeoutBgmDelay); }
 
         void OnEndingReached(string endingId)
         {
@@ -118,9 +122,9 @@ namespace Scars.Audio
 
         bool OtherRecordWindowOpen(IScreen screen)
         {
-            var top = _flow.Screens;
-            foreach (var other in FindObjectsOfType<MonoBehaviour>())
-                if (other is IScreen s && s != screen && IsRecordWindow(s) && top.Contains(s)) return true;
+            var open = _flow.Screens.All;
+            for (int i = 0; i < open.Count; i++)
+                if (open[i] != screen && IsRecordWindow(open[i])) return true;
             return false;
         }
     }

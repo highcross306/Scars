@@ -11,8 +11,8 @@ namespace Scars.UI
         public Sprite SlotSprite { get => slotSprite; internal set => slotSprite = value; }
         [SerializeField] Color slotColor = new Color(0.25f, 0.25f, 0.25f);
         public Color SlotColor { get => slotColor; internal set => slotColor = value; }
-        [Tooltip("잡은 카드가 들어갈 수 있는 슬롯")]
-        [SerializeField] Color slotHighlightColor = new Color(0.45f, 0.65f, 0.9f);
+        [Tooltip("잡거나 고른 카드가 들어갈 수 있는 슬롯에서 반짝이는 테두리")]
+        [SerializeField] Color slotHighlightColor = Color.white;
         public Color SlotHighlightColor { get => slotHighlightColor; internal set => slotHighlightColor = value; }
 
         [Header("카드")]
@@ -34,7 +34,7 @@ namespace Scars.UI
         [Tooltip("모순 가설: 붉은")]
         [SerializeField] Color pushColor = new Color(0.7f, 0.15f, 0.15f);
         public Color PushColor { get => pushColor; internal set => pushColor = value; }
-        [SerializeField] string pushText = "밀어붙이기";
+        [SerializeField] string pushText = "이 억지 가설로 밀어붙이기 (위험)";
         public string PushText { get => pushText; internal set => pushText = value; }
         [Tooltip("시간 초과 뒤 빈 칸이 있는 채로 제출")]
         [SerializeField] string incompleteText = "이대로 제출";

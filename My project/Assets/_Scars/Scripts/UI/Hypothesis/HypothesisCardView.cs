@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Scars.UI
 {
-    // 손패의 카드 한 장 (프리팹). 클릭하면 제 슬롯에 들어가고, 끌어서 슬롯에 놓을 수도 있다
+    // 손패의 카드 한 장 (프리팹). 클릭하면 고른 카드가 되어 들어갈 슬롯이 반짝이고(그 슬롯을 클릭하면 들어간다), 끌어서 슬롯에 놓을 수도 있다
     [RequireComponent(typeof(CanvasGroup))]
     public class HypothesisCardView : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
@@ -33,9 +33,18 @@ namespace Scars.UI
             }
         }
 
+        // 손패의 index번째 자리로 (끌던 중이었으면 제자리로 돌리고 다시 클릭을 받는다)
+        public void ShowInHand(Transform hand, int index)
+        {
+            GetComponent<CanvasGroup>().blocksRaycasts = true;
+            if (transform.parent != hand) transform.SetParent(hand, false);
+            transform.SetSiblingIndex(index);
+            gameObject.SetActive(true);
+        }
+
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData.button == PointerEventData.InputButton.Left) _board.PlaceCard(Card);
+            if (eventData.button == PointerEventData.InputButton.Left) _board.SelectCard(Card);
         }
 
         public void OnBeginDrag(PointerEventData eventData)

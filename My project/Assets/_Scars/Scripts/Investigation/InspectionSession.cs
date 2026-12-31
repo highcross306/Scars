@@ -75,6 +75,9 @@ namespace Scars.Investigation
 
         public bool StepsDone => IsReady && _step >= StepCount;
 
+        // 조작이 여럿인 대상에서 마지막 하나(꺼내기 등)만 남았다
+        public bool OnlyLastStepLeft => CanDeepInspect() && StepCount > 1 && _step == StepCount - 1;
+
         // 다음 순서의 대상이면 true. 다른 대상이면 진행은 그대로
         public bool ClickStep(string stepId)
         {

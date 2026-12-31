@@ -396,6 +396,30 @@ namespace Scars.Tests
             Assert.IsNull(target.StepSoundId(5));
         }
 
+        [Test]
+        public void OnlyLastStepLeft_TrueJustBeforeTakingOut()
+        {
+            var s = Start(MakeTarget(grant: "", steps: new[] { "open", "switch", "take" }), new GameState());
+            Assert.IsFalse(s.OnlyLastStepLeft);
+            s.ClickStep("open");
+            Assert.IsFalse(s.OnlyLastStepLeft);
+            s.ClickStep("switch");
+            Assert.IsTrue(s.OnlyLastStepLeft);
+            s.ClickStep("take");
+            Assert.IsFalse(s.OnlyLastStepLeft);
+        }
+
+        // 책상 서랍은 열기 전에 편지 그림을 보여 주지 않는다
+        [Test]
+        public void DrawerImage_IsNotTheLetter()
+        {
+            const string dir = "Assets/_Scars/Data/Study/";
+            var drawer = UnityEditor.AssetDatabase.LoadAssetAtPath<InspectableData>(dir + "inspect-letter.asset");
+            var letter = UnityEditor.AssetDatabase.LoadAssetAtPath<ClueCardData>(dir + "clue-letter-roy.asset");
+            Assert.IsNotNull(drawer.Image);
+            Assert.AreNotSame(letter.Image, drawer.Image);
+        }
+
         // 카드를 주지 않는 관찰 전용 대상 (벽난로)
         [Test]
         public void ObservationOnly_NoCardNoUpgrade()

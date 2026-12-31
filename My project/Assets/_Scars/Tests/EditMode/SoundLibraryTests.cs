@@ -87,6 +87,16 @@ namespace Scars.Tests
                     AssertKnown(library, node.SoundId, dialogue.name + "/" + node.Id);
         }
 
+        // 판별 선택지의 확인음은 늦게 불려 감식 완료음을 덮는다. 견본 버튼에는 확인음을 넣지 않는다
+        [Test]
+        public void JudgmentOption_HasNoClickSound()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Scars/Prefabs/UI/PrecisionInspection.prefab");
+            var option = System.Array.Find(prefab.GetComponentsInChildren<UiButtonSound>(true), b => b.name == "Option");
+            Assert.IsNotNull(option);
+            Assert.IsTrue(string.IsNullOrEmpty(option.ClickSoundId));
+        }
+
         static IEnumerable<T> LoadAll<T>() where T : Object
         {
             foreach (var guid in AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { "Assets/_Scars/Data" }))

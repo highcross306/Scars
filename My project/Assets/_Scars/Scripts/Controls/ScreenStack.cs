@@ -32,6 +32,9 @@ namespace Scars.Controls
 
         public int Count => _screens.Count;
 
+        // 열린 화면들 (아래부터)
+        public IReadOnlyList<IScreen> All => _screens;
+
         public bool IsEmpty => _screens.Count == 0;
 
         public bool Contains(IScreen screen) { return screen != null && _screens.Contains(screen); }
@@ -84,12 +87,34 @@ namespace Scars.Controls
             while (_screens.Count > 0) Remove(Top);
         }
 
+        // 씬이 바뀌며 사라진 화면을 목록에서 뺀다. 남아 있으면 '열린 화면 없음'이 되지 않아 조사가 막힌다 (GameManager가 씬을 부른 뒤 부른다)
+        public void RemoveDestroyed()
+        {
+            for (int i = _screens.Count - 1; i >= 0; i--)
+                if (IsDestroyed(_screens[i])) Remove(_screens[i]);
+        }
+
+        // 우클릭으로 모두 닫을 수 있는 상태인지 (답을 골라야 하는 판별 팝업 등이 열려 있으면 false)
+        public bool CanCloseAll
+        {
+            get
+            {
+                foreach (var screen in _screens)
+                    if (!screen.CanClose) return false;
+                return true;
+            }
+        }
+
+        static bool IsDestroyed(IScreen screen) { return screen is UnityEngine.Object o && o == null; }
+
         void Remove(IScreen screen)
         {
             _screens.Remove(screen);
             // 같은 이유로 열린 화면이 남아 있으면 계속 멈춘다
             var reason = ReasonOf(screen);
             if (reason != null && !HasReason(reason)) _timer?.Resume(reason);
+            // 이미 사라진 화면은 닫을 것이 없다 (건드리면 예외가 나서 단계 진행이 멈춘다)
+            if (IsDestroyed(screen)) return;
             screen.Close();
             Closed?.Invoke(screen);
         }

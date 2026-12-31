@@ -25,8 +25,63 @@ namespace Scars.Tests
         public void Close() { CloseCount++; }
     }
 
+    // 씬과 함께 사라지는 화면
+    public class FakeSceneScreen : UnityEngine.MonoBehaviour, IScreen
+    {
+        public bool CanClose => true;
+        public string PauseReason => "journal";
+        public void Open() { gameObject.SetActive(true); }
+        public void Close() { gameObject.SetActive(false); }
+    }
+
     public class ScreenStackTests
     {
+        static FakeSceneScreen PushThenDestroy(ScreenStack stack)
+        {
+            var screen = new UnityEngine.GameObject("screen").AddComponent<FakeSceneScreen>();
+            stack.Push(screen);
+            UnityEngine.Object.DestroyImmediate(screen.gameObject);
+            return screen;
+        }
+
+        [Test]
+        public void Clear_DestroyedScreen_DoesNotThrow()
+        {
+            var stack = new ScreenStack();
+            PushThenDestroy(stack);
+            Assert.DoesNotThrow(() => stack.Clear());
+            Assert.IsTrue(stack.IsEmpty);
+        }
+
+        [Test]
+        public void RemoveDestroyed_RemovesOnlyDestroyed_AndResumesTimer()
+        {
+            var timer = new InvestigationTimer(60f);
+            timer.Start();
+            var stack = new ScreenStack { Timer = timer };
+            var alive = new FakeScreen("alive");
+            stack.Push(alive);
+            PushThenDestroy(stack);
+            Assert.IsTrue(timer.IsPaused);
+
+            stack.RemoveDestroyed();
+
+            Assert.AreSame(alive, stack.Top);
+            Assert.AreEqual(1, stack.Count);
+            Assert.IsTrue(alive.IsOpen);
+            Assert.IsFalse(timer.IsPaused);
+        }
+
+        [Test]
+        public void CanCloseAll_FalseWhileAnyScreenMustStay()
+        {
+            var stack = new ScreenStack();
+            Assert.IsTrue(stack.CanCloseAll);
+            stack.Push(new FakeScreen("judgment") { CanClose = false });
+            stack.Push(new FakeScreen("journal"));
+            Assert.IsFalse(stack.CanCloseAll);
+        }
+
         [Test]
         public void New_Empty()
         {

@@ -227,7 +227,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5780613814402142635}
   - {fileID: 385309393643004736}
   - {fileID: 4255444179237533909}
   m_Father: {fileID: 6835503554067020941}
@@ -2288,7 +2287,7 @@ GameObject:
   - component: {fileID: 2787092037300946289}
   - component: {fileID: 7018732354590782701}
   m_Layer: 5
-  m_Name: WarningEdge
+  m_Name: WatchEdge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2306,12 +2305,12 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5242288363887038153}
+  m_Father: {fileID: 2740800022550126434}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 28, y: 28}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2787092037300946289
 CanvasRenderer:
@@ -4121,6 +4120,7 @@ RectTransform:
   - {fileID: 7266855135468340958}
   - {fileID: 3239670249267345790}
   - {fileID: 3201315289186850516}
+  - {fileID: 5780613814402142635}
   m_Father: {fileID: 1139633856391676014}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

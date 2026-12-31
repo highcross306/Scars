@@ -15,7 +15,7 @@ MonoBehaviour:
   id: hcard-means-internal
   slot: 1
   label: "\uB0B4\uBD80 \uC870\uC791"
-  phrase: "\uB0B4\uBD80 \uC870\uC791"
+  phrase: "\uBC29 \uC548\uCABD\uC5D0\uC11C \uC790\uD574\uB97C \uAC10\uC218\uD558\uBA70 \uAC78\uC1E0\uB97C \uB2EB\uB294 \uBC29\uC2DD"
   unlock:
     requiredFlags: []
     requiredClueIds: []

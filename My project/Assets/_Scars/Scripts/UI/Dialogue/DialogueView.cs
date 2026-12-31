@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Scars.Controls;
 using Scars.Core;
 using Scars.Data;
 using Scars.Dialogue;
@@ -60,6 +61,9 @@ namespace Scars.UI
         static GameFlow Flow => GameSession.Flow;
 
         FlowBinding _binding;
+        EvidenceScreen _evidenceScreen;
+        bool _presented;
+        Coroutine _verdictSound;
 
         void Awake()
         {
@@ -108,7 +112,19 @@ namespace Scars.UI
         void OnDestroy()
         {
             ScreenFader.ReadyChecks.Remove(_readyCheck);
+            CloseEvidence();
             _binding?.Disable();
+        }
+
+        // 증거 제시 창도 다른 팝업처럼 ScreenStack에 쌓는다: 우클릭으로 닫히고, 위에 연 메뉴가 먼저 닫힌다
+        sealed class EvidenceScreen : IScreen
+        {
+            readonly DialogueView _view;
+            public EvidenceScreen(DialogueView view) { _view = view; }
+            public bool CanClose => true;
+            public string PauseReason => null;   // 대화 중이라 조사 시간은 이미 멈춰 있다
+            public void Open() { _view.evidencePanel.SetActive(true); }
+            public void Close() { _view.OnEvidenceClosed(); }
         }
 
         // 이 알림은 첫 대사에 들어가기 전에 온다 → 그리기는 프레임 끝에
@@ -132,8 +148,12 @@ namespace Scars.UI
                 return;
             }
             if (evidencePanel != null && evidencePanel.activeSelf) return;
+            if (!AcceptsKeys(Flow)) return;
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) Advance();
         }
+
+        // 메뉴·수첩 등이 위에 열려 있으면 Space·Enter로 뒤의 대사를 넘기지 않는다
+        internal static bool AcceptsKeys(GameFlow flow) { return flow != null && flow.Screens.IsEmpty; }
 
         void LateUpdate()
         {
@@ -170,11 +190,14 @@ namespace Scars.UI
                 // 마지막 대사를 한 프레임 더 둔다 (바로 닫으면 어두워지기 전에 대사 상자가 사라진다)
                 if (_runner != null && Flow != null && Flow.Dialogue == _runner)
                 {
-                    _dirty = true;
+                    // 엔딩이면 더 정리되지 않는다: 마지막 모습 그대로 두고 매 프레임 다시 확인하지 않는다 (새 게임의 대화가 시작되면 다시 그린다)
+                    _dirty = !Flow.IsEnded;
                     return;
                 }
                 _runner = null;
                 _shownNode = null;
+                // 마지막 줄을 넘긴 표시가 남으면 다음 대화 첫 줄에서 넘김음이 나 감식 완료음을 막는다
+                _advanced = false;
                 if (root != null) root.SetActive(false);
                 return;
             }
@@ -248,7 +271,8 @@ namespace Scars.UI
         void OpenEvidence()
         {
             if (evidencePanel == null) return;
-            evidencePanel.SetActive(true);
+            if (_evidenceScreen == null) _evidenceScreen = new EvidenceScreen(this);
+            if (!Flow.Screens.Push(_evidenceScreen)) return;
             Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiWindowOpen);
             _selected.Clear();
             foreach (var b in _evidence.Values) if (b != null) Destroy(b.gameObject);
@@ -281,32 +305,39 @@ namespace Scars.UI
         void Present()
         {
             if (_runner == null) return;
-            // 증거를 내미는 소리, 0.5초 뒤 맞음·틀림
+            // 증거를 내미는 소리, 0.5초 뒤 맞음·틀림. 그 사이 다시 내면 앞의 판정음은 취소하고 마지막 것만 낸다
+            Scars.Audio.AudioManager.CancelDelayed(_verdictSound);
             Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.EvidencePresent);
             if (_runner.Present(_selected))
             {
-                Scars.Audio.AudioManager.PlayDelayed(Scars.Audio.SoundIds.QuizCorrect, 0.5f);
+                _verdictSound = Scars.Audio.AudioManager.PlayDelayed(Scars.Audio.SoundIds.QuizCorrect, 0.5f);
+                _presented = true;
                 CloseEvidence();
+                _presented = false;
                 _dirty = true;
             }
             else
             {
-                Scars.Audio.AudioManager.PlayDelayed(Scars.Audio.SoundIds.QuizWrong, 0.5f);
+                _verdictSound = Scars.Audio.AudioManager.PlayDelayed(Scars.Audio.SoundIds.QuizWrong, 0.5f);
                 if (evidenceMessage != null) evidenceMessage.text = skin.NoReactionText;
             }
         }
 
-        // [취소]: 제시하지 않고 닫기
-        void CancelEvidence()
-        {
-            Scars.Audio.AudioManager.Play(Scars.Audio.SoundIds.UiCancel);
-            CloseEvidence();
-        }
+        // [취소]: 제시하지 않고 닫기 (우클릭도 같다)
+        void CancelEvidence() { CloseEvidence(); }
 
         void CloseEvidence()
         {
+            var screens = GameSession.Screens;
+            if (screens != null && screens.Contains(_evidenceScreen)) screens.Close(_evidenceScreen);
+            else if (evidencePanel != null) evidencePanel.SetActive(false);
+        }
+
+        void OnEvidenceClosed()
+        {
             if (evidencePanel != null) evidencePanel.SetActive(false);
             _selected.Clear();
+            if (!_presented) Scars.Audio.AudioManager.PlayFallback(Scars.Audio.SoundIds.UiCancel);
         }
     }
 }

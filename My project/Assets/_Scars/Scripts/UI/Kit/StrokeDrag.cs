@@ -20,11 +20,12 @@ namespace Scars.UI.Kit
 
         public void OnEndDrag(UnityEngine.EventSystems.PointerEventData eventData) { Released?.Invoke(Delta(eventData)); }
 
-        // 화면 크기와 상관없이 1920 기준 픽셀로
+        // 화면 픽셀 → 이 Canvas의 배치 단위(1920×1080 기준). 16:9가 아닌 화면에서도 그려지는 줄이 커서와 맞는다
         float Delta(UnityEngine.EventSystems.PointerEventData eventData)
         {
-            float scale = UnityEngine.Screen.width > 0 ? 1920f / UnityEngine.Screen.width : 1f;
-            return (eventData.position.x - _start.x) * scale;
+            var canvas = GetComponentInParent<UnityEngine.Canvas>();
+            float scale = canvas != null ? canvas.rootCanvas.scaleFactor : 1f;
+            return (eventData.position.x - _start.x) / (scale > 0f ? scale : 1f);
         }
     }
 }

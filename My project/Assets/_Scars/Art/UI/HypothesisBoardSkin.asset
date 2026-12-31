@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   slotSprite: {fileID: 21300000, guid: ccaeb17a16044e60a80649c64ed3148d, type: 3}
   slotColor: {r: 0.78, g: 0.72, b: 0.62, a: 1}
-  slotHighlightColor: {r: 1, g: 0.86, b: 0.55, a: 1}
+  slotHighlightColor: {r: 1, g: 1, b: 1, a: 1}
   cardSprite: {fileID: 21300000, guid: ccaeb17a16044e60a80649c64ed3148d, type: 3}
   cardColor: {r: 1, g: 1, b: 1, a: 1}
   confirmSprite: {fileID: 21300000, guid: 8e139db94fc34b3099895edea8353622, type: 3}
@@ -22,5 +22,5 @@ MonoBehaviour:
   confirmText: "\uAC00\uC124 \uD655\uC815"
   pushSprite: {fileID: 21300000, guid: 6740bbcc0ede4ababec082ee126ce162, type: 3}
   pushColor: {r: 1, g: 1, b: 1, a: 1}
-  pushText: "\uBC00\uC5B4\uBD99\uC774\uAE30"
+  pushText: "\uC774 \uC5B5\uC9C0 \uAC00\uC124\uB85C \uBC00\uC5B4\uBD99\uC774\uAE30 (\uC704\uD5D8)"
   incompleteText: "\uC774\uB300\uB85C \uC81C\uCD9C"

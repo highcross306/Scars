@@ -83,20 +83,23 @@ namespace Scars.UI.Study
             }
         }
 
-        // 사건 수첩(미해결 질문)에서 정밀 감식으로 바로 갈 수 있는 때: 조사 단계 · 시간 남음 · 대화 없음
+        // 사건 수첩(미해결 질문)에서 정밀 감식으로 바로 갈 수 있는 때: 조사 단계 · 시간 남음 · 대화 없음 · 판별 중 아님
         public static bool CanInspectFromJournal
         {
             get
             {
                 var flow = Flow;
-                return flow != null && flow.CanInvestigate && flow.Dialogue == null;
+                return flow != null && flow.CanInvestigate && flow.Dialogue == null && flow.Screens.CanCloseAll;
             }
         }
 
-        // 사건 수첩에서: 수첩을 닫은 뒤 그 대상의 정밀 감식 화면을 연다
+        // 사건 수첩에서: 수첩을 닫은 뒤 그 대상의 정밀 감식 화면을 연다. 수첩 아래에 열려 있던 관찰 카드 등은 닫는다
         public void OpenInspection(InspectableData target)
         {
-            if (target == null || !CanInteract) return;
+            if (target == null || !CanInspectFromJournal) return;
+            // 그 대상을 이미 감식하던 중이면 하던 화면으로 돌아간다 (진행이 처음으로 돌아가지 않도록)
+            if (inspection.Target == target) return;
+            Flow.Screens.Clear();
             inspection.Open(target);
         }
 
@@ -121,14 +124,14 @@ namespace Scars.UI.Study
         void Attach(GameFlow flow)
         {
             flow.PhaseChanged += OnPhaseChanged;
-            flow.TimedOut += RefreshVisibility;
+            flow.TimedOut += OnTimedOut;
             OnPhaseChanged(flow.CurrentPhase);
         }
 
         void Detach(GameFlow flow)
         {
             flow.PhaseChanged -= OnPhaseChanged;
-            flow.TimedOut -= RefreshVisibility;
+            flow.TimedOut -= OnTimedOut;
             BindClues(null);
             RefreshVisibility();
         }
@@ -157,6 +160,14 @@ namespace Scars.UI.Study
                 _clues.Upgraded += OnClueUpgraded;
                 _clues.Removed += OnClueChanged;
             }
+        }
+
+        // 나가기 확인 창은 시간이 흐르는 화면이라 열린 채 시간이 다 될 수 있다: 닫아야 시간 초과 대사를 Space로 넘길 수 있다
+        void OnTimedOut()
+        {
+            exitConfirm.Hide();
+            inspection.CloseForTimeout();
+            RefreshVisibility();
         }
 
         void OnClueChanged(string clueId) { if (_investigating) RefreshCount(); }
@@ -256,7 +267,7 @@ namespace Scars.UI.Study
             bool hasTitle = !string.IsNullOrEmpty(inspectable.Title);
             obTitle.text = card != null ? card.Title : hasTitle ? inspectable.Title : inspectable.Id;
             obBody.text = card != null ? card.Description : inspectable.Observation ?? "";
-            // 카드 그림이 없으면 대상의 그림 (예: 책상 서랍 → 편지 임시 그림)
+            // 카드 그림이 없으면 대상의 그림 (예: 책상 서랍 → 닫힌 서랍)
             bool cardArt = card != null && card.Image != null;
             obImage.sprite = cardArt ? card.Image : inspectable.Image;
             obImage.enabled = obImage.sprite != null;

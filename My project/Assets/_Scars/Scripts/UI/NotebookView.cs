@@ -41,6 +41,12 @@ namespace Scars.UI
         InspectableData _deepTarget;
         readonly InspectionSession _session = new InspectionSession();
         string _selected;
+        // 색인 줄은 만들어 둔 것을 다시 쓴다 (누르면 할 일은 _rowActions의 같은 번호)
+        readonly List<Button> _rows = new List<Button>();
+        readonly List<System.Action> _rowActions = new List<System.Action>();
+        int _rowCount;
+        TMP_Text _toolsTitle;
+        StudyExploreView _explore;
 
         static GameFlow Flow => GameSession.Flow;
 
@@ -68,7 +74,9 @@ namespace Scars.UI
 
         void Refresh()
         {
-            UIKit.DestroyChildren(index);
+            // 같은 씬에 있으므로 한 번 찾으면 된다 (서재가 아니면 없다)
+            if (_explore == null) _explore = FindObjectOfType<StudyExploreView>();
+            _rowCount = 0;
             var flow = Flow;
             var db = flow != null ? flow.Database : null;
             var clues = new List<ClueCardData>();
@@ -100,9 +108,17 @@ namespace Scars.UI
 
             if (items.Count > 0)
             {
-                Instantiate(indexHeadingTemplate, index).name = "ToolsTitle";
+                if (_toolsTitle == null)
+                {
+                    _toolsTitle = Instantiate(indexHeadingTemplate, index);
+                    _toolsTitle.name = "ToolsTitle";
+                }
+                _toolsTitle.transform.SetAsLastSibling();
                 foreach (var item in items) IndexButton(item.Title, () => Select(item.Id, clues, item));
             }
+
+            if (_toolsTitle != null) _toolsTitle.gameObject.SetActive(items.Count > 0);
+            for (int i = _rowCount; i < _rows.Count; i++) _rows[i].gameObject.SetActive(false);
 
             if (!string.IsNullOrEmpty(_selected) && flow != null && flow.State.Clues.Has(_selected))
                 Select(_selected, clues);
@@ -113,21 +129,32 @@ namespace Scars.UI
 
         Button IndexButton(string label, System.Action onClick)
         {
-            var button = Instantiate(indexEntryTemplate, index);
-            button.name = "Entry";
-            UIKit.LabelOf(button).text = label;
-            if (onClick != null) button.onClick.AddListener(() => onClick());
+            int row = _rowCount++;
+            if (row == _rows.Count)
+            {
+                var made = Instantiate(indexEntryTemplate, index);
+                made.name = "Entry";
+                made.onClick.AddListener(() => _rowActions[row]?.Invoke());
+                _rows.Add(made);
+                _rowActions.Add(null);
+            }
+            _rowActions[row] = onClick;
+            var button = _rows[row];
+            button.interactable = true;
+            var text = UIKit.LabelOf(button);
+            text.text = label;
+            text.color = UIKit.LabelOf(indexEntryTemplate).color;
+            button.transform.SetAsLastSibling();
+            button.gameObject.SetActive(true);
             return button;
         }
 
         // 이 장소(서재)에서 아직 못 찾은 조사 대상 수. 다른 장소에서는 0
-        static int MissingHere(GameFlow flow)
+        int MissingHere(GameFlow flow)
         {
-            if (flow == null) return 0;
-            var explore = FindObjectOfType<StudyExploreView>();
-            if (explore == null) return 0;
+            if (flow == null || _explore == null) return 0;
             int missing = 0;
-            foreach (var inspectable in explore.Inspectables)
+            foreach (var inspectable in _explore.Inspectables)
             {
                 if (string.IsNullOrEmpty(inspectable.GrantClueId)) continue;
                 if (!flow.State.Clues.Has(inspectable.GrantClueId) && inspectable.HeldUpgradeClueId(flow.State.Clues) == null) missing++;
@@ -183,7 +210,7 @@ namespace Scars.UI
                 else
                 {
                     findings.text = "아직 정밀 감식 전.";
-                    bool canGo = _session.CanDeepInspect() && Explore != null && StudyExploreView.CanInspectFromJournal;
+                    bool canGo = _session.CanDeepInspect() && _explore != null && StudyExploreView.CanInspectFromJournal;
                     if (canGo) _deepTarget = source;
                     questions.text = "겉으로 보이는 것이 전부일까? 더 살펴볼 여지가 있다."
                         + (canGo ? "\n<b>▶ 눌러서 정밀 감식하기</b>" : "");
@@ -205,16 +232,13 @@ namespace Scars.UI
             }
         }
 
-        static StudyExploreView Explore => FindObjectOfType<StudyExploreView>();
-
         // 미해결 질문 클릭: 수첩을 닫고 그 단서의 정밀 감식 화면을 연다
         void StartDeepInspection()
         {
             var target = _deepTarget;
-            var explore = Explore;
-            if (target == null || explore == null || !StudyExploreView.CanInspectFromJournal) return;
+            if (target == null || _explore == null || !StudyExploreView.CanInspectFromJournal) return;
             CloseSelf();
-            explore.OpenInspection(target);
+            _explore.OpenInspection(target);
         }
 
         // 이 카드를 주는 조사 대상 (기본 카드든 업그레이드 카드든)
