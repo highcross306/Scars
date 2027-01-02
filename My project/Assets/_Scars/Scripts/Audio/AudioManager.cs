@@ -22,20 +22,26 @@ namespace Scars.Audio
         const float LayerFade = 1f;
         const float RainVolume = 0.8f;
 
-        // 소리 끄기 (ESC 메뉴). 모든 소리를 AudioListener로 한 번에 끄고, 다음 실행에도 기억한다
+        // 소리 끄기 (ESC 메뉴). 모든 소리를 AudioListener로 한 번에 끈다
+        // '처음부터 다시'에서는 그대로 두고, 게임을 껐다 켜면(웹은 '게임 종료' 뒤 시작 화면) 기본값(켜짐)으로 돌아간다
         public static bool Muted
         {
-            get => PlayerPrefs.GetInt(MutedKey, 0) == 1;
+            get => _muted;
             set
             {
-                PlayerPrefs.SetInt(MutedKey, value ? 1 : 0);
-                PlayerPrefs.Save();
+                _muted = value;
                 AudioListener.volume = value ? 0f : 1f;
             }
         }
 
+        static bool _muted;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void ApplySavedMute() { AudioListener.volume = Muted ? 0f : 1f; }
+        static void ResetMute()
+        {
+            PlayerPrefs.DeleteKey(MutedKey);   // 예전 버전이 남긴 값
+            Muted = false;
+        }
 
         Channel _bgmA, _bgmB, _ambA, _ambB, _layer, _rain, _tick;
         AudioSource _sfxPitched;
@@ -48,7 +54,7 @@ namespace Scars.Audio
         string _fallbackId;
         int _fallbackFrame = -1;
         int _bgmRequest;
-        bool _rainOn;
+        bool _rainOn = true;   // 처음부터 켜짐. 끈 것은 '처음부터 다시'에서도 유지한다
         bool _rainAllowed;
 
         void Awake()

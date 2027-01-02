@@ -1301,12 +1301,11 @@ MonoBehaviour:
     centerY: 40
     width: 14
     height: 20
-  door:
-    inspectable: {fileID: 0}
-    centerX: 7.5
-    centerY: 67.5
-    width: 12
-    height: 17
+  doorOutline:
+  - {x: 2, y: 0}
+  - {x: 15.7, y: 0}
+  - {x: 15.7, y: 78}
+  - {x: 4.5, y: 86.5}
   stage: {fileID: 2146173491939258907}
   hud: {fileID: 5120748802471791994}
   location: {fileID: 2872120383422910504}
@@ -1326,13 +1325,6 @@ MonoBehaviour:
   leaveButton: {fileID: 8236155236228434420}
   stayButton: {fileID: 5967057031786292118}
   inspection: {fileID: 9220050257882358776}
-  upperDoor:
-    inspectable: {fileID: 0}
-    centerX: 7.5
-    centerY: 36.5
-    width: 12
-    height: 9
-
 --- !u!1 &1072180000559030843
 GameObject:
   m_ObjectHideFlags: 0
