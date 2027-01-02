@@ -1,7 +1,6 @@
 using System;
 using Scars.Data;
 using Scars.UI.Kit;
-using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine;
@@ -38,7 +37,7 @@ namespace Scars.UI.Study
 
     // 조사 대상 하나. 호버 영역은 두 가지:
     // · 원(circular, 단서): 마우스가 원 가까이 와야 초점 고리가 보이고, 고리 원 안을 정확히 눌러야 조사한다 (밖을 누르면 아래로 지나간다)
-    // · 사각형(서재 문): 영역 전체가 호버·클릭, 호버하면 안내 글자
+    // · 문(서재 나가기): 문 그림 모양 안에서만 호버·클릭. 고리 없이 안내 글자가 커서를 따라다니고, 문을 벗어나면 사라진다
     // Space를 누르는 동안에는 모든 단서의 고리가 보인다. 발견하기 전에는 이름이 보이지 않는다
     public class StudySpot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, ICanvasRaycastFilter
     {
@@ -48,11 +47,13 @@ namespace Scars.UI.Study
         GameObject _ring;
         RectTransform _ringRect;
         GameObject _tooltip;
-        TMP_Text _tooltipText;
+        RectTransform _tooltipRect;
         bool _hovering;
         bool _near;
         bool _hint;
         bool _circular;
+        Vector2[] _outline;
+        Func<Vector2, bool> _excluded;
 
         public InspectableData Inspectable { get; private set; }
         public event Action<StudySpot> Clicked;
@@ -66,51 +67,45 @@ namespace Scars.UI.Study
         // 원 모양 조사 대상 (단서): 안내 글자 없이 고리만
         public static StudySpot CreateCircle(Transform parent, string name, Action<RectTransform> place)
         {
-            var spot = Create(parent, name, place, null);
+            var spot = CreateArea(parent, name, place);
             spot._circular = true;
-            spot.Refresh();
-            return spot;
-        }
-
-        public static StudySpot Create(Transform parent, string name, Action<RectTransform> place, string tooltip)
-        {
-            var area = UIKit.Image(name, parent, (Sprite)null, new Color(1f, 1f, 1f, 0.003f), true);
-            place(area.rectTransform);
-            var spot = area.gameObject.AddComponent<StudySpot>();
-
-            var ring = UIKit.Image("FocusRing", area.transform, ScarsArt.FocusRing, Color.white);
+            var ring = UIKit.Image("FocusRing", spot.transform, ScarsArt.FocusRing, Color.white);
             ring.type = Image.Type.Simple;
             ring.preserveAspect = true;
             UIKit.Anchor(ring, 0.3f, 0.3f, 0.7f, 0.7f);
             spot._ring = ring.gameObject;
             spot._ringRect = ring.rectTransform;
-            if (tooltip == null)
-            {
-                spot.Refresh();
-                return spot;
-            }
-
-            var tip = UIKit.Image("Tooltip", area.transform, ScarsArt.ButtonNormal, Color.white);
-            var tipRect = tip.rectTransform;
-            // 안내 글은 영역 오른쪽에 (문 위·아래는 열쇠구멍 실·약병 조사 지점이라 가리지 않게)
-            tipRect.anchorMin = tipRect.anchorMax = new Vector2(0.5f, 0.5f);
-            tipRect.pivot = new Vector2(0.5f, 0.5f);
-            tipRect.sizeDelta = new Vector2(220f, 52f);
-            tipRect.anchoredPosition = new Vector2(0f, -48f);
-            spot._tooltipText = UIKit.Text("Label", tip.transform, tooltip, 20, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
-            UIKit.Stretch(spot._tooltipText.rectTransform, 8f, 2f);
-            spot._tooltip = tip.gameObject;
-
             spot.Refresh();
             return spot;
         }
 
-        public void Bind(InspectableData inspectable) { Inspectable = inspectable; }
-
-        public void SetTooltip(string text)
+        // 서재 문: outline은 그림 기준 %(y는 위에서부터)의 꼭짓점. excluded가 참인 자리(단서 근처)는 문으로 치지 않는다
+        public static StudySpot CreateDoor(Transform parent, string name, Vector2[] outline, string tooltip, Func<Vector2, bool> excluded)
         {
-            if (_tooltipText != null) _tooltipText.text = text;
+            var spot = CreateArea(parent, name, rt => UIKit.Stretch(rt));
+            spot._outline = outline;
+            spot._excluded = excluded;
+
+            var tip = UIKit.Image("Tooltip", spot.transform, ScarsArt.ButtonNormal, Color.white);
+            spot._tooltipRect = tip.rectTransform;
+            spot._tooltipRect.anchorMin = spot._tooltipRect.anchorMax = new Vector2(0.5f, 0.5f);
+            spot._tooltipRect.pivot = new Vector2(0f, 1f);
+            spot._tooltipRect.sizeDelta = new Vector2(180f, 52f);
+            var label = UIKit.Text("Label", tip.transform, tooltip, 20, ScarsPalette.Parchment, TextAnchor.MiddleCenter);
+            UIKit.Stretch(label.rectTransform, 8f, 2f);
+            spot._tooltip = tip.gameObject;
+            spot.Refresh();
+            return spot;
         }
+
+        static StudySpot CreateArea(Transform parent, string name, Action<RectTransform> place)
+        {
+            var area = UIKit.Image(name, parent, (Sprite)null, new Color(1f, 1f, 1f, 0.003f), true);
+            place(area.rectTransform);
+            return area.gameObject.AddComponent<StudySpot>();
+        }
+
+        public void Bind(InspectableData inspectable) { Inspectable = inspectable; }
 
         public void SetHint(bool on)
         {
@@ -142,17 +137,63 @@ namespace Scars.UI.Study
             Clicked?.Invoke(this);
         }
 
-        // 원 모양이면 고리 원 안에서만 클릭을 받는다 (그 밖은 아래 그림·서재 문으로 지나간다)
+        // 원은 고리 원 안에서만, 문은 문 그림 안에서만 마우스를 받는다 (그 밖은 아래로 지나간다)
         public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
         {
-            return !_circular || InCircle(screenPoint, RingRadius);
+            if (_circular) return InCircle(screenPoint, RingRadius);
+            return _outline == null || InDoor(screenPoint);
+        }
+
+        // 고리가 보이는 거리 안인지 (단서)
+        public bool IsNear(Vector2 screenPoint) { return InCircle(screenPoint, RingRadius * ShowRadiusScale); }
+
+        bool InDoor(Vector2 screenPoint)
+        {
+            if (_excluded != null && _excluded(screenPoint)) return false;
+            var rt = (RectTransform)transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, screenPoint, null, out var local)) return false;
+            var r = rt.rect;
+            if (r.width <= 0f || r.height <= 0f) return false;
+            return Contains(_outline, new Vector2((local.x - r.xMin) / r.width * 100f, (r.yMax - local.y) / r.height * 100f));
+        }
+
+        // 점이 다각형 안에 있는지
+        internal static bool Contains(Vector2[] outline, Vector2 p)
+        {
+            bool inside = false;
+            for (int i = 0, j = outline.Length - 1; i < outline.Length; j = i++)
+            {
+                var a = outline[i];
+                var b = outline[j];
+                if (a.y > p.y != b.y > p.y && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+            }
+            return inside;
+        }
+
+        // 안내 글자를 커서 오른쪽 아래에 둔다. 그림 밖으로 나가지 않게 안쪽으로 민다
+        void FollowCursor()
+        {
+            var rt = (RectTransform)transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, Input.mousePosition, null, out var local)) return;
+            var r = rt.rect;
+            var size = _tooltipRect.rect.size;
+            float x = Mathf.Clamp(local.x + 22f, r.xMin, r.xMax - size.x);
+            float y = Mathf.Clamp(local.y - 22f, r.yMin + size.y, r.yMax);
+            _tooltipRect.anchoredPosition = new Vector2(x, y) - r.center;
+        }
+
+        // 숨겨지는 동안에는 나감 알림이 오지 않는다: 다시 켜졌을 때 안내가 남아 있지 않게
+        void OnDisable()
+        {
+            _hovering = _near = false;
+            Refresh();
         }
 
         void Update()
         {
             if (_circular)
             {
-                bool near = InCircle(Input.mousePosition, RingRadius * ShowRadiusScale);
+                bool near = IsNear(Input.mousePosition);
                 if (near != _near)
                 {
                     _near = near;
@@ -185,9 +226,11 @@ namespace Scars.UI.Study
         void Refresh()
         {
             bool active = Interactable;
-            bool focus = _circular ? _near : _hovering;
-            if (_ring != null) _ring.SetActive(active && (_hint || focus));
-            if (_tooltip != null) _tooltip.SetActive(active && (!_circular || _hovering));
+            if (_ring != null) _ring.SetActive(active && (_hint || _near));
+            if (_tooltip == null) return;
+            bool show = active && _hovering;
+            if (show) FollowCursor();
+            _tooltip.SetActive(show);
         }
     }
 }

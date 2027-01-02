@@ -4,8 +4,8 @@ using UnityEngine.UI;
 
 namespace Scars.Audio
 {
-    // 비 소리 테스트 버튼: 모든 장소 화면의 오른쪽 가장자리에 있는 비 모양 아이콘. 누를 때마다 빗소리를 켜고 끈다
-    // AudioManager가 자기 밑에 만들어 씬이 바뀌어도 남는다 (처음은 꺼짐, 켜진 동안 아이콘이 밝다)
+    // 비 소리 버튼: 모든 장소 화면의 오른쪽 가장자리에 있는 비 모양 아이콘. 누를 때마다 빗소리를 켜고 끈다
+    // AudioManager가 자기 밑에 만들어 씬이 바뀌어도 남는다 (처음은 켜짐, 켜진 동안 아이콘이 밝다)
     public class RainToggleView : MonoBehaviour
     {
         // 수첩·인물 일지(30) 위, ESC 메뉴(40)·엔딩(60) 아래

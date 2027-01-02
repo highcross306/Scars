@@ -17,14 +17,14 @@ namespace Scars.UI.Study
     // 탐색 중에는 그림을 넓게 보여 주고, 마우스가 가까이 갔을 때와 Space(누르는 동안)만 조사 대상의 고리를 표시한다 (고리 원 안을 누르면 조사)
     // 클릭 → 획득 단계(InspectionSession.Collect) → 관찰 카드. 심층 검식은 관찰 카드의 [자세히 조사]로 정밀 감식 화면을 연다
     // 화면은 프리팹 Prefabs/UI/StudyExplore에서 꾸민다 (Canvas 정렬 -10: 다른 Canvas보다 아래)
-    // 조사 원과 문은 아래 배치 표(spots·door)대로 Awake에서 무대 위에 놓는다
+    // 조사 원과 문은 아래 배치 표(spots·doorOutline)대로 Awake에서 무대 위에 놓는다
     public class StudyExploreView : MonoBehaviour
     {
         [SerializeField] string locationTitle = "SCENE 02  |  에드워드 경의 서재";
         [Tooltip("조사 대상 배치. 좌표는 승인 배경 BG_Study_Approved_Current 기준 % (UI01 ClueAnchors.csv)")]
         [SerializeField] List<StudySpotLayout> spots = new List<StudySpotLayout>();
-        [Tooltip("서재 문 (클릭하면 조사를 마치고 나간다). 열쇠구멍 단서보다 아래에 깔린다")]
-        [SerializeField] StudySpotLayout door = new StudySpotLayout(null, 6f, 52f, 11f, 80f);
+        [Tooltip("서재 문의 꼭짓점 (배경 그림 기준 %, y는 위에서부터). 문 위에서만 '서재 나가기'가 커서를 따라다니고, 클릭하면 나가기 확인 창이 뜬다. 열쇠구멍 단서 근처는 빠진다")]
+        [SerializeField] Vector2[] doorOutline = { new Vector2(2f, 0f), new Vector2(15.7f, 0f), new Vector2(15.7f, 78f), new Vector2(4.5f, 86.5f) };
 
         [Header("화면 (프리팹 안)")]
         [Tooltip("배경 그림 비율을 지키는 무대. 조사 원·문이 여기에 놓인다")]
@@ -54,8 +54,6 @@ namespace Scars.UI.Study
         readonly List<StudySpot> _spots = new List<StudySpot>();
         readonly InspectionSession _session = new InspectionSession();
         StudySpot _doorSpot;
-        StudySpot _upperDoorSpot;
-        [SerializeField] StudySpotLayout upperDoor = new StudySpotLayout(null, 7.5f, 36.5f, 12f, 9f);
         float _hintElapsed;
         float _hintRemaining;
         int _lastMissing = -1;
@@ -188,7 +186,6 @@ namespace Scars.UI.Study
             if (hud.activeSelf != _investigating) hud.SetActive(_investigating);
             foreach (var spot in _spots) spot.gameObject.SetActive(open);
             _doorSpot.gameObject.SetActive(open);
-            if (_upperDoorSpot != null) _upperDoorSpot.gameObject.SetActive(open);
             if (_investigating) RefreshCount();
         }
 
@@ -244,12 +241,9 @@ namespace Scars.UI.Study
             leaveButton.onClick.AddListener(LeaveStudy);
             stayButton.onClick.AddListener(() => exitConfirm.Hide());
 
-            _doorSpot = StudySpot.Create(stage, "Door", rt => Place(rt, door), "서재 나가기");
+            _doorSpot = StudySpot.CreateDoor(stage, "Door", doorOutline, "서재 나가기", NearAnySpot);
             _doorSpot.SetInteractCondition(() => CanInteract);
             _doorSpot.Clicked += _ => exitConfirm.Show();
-            _upperDoorSpot = StudySpot.Create(stage, "UpperDoor", rt => Place(rt, upperDoor), null);
-            _upperDoorSpot.SetInteractCondition(() => CanInteract);
-            _upperDoorSpot.Clicked += _ => exitConfirm.Show();
 
             foreach (var layout in spots)
             {
@@ -260,6 +254,13 @@ namespace Scars.UI.Study
                 spot.Clicked += OnSpotClicked;
                 _spots.Add(spot);
             }
+        }
+
+        // 단서의 고리가 보이는 자리 (문의 열쇠구멍 등)는 서재 나가기에서 뺀다
+        bool NearAnySpot(Vector2 screenPoint)
+        {
+            foreach (var spot in _spots) if (spot.IsNear(screenPoint)) return true;
+            return false;
         }
 
         static void Place(RectTransform rt, StudySpotLayout layout)
