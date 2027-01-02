@@ -21,6 +21,7 @@ namespace Scars.UI.Study
         [SerializeField] Button optionTemplate;
         Action<string> _answered;
         bool _canClose;
+        public bool IsTop => screen != null && screen.IsOpen && (Scars.Core.GameSession.Screens == null || Scars.Core.GameSession.Screens.Top == screen);
 
         void Awake()
         {
@@ -33,6 +34,7 @@ namespace Scars.UI.Study
             _answered = answered;
             _canClose = false;
             question.text = quiz.Question;
+            question.color = ScarsPalette.Ink;
             UIKit.DestroyChildren(options);
             foreach (var option in quiz.Options)
             {
@@ -40,7 +42,15 @@ namespace Scars.UI.Study
                 // 견본 버튼은 확인음이 없다 (고르면 감식 완료음이 난다)
                 var button = Instantiate(optionTemplate, options);
                 button.name = "Option";
-                UIKit.LabelOf(button).text = value;
+                var label = UIKit.LabelOf(button);
+                label.text = value;
+                label.color = ScarsPalette.Parchment;
+                label.enableWordWrapping = true;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 18f;
+                label.fontSizeMax = Mathf.Max(18f, label.fontSize);
+                label.margin = new Vector4(34f, 8f, 34f, 8f);
+                UIKit.Height(button, 86f);
                 button.onClick.AddListener(() => Choose(value));
             }
             screen.Show();
@@ -48,6 +58,7 @@ namespace Scars.UI.Study
 
         void Choose(string value)
         {
+            if (!IsTop || _answered == null) return;
             _canClose = true;
             screen.Hide();
             var callback = _answered;

@@ -1273,14 +1273,14 @@ MonoBehaviour:
     height: 19
   - inspectable: {fileID: 11400000, guid: a2339dcffaf64df4bcabdc32aecd0021, type: 2}
     centerX: 5.9
-    centerY: 49
+    centerY: 50
     width: 10.5
     height: 18
   - inspectable: {fileID: 11400000, guid: d0e65692005d42d18cc9ec077e294565, type: 2}
-    centerX: 54
-    centerY: 76.7
+    centerX: 54.6
+    centerY: 80.6
     width: 23
-    height: 24
+    height: 30
   - inspectable: {fileID: 11400000, guid: 6e9a0e48607a4877963666b571ea1477, type: 2}
     centerX: 40.5
     centerY: 36.8
@@ -1304,9 +1304,9 @@ MonoBehaviour:
   door:
     inspectable: {fileID: 0}
     centerX: 7.5
-    centerY: 68
-    width: 9
-    height: 16
+    centerY: 67.5
+    width: 12
+    height: 17
   stage: {fileID: 2146173491939258907}
   hud: {fileID: 5120748802471791994}
   location: {fileID: 2872120383422910504}
@@ -1326,6 +1326,13 @@ MonoBehaviour:
   leaveButton: {fileID: 8236155236228434420}
   stayButton: {fileID: 5967057031786292118}
   inspection: {fileID: 9220050257882358776}
+  upperDoor:
+    inspectable: {fileID: 0}
+    centerX: 7.5
+    centerY: 36.5
+    width: 12
+    height: 9
+
 --- !u!1 &1072180000559030843
 GameObject:
   m_ObjectHideFlags: 0

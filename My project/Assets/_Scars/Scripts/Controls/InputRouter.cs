@@ -47,7 +47,8 @@ namespace Scars.Controls
         {
             if (_commands == null) return;
             bool hypothesis = phase != null && phase.Kind == PhaseKind.Hypothesis;
-            _commands.CaseJournal = hypothesis && hypothesisBoard is IScreen board ? board : caseJournal as IScreen;
+            _commands.CaseJournal = caseJournal as IScreen;
+            _commands.Board = hypothesis ? hypothesisBoard as IScreen : null;
         }
 
         // 키·마우스 입력만 매 프레임 읽는다

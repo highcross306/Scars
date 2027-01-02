@@ -12,6 +12,8 @@ namespace Scars.Controls
             _screens = screens;
         }
 
+        public IScreen Board { get; set; }
+
         public IScreen CaseJournal { get; set; }
 
         public IScreen CharacterJournal { get; set; }
@@ -22,7 +24,13 @@ namespace Scars.Controls
 
         public bool Back() { return _screens != null && _screens.Back(); }
 
-        public bool ToggleCaseJournal() { return ToggleBelowMenu(CaseJournal); }
+        public bool ToggleCaseJournal()
+        {
+            if (_screens == null || IsPauseMenuOpen) return false;
+            if (Board != null && !_screens.Contains(Board) && !_screens.Contains(CaseJournal) && !_screens.Contains(CharacterJournal))
+                return _screens.Push(Board);
+            return ToggleBelowMenu(CaseJournal);
+        }
 
         public bool ToggleCharacterJournal() { return ToggleBelowMenu(CharacterJournal); }
 
@@ -31,7 +39,13 @@ namespace Scars.Controls
         bool ToggleBelowMenu(IScreen screen)
         {
             if (_screens == null || IsPauseMenuOpen) return false;
-            return _screens.Toggle(screen);
+            if (screen == null) return false;
+            if (_screens.Contains(screen)) return _screens.Close(screen);
+            // Open before closing the other journal, to preserve the shared pause reason and switch sound.
+            var other = screen == CaseJournal ? CharacterJournal : CaseJournal;
+            if (!_screens.Push(screen)) return false;
+            if (_screens.Contains(other)) _screens.Close(other);
+            return true;
         }
     }
 }

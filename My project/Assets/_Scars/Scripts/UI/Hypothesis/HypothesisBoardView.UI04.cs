@@ -109,9 +109,10 @@ namespace Scars.UI
                 if (group != null) group.spacing = 10f;
             }
 
-            var hint = UIKit.Text("UI04_HandHint", r, "카드를 끌어 슬롯에 놓거나, 카드를 클릭한 뒤 밝아진 슬롯을 클릭한다 · 채운 슬롯을 클릭하면 뺀다", 16,
+            var hint = UIKit.Text("UI04_HandHint", r, "카드와 슬롯을 차례로 클릭\n[Tab] 수첩  ·  [C] 인물 일지", 16,
                 ScarsPalette.Gold, TextAnchor.MiddleRight);
-            Place(hint.rectTransform, 900, 78, 897, 24);
+            Place(hint.rectTransform, 598, 86, 1199, 44);
+            if (handRect != null) Place(handRect, 598, 125, 1199, 110);
 
             ApplyFont(r);
             if (dragLayer != null) dragLayer.SetAsLastSibling();
@@ -180,7 +181,8 @@ namespace Scars.UI
             _evidenceImage.preserveAspect = true;
             UIKit.Stretch(_evidenceImage.rectTransform, 4f, 4f);
             _evidenceTemporary = UIKit.TemporaryLabel(_evidenceImage);
-            _evidenceBody = UIKit.Text("Body", p, "", 18, ScarsPalette.Ink, TextAnchor.UpperLeft);
+            _evidenceBody = UIKit.Text("Body", p, "", 21, ScarsPalette.Ink, TextAnchor.UpperLeft);
+            FitText(_evidenceBody, 17f);
             Place(_evidenceBody.rectTransform, p, 210, 12, 970, 122);
         }
 
@@ -275,6 +277,8 @@ namespace Scars.UI
             {
                 text.font = ScarsArt.Regular;
                 text.color = ScarsPalette.Ink;
+                text.margin = new Vector4(22f, 6f, 22f, 6f);
+                FitText(text, 16f);
             }
         }
 

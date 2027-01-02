@@ -168,6 +168,7 @@ namespace Scars.UI
         public void Advance()
         {
             Deselect();
+            if (ScreenFader.IsFading || !AcceptsKeys(Flow) || _dirty || _runner == null || _runner.Current != _shownNode || _runner.HasChoices) return;
             if (_runner != null && _runner.Advance())
             {
                 _dirty = true;
@@ -218,6 +219,7 @@ namespace Scars.UI
             if (lineText != null) lineText.text = node.Text;
             FitLine();
             if (nextMarker != null) nextMarker.text = _runner.HasChoices ? "" : skin.NextMarker;
+            if (advanceArea != null) advanceArea.interactable = !_runner.HasChoices;
             RedrawChoices();
         }
 
@@ -239,7 +241,7 @@ namespace Scars.UI
 
         void RedrawChoices()
         {
-            foreach (var c in _choices) if (c != null) Destroy(c.gameObject);
+            foreach (var c in _choices) if (c != null) { c.gameObject.SetActive(false); Destroy(c.gameObject); }
             _choices.Clear();
             if (choiceList == null || choicePrefab == null) return;
             var choices = _runner.AvailableChoices();
@@ -259,6 +261,7 @@ namespace Scars.UI
         void Choose(int index)
         {
             Deselect();
+            if (ScreenFader.IsFading || !AcceptsKeys(Flow) || _dirty || _runner == null || _runner.Current != _shownNode) return;
             if (_runner != null && _runner.Choose(index))
             {
                 _dirty = true;
@@ -277,7 +280,13 @@ namespace Scars.UI
             _selected.Clear();
             foreach (var b in _evidence.Values) if (b != null) Destroy(b.gameObject);
             _evidence.Clear();
-            if (evidenceTitle != null) evidenceTitle.text = skin.EvidenceTitle;
+            if (evidenceTitle != null)
+            {
+                evidenceTitle.text = skin.EvidenceTitle + (lineText != null && !string.IsNullOrEmpty(lineText.text) ? "\n" + lineText.text : "");
+                evidenceTitle.enableAutoSizing = true;
+                evidenceTitle.fontSizeMin = 18f;
+                evidenceTitle.fontSizeMax = 28f;
+            }
 
             var clues = Flow.State.Clues.All;
             if (evidenceMessage != null) evidenceMessage.text = clues.Count == 0 ? skin.NoEvidenceText : "";
@@ -290,6 +299,15 @@ namespace Scars.UI
                 button.Bind(card != null && !string.IsNullOrEmpty(card.Title) ? card.Title : clueId, skin.EvidenceSprite, skin.EvidenceColor,
                     () => ToggleEvidence(clueId));
                 if (useKitStyle) StyleButton(button, ScarsPalette.Ink);
+                if (button.Label != null)
+                {
+                    button.Label.color = ScarsPalette.Ink;
+                    button.Label.enableAutoSizing = true;
+                    button.Label.fontSizeMin = 16f;
+                    button.Label.fontSizeMax = Mathf.Max(16f, button.Label.fontSize);
+                    button.Label.enableWordWrapping = true;
+                    button.Label.margin = new Vector4(28f, 8f, 28f, 8f);
+                }
                 _evidence[clueId] = button;
             }
         }

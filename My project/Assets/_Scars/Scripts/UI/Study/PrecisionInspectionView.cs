@@ -60,6 +60,16 @@ namespace Scars.UI.Study
         bool _animating;
         bool _overlayShown;
         Coroutine _batch;
+        bool _heldPaused;
+        Coroutine _revealAudio;
+        float _revealLeft;
+        int _lastSecond = -1;
+        bool _wasPaused;
+        bool _askPending;
+        Sprite _drawerOpen;
+        string _heading;
+        bool InFront => IsOpen && (GameSession.Screens == null || GameSession.Screens.Top == screen);
+        bool IsCovered => IsOpen && !InFront;
 
         public InspectableData Target => IsOpen ? _target : null;
 
@@ -76,20 +86,32 @@ namespace Scars.UI.Study
             extra.onClick.AddListener(OnExtraAction);
             closeButton.onClick.AddListener(() => screen.Hide());
             screen.Closed += OnClosed;
+            record.color = instruction.color = status.color = ScarsPalette.Ink;
+            record.fontSize = Mathf.Max(record.fontSize, 22f);
+            instruction.fontSize = Mathf.Max(instruction.fontSize, 20f);
+            status.fontSize = Mathf.Max(status.fontSize, 20f);
+            _drawerOpen = Resources.Load<Sprite>("DrawerOpen");
+            // Keep direction labels legible against the metal photograph.
+            var backdrop = UIKit.Image("StrokeDirectionBackdrop", strokeArea, (Sprite)null, new Color(0.02f, 0.02f, 0.02f, 0.80f));
+            UIKit.Stretch(backdrop.rectTransform, 0f, 0f);
+            backdrop.transform.SetAsFirstSibling();
+            strokeInside.color = strokeOutside.color = strokeKnot.color = ScarsPalette.Parchment;
         }
 
         // 시간이 다 된 순간: 하던 조작과 연출을 끊고 닫는다 (같은 프레임에 끝난 조작으로 카드를 얻지 않도록)
         public void CloseForTimeout()
         {
             StopBatch();
+            CancelReveal();
+            AudioManager.StopHeld();
             if (IsOpen) screen.Hide();
         }
 
         // 어떻게 닫히든 진행 중이던 일괄 연출과 그 소리를 끊는다 (진행은 남지 않는다)
         void OnClosed()
         {
-            if (_batch == null) return;
             StopBatch();
+            CancelReveal();
             AudioManager.StopHeld();
         }
 
@@ -104,12 +126,18 @@ namespace Scars.UI.Study
             _completePlayed = _session.IsUpgraded;
             StopBatch();
             _presses = 0;
+            _lastSecond = -1;
+            _askPending = false;
+            _revealLeft = 0f;
             dial.ResetTotal();
             strokeLine.color = Color.clear;
             status.text = "";
             Refresh();
             _overlayShown = overlay.enabled;
             screen.Show();
+            Canvas.ForceUpdateCanvases();
+            if (dial.gameObject.activeSelf) AlignDial();
+            UpdateHeading();
             AudioManager.PlayFallback(SoundIds.UiWindowOpen, 1);
         }
 
@@ -118,14 +146,63 @@ namespace Scars.UI.Study
             if (!IsOpen) return;
             // 시간 초과가 되면 조사 입력은 잠긴다
             var flow = Flow;
-            if (flow == null || !flow.CanInvestigate) screen.Hide();
+            if (flow == null || !flow.CanInvestigate) { CloseForTimeout(); return; }
+            UpdateHeading();
+            bool covered = IsCovered;
+            if (_batch != null && _heldPaused != covered) { _heldPaused = covered; AudioManager.PauseHeld(covered); }
+            if (_askPending && !covered)
+            {
+                _revealLeft -= Time.unscaledDeltaTime;
+                if (_revealLeft <= 0f) { _askPending = false; AskJudgment(); }
+            }
             float pulse = 0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 4f);
-            bool waitingForCard = _session.AwaitingItem && !_animating;
+            bool waitingForCard = _session.AwaitingItem && !_animating && InFront;
             dropHighlight.color = new Color(1f, 0.85f, 0.5f, waitingForCard ? pulse : 0f);
+        }
+
+        void UpdateHeading()
+        {
+            var timer = Flow?.Timer;
+            if (timer == null) { title.text = _heading; return; }
+            int seconds = timer.DisplaySeconds;
+            if (seconds == _lastSecond && timer.IsPaused == _wasPaused) return;
+            _lastSecond = seconds;
+            _wasPaused = timer.IsPaused;
+            title.text = $"{_heading}   {seconds / 60:00}:{seconds % 60:00}  {(timer.IsPaused ? "시간 멈춤" : "시간 진행 중")}";
+        }
+
+        void CancelReveal()
+        {
+            _askPending = false;
+            _revealLeft = 0f;
+            AudioManager.CancelDelayed(_revealAudio);
+            _revealAudio = null;
+        }
+
+        void AlignDial()
+        {
+            if (art.sprite == null) return;
+            var rt = (RectTransform)dial.transform;
+            var ar = art.rectTransform;
+            rt.SetParent(ar, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            float w = ar.rect.width, h = ar.rect.height;
+            var size = art.sprite.rect.size;
+            if (w <= 0f || h <= 0f || size.x <= 0f || size.y <= 0f) return;
+            float k = Mathf.Min(w / size.x, h / size.y);
+            w = size.x * k; h = size.y * k;
+            // Source illustration centre (39%, 48.4% from top), inner dial radius ~19.75% width.
+            rt.anchoredPosition = new Vector2(-0.107f * w, 0.018f * h);
+            rt.sizeDelta = Vector2.one * (0.395f * w);
+            var dialImage = dial.GetComponent<Image>();
+            if (dialImage != null) { dialImage.preserveAspect = true; dialImage.color = new Color(1f, 1f, 1f, 0.62f); }
+            rt.SetAsLastSibling();
         }
 
         void OnCardDropped(string cardId)
         {
+            if (!InFront || _askPending) return;
             if (_animating || !_session.CanDeepInspect() || _session.ItemReady) return;
             if (!_session.AwaitingItem)
             {
@@ -149,6 +226,7 @@ namespace Scars.UI.Study
 
         void OnDialTurned(float total)
         {
+            if (!InFront || _askPending) return;
             if (_animating || !_session.CanDeepInspect() || !_session.StepsUnlocked || _session.StepsDone) return;
             string step = CurrentStep;
             if (step == null || !step.StartsWith("dial")) return;
@@ -166,6 +244,7 @@ namespace Scars.UI.Study
         // 다이얼을 잡거나 줄·솔을 끌기 시작할 때 (그 단계의 시작음)
         void OnStepGrabbed()
         {
+            if (!InFront || _askPending) return;
             if (_animating || !_session.CanDeepInspect() || !_session.StepsUnlocked || _session.StepsDone) return;
             var step = CurrentStep;
             if (step == null || _target.IsBatchStep(step)) return;
@@ -182,6 +261,11 @@ namespace Scars.UI.Study
         {
             if (!StrokeStepActive) return;
             float width = Mathf.Min(Mathf.Abs(dx), 760f);
+            if (!BrushStep)
+            {
+                int percent = Mathf.Clamp(Mathf.RoundToInt(100f * Mathf.Abs(dx) / StrokeNeeded), 0, 100);
+                status.text = dx < 0f ? $"바깥쪽 {percent}%  ·  방향이 맞지 않는다." : percent >= 100 ? "안쪽 100%  ·  지금 놓는다." : $"안쪽 {percent}%  ·  오른쪽으로 더 당긴다.";
+            }
             var rt = strokeLine.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(dx >= 0f ? 0f : 1f, 0.5f);
@@ -198,13 +282,13 @@ namespace Scars.UI.Study
             if (Mathf.Abs(dx) < StrokeNeeded)
             {
                 strokeLine.color = Color.clear;
-                status.text = BrushStep ? "조금 더 넓게 쓸어 본다." : "줄을 끝까지 당겨 본다.";
+                status.text = BrushStep ? "조금 더 넓게 쓸어 본다." : "가운데 줄을 오른쪽으로 더 당겨 본다.";
                 return;
             }
             bool brush = BrushStep;
             if (dx < 0f && !brush)
             {
-                status.text = string.IsNullOrEmpty(_target.StepFailMessage) ? "각도가 맞지 않는다." : _target.StepFailMessage;
+                status.text = "바깥쪽은 맞지 않는다. 오른쪽 안쪽으로 당겨 본다.";
                 AudioManager.Play(SoundIds.UiError);
                 return;
             }
@@ -217,7 +301,7 @@ namespace Scars.UI.Study
         {
             get
             {
-                if (_animating || !_session.CanDeepInspect() || !_session.StepsUnlocked || _session.StepsDone) return false;
+                if (!InFront || _askPending || _animating || !_session.CanDeepInspect() || !_session.StepsUnlocked || _session.StepsDone) return false;
                 var step = CurrentStep;
                 return IsStrokeStep(step) && !_target.IsBatchStep(step);
             }
@@ -225,7 +309,7 @@ namespace Scars.UI.Study
 
         void OnStepButton(string step)
         {
-            if (_animating) return;
+            if (!InFront || _askPending || _animating) return;
             if (_target.IsBatchStep(step))
             {
                 StartBatch(step);
@@ -282,6 +366,7 @@ namespace Scars.UI.Study
             if (_batch != null) StopCoroutine(_batch);
             _batch = null;
             _animating = false;
+            _heldPaused = false;
         }
 
         IEnumerator Batch(string step)
@@ -296,7 +381,7 @@ namespace Scars.UI.Study
                 SetStrokeLabels(step);
             }
             float seconds = Mathf.Max(0.1f, _target.BatchSeconds);
-            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < seconds;)
             {
                 // 화면을 닫으면 연출도 멈춘다 (진행은 남지 않는다)
                 if (!IsOpen)
@@ -305,6 +390,8 @@ namespace Scars.UI.Study
                     _batch = null;
                     yield break;
                 }
+                if (IsCovered) { yield return null; continue; }
+                t += Time.unscaledDeltaTime;
                 float k = Mathf.SmoothStep(0f, 1f, t / seconds);
                 if (stroke) DrawStroke(k * StrokeNeeded * 1.4f, new Color(0.45f, 0.7f, 1f, 0.95f));
                 else status.text = k < 0.34f ? "서랍을 당긴다…" : k < 0.67f ? "서랍을 당긴다… …" : "서랍을 당긴다… … …";
@@ -344,15 +431,16 @@ namespace Scars.UI.Study
 
         void OnExtraAction()
         {
+            if (!InFront || _askPending) return;
             if (_target == null || string.IsNullOrEmpty(_target.ExtraActionLabel)) return;
             AudioManager.Play(_target.ExtraActionSoundId);
             if (!string.IsNullOrEmpty(_target.ExtraActionMessage)) status.text = _target.ExtraActionMessage;
         }
 
-        void AfterAction()
+        void AskJudgment()
         {
-            if (_session.CanDeepInspect() && _session.ItemReady && _session.StepsDone && _target.Judgment != null)
-                judgment.Ask(_target.Judgment, answer =>
+            if (!InFront || !_session.CanDeepInspect() || !_session.ItemReady || !_session.StepsDone || _target.Judgment == null) return;
+            judgment.Ask(_target.Judgment, answer =>
                 {
                     bool truth = _session.Judge(answer);
                     status.text = truth ? "판단을 기록했다." : "겉보기 해석으로 기록했다.";
@@ -360,6 +448,17 @@ namespace Scars.UI.Study
                     Refresh();
                     PlayReaction(_target.ReactionNodeFor(answer));
                 });
+        }
+
+        void AfterAction()
+        {
+            // Reveal the image first; the judgment appears after the reveal (r2 observed ~1.1 s).
+            Refresh();
+            if (_session.CanDeepInspect() && _session.ItemReady && _session.StepsDone && _target.Judgment != null)
+            {
+                if (_target.OverlayBeforeJudgment) { _askPending = true; _revealLeft = 1.1f; }
+                else AskJudgment();
+            }
             if (_session.IsUpgraded)
             {
                 status.text = "감식 결과를 수첩에 기록했다.";
@@ -367,7 +466,7 @@ namespace Scars.UI.Study
                 if (_target.Judgment == null && !_completePlayed)
                 {
                     _completePlayed = true;
-                    AudioManager.PlayFallback(SoundIds.StingInspectDone);
+                    AudioManager.PlayDelayed(SoundIds.StingInspectDone, 0.5f);
                     PlayReaction(_target.CompleteNodeId);
                 }
             }
@@ -403,12 +502,21 @@ namespace Scars.UI.Study
             var card = _session.IsUpgraded ? db.Find<ClueCardData>(_session.UpgradedClueId) : db.Find<ClueCardData>(_target.GrantClueId);
             var baseCard = db.Find<ClueCardData>(_target.GrantClueId);
 
-            title.text = "정밀 감식  |  " + (baseCard != null ? baseCard.Title : !string.IsNullOrEmpty(_target.Title) ? _target.Title : _target.Id);
+            _heading = "정밀 감식  |  " + (baseCard != null ? baseCard.Title : !string.IsNullOrEmpty(_target.Title) ? _target.Title : _target.Id);
+            _lastSecond = -1;
+            UpdateHeading();
             // 카드 그림 → 기본 카드 그림 → 대상의 그림 (기본 카드가 없는 책상 서랍은 닫힌 서랍)
             // 서랍은 꺼내기만 남으면 안에 든 것이 드러났으므로 그때부터 얻을 카드의 그림
             var artCard = card != null && card.Image != null ? card : baseCard != null && baseCard.Image != null ? baseCard : null;
             if (artCard == null && _session.OnlyLastStepLeft) artCard = db.Find<ClueCardData>(_target.UpgradeClueId);
             art.sprite = artCard != null ? artCard.Image : _target.Image;
+            if (_target.Id == "inspect-letter" && _session.StepProgress == 1 && _drawerOpen != null)
+            {
+                art.sprite = _drawerOpen;
+                status.text = "열린 서랍 안쪽에 황동 스위치가 보인다.";
+            }
+            else if (_target.Id == "inspect-letter" && _session.StepProgress == 2)
+                status.text = "황동 스위치를 누르자 서랍 바닥 아래에서 닥터 로이의 편지가 드러났다.";
             art.enabled = art.sprite != null;
             artTemporary.SetActive(art.enabled && (artCard != null ? artCard.ImageIsTemporary : _target.ImageIsTemporary));
             overlay.sprite = _target.ResultOverlay;
@@ -417,7 +525,7 @@ namespace Scars.UI.Study
                 && (_session.IsBaseCardKept || (_session.CanDeepInspect() && _session.ItemReady && _session.StepsDone)));
             overlay.enabled = revealed && _target.ResultOverlay != null;
             if (overlay.enabled && !_overlayShown && IsOpen && _target.OverlayBeforeJudgment)
-                AudioManager.PlayDelayed(_target.RevealSoundId, 0.5f);
+                _revealAudio = AudioManager.PlayDelayed(_target.RevealSoundId, 0.26f);
             _overlayShown = overlay.enabled;
             record.text = card != null ? card.Description : _target.Observation ?? "";
 
@@ -447,8 +555,9 @@ namespace Scars.UI.Study
             bool dialStep = step != null && !batch && step.StartsWith("dial");
             bool strokeStep = step != null && !batch && IsStrokeStep(step);
             dial.gameObject.SetActive(dialStep);
+            if (dialStep) { Canvas.ForceUpdateCanvases(); AlignDial(); instruction.text = "금고 그림의 눈금을 잡고 120° 돌린다."; }
             strokeArea.gameObject.SetActive(strokeStep);
-            if (strokeStep) SetStrokeLabels(step);
+            if (strokeStep) { SetStrokeLabels(step); if (!BrushStep) instruction.text = "가운데 줄을 잡고 좌우로 끌어 마찰 방향을 찾는다. 100%에서 놓는다."; }
             ClearStepButtons();
             if (step != null && !dialStep && !strokeStep) AddStepButton(step);
         }

@@ -12,7 +12,7 @@ namespace Scars.UI.Kit
 
         public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData eventData)
         {
-            _start = eventData.position;
+            _start = eventData.pressPosition;
             Began?.Invoke();
         }
 

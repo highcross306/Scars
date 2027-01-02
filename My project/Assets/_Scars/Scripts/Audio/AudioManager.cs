@@ -186,6 +186,12 @@ namespace Scars.Audio
             m._held.Play();
         }
 
+        public static void PauseHeld(bool pause)
+        {
+            if (Instance == null || Instance._held == null) return;
+            if (pause) Instance._held.Pause(); else Instance._held.UnPause();
+        }
+
         public static void StopHeld()
         {
             if (Instance != null) Instance._held.Stop();

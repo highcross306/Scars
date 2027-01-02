@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>잔흔 · 학식이탐정단 | 7e8ed3c-r3</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#090c10;color:#f2e3c6;font:16px "Malgun Gothic",sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,177.77778dvh);height:auto;aspect-ratio:16/9;outline:none}section{position:absolute;text-align:center;background:#12151a;border:1px solid #826642;padding:3em 2em;width:min(460px,94vw)}h1{font:48px Batang,serif;letter-spacing:.3em;margin:.4em 0 .6em .3em}small{color:#d8b577;letter-spacing:.12em}progress{accent-color:#cca365;width:90%}p{line-height:1.8;font-size:14px}button{cursor:pointer;color:#161518;background:#edd1a1;border:0;font:inherit;padding:.7em 2em}</style></head>
+<body><canvas width="1280" height="720" tabindex="-1" id="game" aria-label="잔흔 게임"></canvas><section id="cover"><small>학식이탐정단　 /　7e8ed3c-r3</small><h1>잔흔</h1><progress id="bar" max="100" value="0"></progress><p id="info" role="status">게임을 불러오는 중입니다.</p><p>마우스로 조사 · Tab 수첩 · C 인물 일지 · Esc 메뉴<br>Space 조사 위치 표시 · PC 전용</p><button hidden id="play">게임 시작</button></section>
+<script>
+'use strict';
+// 빌드 직후에는 압축하지 않은 원본 파일을 가리킨다. WebBuildPackager가 아래 줄을 분할 압축 파일 목록으로 바꾼다
+const build=/*SCARS_BUILD*/{"packed":false,"data":["Build/{{{ DATA_FILENAME }}}"],"wasm":["Build/{{{ CODE_FILENAME }}}"]}/*SCARS_BUILD*/;
+const files={data:build.data,wasm:build.wasm}, urls=[], total=Object.values(files).flat().length;
+const [game,cover,bar,info,play]=['game','cover','bar','info','play'].map(id=>document.getElementById(id));
+let count=0, failed=false, timer;
+const graphics='WebGL 2를 시작할 수 없습니다. PC Chrome의 그래픽 가속을 켜고 브라우저를 다시 시작해 주세요.';
+function fail(e){
+ if(failed)return;
+ failed=true;clearTimeout(timer);console.error(e);
+ const reason=String(e.message||e);
+ info.textContent=/WebGL/i.test(reason)?graphics:reason.includes('주세요')?reason:'게임 파일을 읽지 못했습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요.';
+ bar.hidden=true;play.hidden=false;play.textContent='다시 시도';play.onclick=()=>location.reload();
+}
+function limit(ms,msg){
+ clearTimeout(timer);
+ timer=setTimeout(()=>fail(Error(msg)),ms);
+}
+async function download(n){
+ for(let i=0;i<3;i++){
+  const controller=new AbortController(), t=setTimeout(()=>controller.abort(),35000);
+  try{
+   const r=await fetch(n,{signal:controller.signal,cache:i?'reload':'default'});
+   if(!r.ok)throw Error(n+' '+r.status);
+   const data=await r.arrayBuffer();
+   if(!data.byteLength)throw Error(n);
+   return data;
+  }catch(e){
+   if(i===2||failed)throw e;
+   await new Promise(resolve=>setTimeout(resolve,600*(i+1)));
+  }finally{clearTimeout(t)}
+ }
+}
+async function asset(id,type){
+ const pieces=await Promise.all(files[id].map(async n=>{
+  const b=await download(n);
+  if(!failed){
+   bar.value=70*(++count)/total;
+   info.textContent=count===total?(build.packed?'압축을 푸는 중입니다.':'게임을 준비하는 중입니다.'):'게임 파일 준비 중 '+count+' / '+total;
+  }
+  return b;
+ }));
+ let stream=new Blob(pieces).stream();
+ if(build.packed)stream=stream.pipeThrough(new DecompressionStream('gzip'));
+ const blob=await new Response(stream,{headers:{'Content-Type':type}}).blob();
+ const url=URL.createObjectURL(blob);urls.push(url);return url
+}
+async function prepare(){
+ const probe=document.createElement('canvas').getContext('webgl2');
+ if(!probe)throw Error(graphics);
+ probe.getExtension('WEBGL_lose_context')?.loseContext();
+ if(build.packed&&!window.DecompressionStream)throw Error('압축을 지원하는 최신 PC Chrome에서 열어 주세요.');
+ limit(125000,'게임 파일 준비가 지연되고 있습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+ const loader=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.onload=resolve;script.onerror=()=>reject(Error('loader.js'));script.src='Build/{{{ LOADER_FILENAME }}}';document.head.append(script);
+ });
+ const [dataUrl,codeUrl]=await Promise.all([asset('data','application/octet-stream'),asset('wasm','application/wasm'),loader]);
+ if(failed)return;
+ clearTimeout(timer);
+ info.textContent='시작을 누르면 소리와 함께 사무소 장면이 열립니다.';
+ bar.hidden=true;play.hidden=false;
+ play.onclick=async()=>{
+  play.onclick=null;play.hidden=true;bar.hidden=false;info.textContent='사무소를 여는 중입니다.';
+  limit(90000,'게임 시작이 지연되고 있습니다. 다른 탭을 닫고 다시 시도해 주세요.');
+  try{
+   await createUnityInstance(game,{dataUrl,codeUrl,frameworkUrl:'Build/{{{ FRAMEWORK_FILENAME }}}',streamingAssetsUrl:'StreamingAssets',companyName:{{{ JSON.stringify(COMPANY_NAME) }}},productName:{{{ JSON.stringify(PRODUCT_NAME) }}},productVersion:{{{ JSON.stringify(PRODUCT_VERSION) }}},devicePixelRatio:1,onQuit:()=>location.reload()},p=>bar.value=70+30*p);
+   clearTimeout(timer);urls.forEach(u=>URL.revokeObjectURL(u));
+   if(!failed){cover.remove();game.focus()}
+  }catch(e){fail(e)}
+ }
+}
+game.oncontextmenu=e=>e.preventDefault();
+prepare().catch(fail);
+</script></body></html>

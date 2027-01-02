@@ -88,6 +88,7 @@ namespace Scars.Audio
         void OnTimedOut()
         {
             AudioManager.SetTick(false, false);
+            AudioManager.StopHeld();
             AudioManager.Play(SoundIds.StingTimeout);
             _timedOutAt = Time.realtimeSinceStartup;
         }

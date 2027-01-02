@@ -55,6 +55,10 @@ namespace Scars.UI
             closeButton.onClick.AddListener(CloseSelf);
             questionsButton.onClick.AddListener(StartDeepInspection);
             questionsButton.interactable = false;
+            facts.color = findings.color = questions.color = ScarsPalette.Ink;
+            facts.fontSize = Mathf.Max(facts.fontSize, 21f);
+            findings.fontSize = Mathf.Max(findings.fontSize, 20f);
+            questions.fontSize = Mathf.Max(questions.fontSize, 20f);
         }
 
         public void Open()
@@ -156,7 +160,7 @@ namespace Scars.UI
             int missing = 0;
             foreach (var inspectable in _explore.Inspectables)
             {
-                if (string.IsNullOrEmpty(inspectable.GrantClueId)) continue;
+                if (inspectable.IsObservationOnly) continue;
                 if (!flow.State.Clues.Has(inspectable.GrantClueId) && inspectable.HeldUpgradeClueId(flow.State.Clues) == null) missing++;
             }
             return missing;

@@ -418,27 +418,50 @@ namespace Scars.Tests
         }
 
         [Test]
-        public void C_TogglesCharacterJournal_OverCaseJournal()
+        public void C_Tab_SwitchesJournalsWithoutOverlap()
         {
+            var timer = new InvestigationTimer(420f);
+            _stack.Timer = timer;
+            _case.PauseReason = _character.PauseReason = "journal";
             _commands.ToggleCaseJournal();
+            Assert.IsTrue(timer.IsPaused);
             Assert.IsTrue(_commands.ToggleCharacterJournal());
             Assert.AreSame(_character, _stack.Top);
-
-            // 아래에 깔린 사건 일지도 Tab으로 바로 닫힌다
-            Assert.IsTrue(_commands.ToggleCaseJournal());
             Assert.IsFalse(_case.IsOpen);
-            Assert.IsTrue(_character.IsOpen);
+            Assert.IsTrue(timer.IsPaused);
+            Assert.IsTrue(_commands.ToggleCaseJournal());
+            Assert.AreSame(_case, _stack.Top);
+            Assert.IsFalse(_character.IsOpen);
+            Assert.IsTrue(timer.IsPaused);
+            Assert.IsTrue(_commands.ToggleCaseJournal());
+            Assert.IsFalse(timer.IsPaused);
         }
 
         [Test]
-        public void RightClick_ClosesTop()
+        public void RightClick_ClosesJournalAboveForcedBoard()
         {
-            _commands.ToggleCaseJournal();
-            _commands.ToggleCharacterJournal();
-
+            var board = new FakeScreen("board") { CanClose = false };
+            _commands.Board = board;
+            _stack.Push(board);
+            Assert.IsTrue(_commands.ToggleCaseJournal());
+            Assert.AreSame(_case, _stack.Top);
             Assert.IsTrue(_commands.Back());
-            Assert.IsFalse(_character.IsOpen);
-            Assert.IsTrue(_case.IsOpen);
+            Assert.AreSame(board, _stack.Top);
+            Assert.IsFalse(_commands.Back());
+            Assert.IsTrue(board.IsOpen);
+        }
+
+        [Test]
+        public void Tab_ReopensClosedBoardThenOpensNotebook()
+        {
+            var board = new FakeScreen("board");
+            _commands.Board = board;
+            Assert.IsTrue(_commands.ToggleCaseJournal());
+            Assert.AreSame(board, _stack.Top);
+            Assert.IsTrue(_commands.ToggleCaseJournal());
+            Assert.AreSame(_case, _stack.Top);
+            Assert.IsTrue(_commands.ToggleCaseJournal());
+            Assert.AreSame(board, _stack.Top);
         }
 
         [Test]

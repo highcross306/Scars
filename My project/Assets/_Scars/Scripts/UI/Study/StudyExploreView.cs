@@ -54,6 +54,11 @@ namespace Scars.UI.Study
         readonly List<StudySpot> _spots = new List<StudySpot>();
         readonly InspectionSession _session = new InspectionSession();
         StudySpot _doorSpot;
+        StudySpot _upperDoorSpot;
+        [SerializeField] StudySpotLayout upperDoor = new StudySpotLayout(null, 7.5f, 36.5f, 12f, 9f);
+        float _hintElapsed;
+        float _hintRemaining;
+        int _lastMissing = -1;
         InspectableData _observed;
         string _nearAmbience;
         FlowBinding _binding;
@@ -183,6 +188,7 @@ namespace Scars.UI.Study
             if (hud.activeSelf != _investigating) hud.SetActive(_investigating);
             foreach (var spot in _spots) spot.gameObject.SetActive(open);
             _doorSpot.gameObject.SetActive(open);
+            if (_upperDoorSpot != null) _upperDoorSpot.gameObject.SetActive(open);
             if (_investigating) RefreshCount();
         }
 
@@ -194,10 +200,22 @@ namespace Scars.UI.Study
 
             // 마우스로 서재를 조작할 수 있게 되는 순간 7분이 흐르기 시작한다 (확정 10-06)
             var timer = Flow.Timer;
-            if (timer != null && !timer.IsStarted && CanInteract) timer.Start();
+            if (timer != null && !timer.IsStarted && CanInteract) { timer.Start(); _hintRemaining = 3f; }
 
-            bool hint = CanInteract && Input.GetKey(KeyCode.Space);
-            foreach (var spot in _spots) spot.SetHint(hint);
+            bool can = CanInteract;
+            if (can && timer != null && timer.IsRunning)
+            {
+                _hintElapsed += Time.unscaledDeltaTime;
+                _hintRemaining = Mathf.Max(0f, _hintRemaining - Time.unscaledDeltaTime);
+                if (_hintElapsed >= 30f) { _hintElapsed = 0f; _hintRemaining = 3f; }
+            }
+            bool space = can && Input.GetKey(KeyCode.Space);
+            foreach (var spot in _spots)
+            {
+                var i = spot.Inspectable;
+                bool missing = i != null && !i.IsObservationOnly && !Flow.State.Clues.Has(i.GrantClueId) && i.HeldUpgradeClueId(Flow.State.Clues) == null;
+                spot.SetHint(space || (can && _hintRemaining > 0f && missing));
+            }
         }
 
         // 관찰 카드·정밀 감식 화면이 열린 동안 그 대상의 근접 환경음 (벽난로 앞 = amb_fireplace)
@@ -229,6 +247,9 @@ namespace Scars.UI.Study
             _doorSpot = StudySpot.Create(stage, "Door", rt => Place(rt, door), "서재 나가기");
             _doorSpot.SetInteractCondition(() => CanInteract);
             _doorSpot.Clicked += _ => exitConfirm.Show();
+            _upperDoorSpot = StudySpot.Create(stage, "UpperDoor", rt => Place(rt, upperDoor), null);
+            _upperDoorSpot.SetInteractCondition(() => CanInteract);
+            _upperDoorSpot.Clicked += _ => exitConfirm.Show();
 
             foreach (var layout in spots)
             {
@@ -275,7 +296,7 @@ namespace Scars.UI.Study
             obStatus.text = first ? "새로운 현장 관찰을 수첩에 기록했다."
                 : _session.IsUpgraded ? "감식을 마친 대상이다."
                 : _session.IsBaseCardKept ? "판단을 마친 대상이다."
-                : card == null ? "" : "이미 관찰한 대상이다.";
+                : card == null ? (inspectable.Id == "inspect-letter" ? "자세히 조사하여 서랍 속 단서를 찾는다." : "") : "이미 관찰한 대상이다.";
             bool deep = _session.CanDeepInspect();
             obDeep.gameObject.SetActive(deep);
             observation.Show();
@@ -317,6 +338,8 @@ namespace Scars.UI.Study
                 total++;
                 if (state.Clues.Has(i.GrantClueId) || i.HeldUpgradeClueId(state.Clues) != null) found++;
             }
+            int missing = total - found;
+            if (_lastMissing != missing) { _lastMissing = missing; _hintElapsed = 0f; _hintRemaining = 0f; }
             count.text = $"발견 {found} / {total}";
         }
 
