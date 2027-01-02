@@ -68,7 +68,7 @@ namespace Scars.UI.Study
         bool _askPending;
         Sprite _drawerOpen;
         string _heading;
-        bool InFront => IsOpen && (GameSession.Screens == null || GameSession.Screens.Top == screen);
+        bool InFront => IsOpen && (GameSession.Screens == null || ReferenceEquals(GameSession.Screens.Top, screen));
         bool IsCovered => IsOpen && !InFront;
 
         public InspectableData Target => IsOpen ? _target : null;
