@@ -21,7 +21,7 @@ namespace Scars.UI.Study
         [SerializeField] Button optionTemplate;
         Action<string> _answered;
         bool _canClose;
-        public bool IsTop => screen != null && screen.IsOpen && (Scars.Core.GameSession.Screens == null || Scars.Core.GameSession.Screens.Top == screen);
+        public bool IsTop => screen != null && screen.IsOpen && (Scars.Core.GameSession.Screens == null || ReferenceEquals(Scars.Core.GameSession.Screens.Top, screen));
 
         void Awake()
         {
